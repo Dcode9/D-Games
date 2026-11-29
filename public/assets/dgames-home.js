@@ -213,6 +213,18 @@
       time: "2–6 min",
     },
     {
+      id: "stickman-hook",
+      title: "Stickman Hook",
+      category: "action",
+      genre: "Physics",
+      tag: "Swing",
+      desc: "Latch onto anchor nodes, pump your pendulum arc, bounce off elastic bumpers, and sling across the finish gate.",
+      img: "/assets/covers/stickman-hook.svg",
+      url: "/stickman-hook/",
+      time: "1–4 min",
+      players: "1",
+    },
+    {
       id: "circuit-stitch",
       title: "Circuit Stitch",
       category: "puzzle",
