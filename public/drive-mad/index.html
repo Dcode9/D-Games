@@ -1,0 +1,1849 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#bae6fd">
+<title>Drive Mad — D'Games</title>
+<link rel="stylesheet" href="/assets/dgames-ui.css">
+<style>
+  * { box-sizing: border-box; }
+  :root {
+    --paper: #f8f5ea;
+    --ink: #1e293b;
+    --muted: #5b6573;
+    --accent: #e11d48;
+    --lime: #65a30d;
+  }
+  html, body {
+    margin: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #182026;
+    color: var(--ink);
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, sans-serif;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  #stage {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .hud {
+    position: fixed;
+    top: max(12px, env(safe-area-inset-top));
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 14px;
+    border-radius: 14px;
+    border: 2px solid rgba(30, 41, 59, 0.25);
+    background: rgba(248, 245, 234, 0.92);
+    backdrop-filter: blur(8px);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.16);
+    pointer-events: auto;
+  }
+  .hud-pill {
+    padding: 4px 10px;
+    border-radius: 999px;
+    font: 900 11px/1 ui-monospace, monospace;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    background: rgba(30, 41, 59, 0.08);
+    color: var(--ink);
+    white-space: nowrap;
+  }
+  .hud-pill.rig-pill {
+    background: rgba(225, 29, 72, 0.12);
+    color: #be123c;
+  }
+  .progress-wrap {
+    width: 112px;
+    height: 10px;
+    border-radius: 999px;
+    background: rgba(30, 41, 59, 0.12);
+    border: 1.5px solid rgba(30, 41, 59, 0.25);
+    overflow: hidden;
+  }
+  .progress-bar {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #84cc16, #16a34a);
+    transition: width 0.08s linear;
+  }
+  .hud-btn {
+    border: 2px solid rgba(30, 41, 59, 0.22);
+    background: #fff;
+    color: var(--ink);
+    border-radius: 9px;
+    padding: 5px 10px;
+    font: 800 11px/1 ui-monospace, monospace;
+    cursor: pointer;
+  }
+  .hud-btn:hover { background: #f1f5f9; }
+  .hud-btn:active { transform: translateY(1px); }
+
+  .pedals {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: max(16px, env(safe-area-inset-bottom));
+    z-index: 6;
+    display: flex;
+    justify-content: space-between;
+    padding: 0 22px;
+    pointer-events: none;
+  }
+  .pedal-btn {
+    pointer-events: auto;
+    min-width: 112px;
+    height: 68px;
+    border-radius: 18px;
+    border: 3px solid #1e293b;
+    background: rgba(248, 245, 234, 0.9);
+    color: var(--ink);
+    font: 900 13px/1.1 ui-monospace, monospace;
+    letter-spacing: 0.06em;
+    box-shadow: 0 6px 0 rgba(15, 23, 42, 0.28);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    cursor: pointer;
+  }
+  .pedal-btn span { font-size: 20px; }
+  .pedal-btn.gas {
+    background: #ecfccb;
+    border-color: #365314;
+  }
+  .pedal-btn.brake {
+    background: #ffe4e6;
+    border-color: #881337;
+  }
+  .pedal-btn.held {
+    transform: translateY(4px);
+    box-shadow: 0 2px 0 rgba(15, 23, 42, 0.28);
+    filter: brightness(0.95);
+  }
+
+  .overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    display: grid;
+    place-items: center;
+    padding: 18px;
+    background: rgba(15, 23, 42, 0.55);
+    backdrop-filter: blur(6px);
+  }
+  .overlay.hidden { display: none; }
+  .card {
+    width: min(540px, 100%);
+    max-height: 92vh;
+    overflow-y: auto;
+    background: var(--paper);
+    border: 3px solid var(--ink);
+    border-radius: 20px;
+    padding: 20px 22px;
+    box-shadow: 0 12px 0 rgba(15, 23, 42, 0.28), 0 24px 60px rgba(0, 0, 0, 0.35);
+    text-align: center;
+  }
+  .eyebrow {
+    font: 900 10px/1 ui-monospace, monospace;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--lime);
+  }
+  .card h1 {
+    margin: 7px 0 5px;
+    font: 900 clamp(30px, 7vw, 44px)/0.95 Inter, sans-serif;
+    letter-spacing: -0.04em;
+    color: var(--ink);
+  }
+  .subtitle {
+    margin: 0 auto 12px;
+    max-width: 430px;
+    font-size: 12.5px;
+    line-height: 1.45;
+    color: var(--muted);
+  }
+  .group-label {
+    text-align: left;
+    font: 800 10px/1 ui-monospace, monospace;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 12px 0 6px;
+  }
+  .level-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 7px;
+  }
+  .lvl-btn {
+    padding: 9px 4px;
+    border-radius: 11px;
+    border: 2px solid rgba(30, 41, 59, 0.25);
+    background: #fff;
+    color: var(--ink);
+    font: 900 12.5px/1 Inter, sans-serif;
+    cursor: pointer;
+    transition: transform 0.08s ease, background 0.12s ease;
+  }
+  .lvl-btn small {
+    display: block;
+    margin-top: 4px;
+    font: 700 8.5px/1 ui-monospace, monospace;
+    color: var(--muted);
+  }
+  .lvl-btn.cleared {
+    border-color: var(--lime);
+    background: #ecfccb;
+  }
+  .lvl-btn.active {
+    background: var(--ink);
+    color: var(--paper);
+    border-color: var(--ink);
+    box-shadow: 0 3px 0 rgba(30, 41, 59, 0.25);
+  }
+  .lvl-btn.active small { color: #cbd5e1; }
+  .medal-badge {
+    display: inline-block;
+    margin-top: 6px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font: 900 12px/1 ui-monospace, monospace;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    border: 2px solid #1e293b;
+  }
+  .medal-gold { background: #fef08a; color: #854d0e; }
+  .medal-silver { background: #e2e8f0; color: #1e293b; }
+  .medal-bronze { background: #fed7aa; color: #9a3412; }
+  .primary-btn {
+    width: 100%;
+    margin-top: 15px;
+    padding: 13px;
+    border-radius: 13px;
+    border: 2px solid var(--ink);
+    background: var(--accent);
+    color: #fff;
+    font: 900 14px/1 ui-monospace, monospace;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    box-shadow: 0 5px 0 #881337;
+    cursor: pointer;
+  }
+  .primary-btn:hover { background: #be123c; }
+  .primary-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #881337; }
+  .secondary-btn {
+    width: 100%;
+    margin-top: 8px;
+    padding: 11px;
+    border-radius: 11px;
+    border: 2px solid var(--ink);
+    background: #fff;
+    color: var(--ink);
+    font: 800 12px/1 ui-monospace, monospace;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin: 12px 0 4px;
+  }
+  .stat-box {
+    padding: 10px 8px;
+    border-radius: 11px;
+    background: #fff;
+    border: 2px solid rgba(30, 41, 59, 0.15);
+  }
+  .stat-box small {
+    display: block;
+    font: 800 9px/1 ui-monospace, monospace;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+  .stat-box b {
+    display: block;
+    margin-top: 5px;
+    font: 900 17px/1 ui-monospace, monospace;
+    color: var(--ink);
+  }
+  @media (max-width: 560px) {
+    .hud { gap: 5px; padding: 6px 9px; }
+    .hud-pill.rig-pill { display: none; }
+    .progress-wrap { width: 78px; }
+    .pedal-btn { min-width: 98px; height: 62px; }
+  }
+</style>
+</head>
+<body data-game="drive-mad">
+<canvas id="stage"></canvas>
+
+<div class="hud" id="hud">
+  <span class="hud-pill" id="stageBadge">STAGE 1 · Ripple Bridges</span>
+  <span class="hud-pill rig-pill" id="rigBadge">4x4 Monster</span>
+  <div class="progress-wrap" aria-label="Stage progress">
+    <div class="progress-bar" id="progressBar"></div>
+  </div>
+  <button class="hud-btn" id="retryHudBtn" type="button">RETRY</button>
+  <button class="hud-btn" id="soundBtn" type="button">SFX ON</button>
+  <button class="hud-btn" id="pauseBtn" type="button">PAUSE</button>
+</div>
+
+<div class="pedals">
+  <button class="pedal-btn brake" id="brakePedal" type="button">
+    <span>◀</span>
+    BRAKE / REV
+  </button>
+  <button class="pedal-btn gas" id="gasPedal" type="button">
+    <span>▶</span>
+    GAS / WHEELIE
+  </button>
+</div>
+
+<!-- Menu Overlay -->
+<div class="overlay" id="menuOverlay">
+  <div class="card">
+    <div class="eyebrow">D'Games Monster Suspension Stunts</div>
+    <h1>DRIVE MAD</h1>
+    <p class="subtitle">Master 4 distinct vehicles across 10 stunt tracks featuring fragile plank bridges, seesaws, elevators, wrecking pendulums, and speed-boost sky gaps!</p>
+
+    <div class="group-label">Select Stage (Stages 1–10 · Gold / Silver / Bronze Medals)</div>
+    <div class="level-grid" id="levelGrid"></div>
+
+    <button class="primary-btn" id="startBtn" type="button">Start Engine</button>
+  </div>
+</div>
+
+<!-- Pause Overlay -->
+<div class="overlay hidden" id="pauseOverlay">
+  <div class="card">
+    <div class="eyebrow">Game Paused</div>
+    <h1>PAUSED</h1>
+    <p class="subtitle">Engine idling. Resume whenever you're ready.</p>
+    <button class="primary-btn" id="resumeBtn" type="button">Resume</button>
+    <button class="secondary-btn" id="retryPauseBtn" type="button">Restart Stage</button>
+    <button class="secondary-btn" id="menuPauseBtn" type="button">Stage Select</button>
+  </div>
+</div>
+
+<!-- Stage Complete Overlay -->
+<div class="overlay hidden" id="winOverlay">
+  <div class="card">
+    <div class="eyebrow">Checkered Flag!</div>
+    <h1 id="winTitle">STAGE 1 CLEARED!</h1>
+    <div id="medalDisplay" class="medal-badge medal-gold">GOLD MEDAL</div>
+    <p class="subtitle" id="winSub" style="margin-top:8px;">Clean suspension control across the finish platform.</p>
+    <div class="stats-row">
+      <div class="stat-box"><small>Time</small><b id="statTime">0.0s</b></div>
+      <div class="stat-box"><small>Gold Target</small><b id="statGold">0.0s</b></div>
+      <div class="stat-box"><small>Best</small><b id="statBest">0.0s</b></div>
+    </div>
+    <button class="primary-btn" id="nextStageBtn" type="button">Next Stage</button>
+    <button class="secondary-btn" id="replayWinBtn" type="button">Replay Stage</button>
+    <button class="secondary-btn" id="menuWinBtn" type="button">Stage Select</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const canvas = document.getElementById('stage');
+  const ctx = canvas.getContext('2d');
+
+  const FIXED_DT = 1 / 60;
+  const STORAGE_KEY = 'dgames-drive-mad-v2';
+
+  // Base physics & 4 authentic Drive Mad vehicle specifications
+  const PHYS = {
+    gravity: 1180,
+    groundRollingDrag: 0.992,
+    airDrag: 0.998,
+    angDampingGround: 0.88,
+    angDampingAir: 0.96,
+    waterLevelY: 590,
+  };
+
+  const VEHICLES = {
+    monster: {
+      name: '4x4 Monster',
+      bodyW: 156,
+      bodyH: 30,
+      cabTop: -44,
+      color: '#e11d48',
+      cabColor: '#f43f5e',
+      stripe: '#fef08a',
+      wheels: [-56, 56],
+      wheelRadius: 29,
+      strutRest: 44,
+      strutMaxCompression: 24,
+      springK: 4800,
+      springDamp: 290,
+      driveAccel: 940,
+      reverseAccel: 760,
+      maxForwardSpeed: 740,
+      maxReverseSpeed: 420,
+      groundPitchTorque: 9.2,
+      airPitchTorque: 7.4,
+    },
+    hauler: {
+      name: '6x6 Hauler',
+      bodyW: 204,
+      bodyH: 28,
+      cabTop: -42,
+      color: '#0284c7',
+      cabColor: '#38bdf8',
+      stripe: '#fde047',
+      wheels: [-74, 0, 74],
+      wheelRadius: 25,
+      strutRest: 38,
+      strutMaxCompression: 20,
+      springK: 4200,
+      springDamp: 280,
+      driveAccel: 900,
+      reverseAccel: 720,
+      maxForwardSpeed: 710,
+      maxReverseSpeed: 390,
+      groundPitchTorque: 6.4,
+      airPitchTorque: 5.8,
+    },
+    buggy: {
+      name: 'Bouncy Buggy',
+      bodyW: 136,
+      bodyH: 24,
+      cabTop: -40,
+      color: '#16a34a',
+      cabColor: '#4ade80',
+      stripe: '#ffffff',
+      wheels: [-50, 50],
+      wheelRadius: 31,
+      strutRest: 50,
+      strutMaxCompression: 28,
+      springK: 5400,
+      springDamp: 250,
+      driveAccel: 1080,
+      reverseAccel: 820,
+      maxForwardSpeed: 820,
+      maxReverseSpeed: 450,
+      groundPitchTorque: 10.6,
+      airPitchTorque: 8.8,
+    },
+    crawler: {
+      name: 'Heavy Crawler',
+      bodyW: 186,
+      bodyH: 32,
+      cabTop: -40,
+      color: '#d97706',
+      cabColor: '#f59e0b',
+      stripe: '#1e293b',
+      wheels: [-69, -23, 23, 69],
+      wheelRadius: 22,
+      strutRest: 34,
+      strutMaxCompression: 18,
+      springK: 4500,
+      springDamp: 310,
+      driveAccel: 980,
+      reverseAccel: 780,
+      maxForwardSpeed: 690,
+      maxReverseSpeed: 400,
+      groundPitchTorque: 5.8,
+      airPitchTorque: 5.5,
+    },
+  };
+
+  function makePlankBridge(startX, y, count, width = 56, delay = 0.22) {
+    const planks = [];
+    for (let i = 0; i < count; i++) {
+      planks.push({
+        x1: startX + i * (width + 4),
+        y1: y,
+        x2: startX + i * (width + 4) + width,
+        y2: y,
+        fragile: true,
+        delay,
+        touched: false,
+        timer: 0,
+        fallen: false,
+        dropY: 0,
+        dropVy: 0,
+        tilt: 0,
+      });
+    }
+    return planks;
+  }
+
+  // 10 hand-crafted Drive Mad stunt tracks
+  const STAGES = [
+    {
+      id: 1,
+      name: 'Ripple Bridges',
+      vehicle: 'monster',
+      gold: 8.5,
+      silver: 11.5,
+      skyTop: '#bae6fd',
+      skyBottom: '#fef3c7',
+      finishX: 2520,
+      segments: [
+        { x1: 0,    y1: 440, x2: 460,  y2: 440 },
+        { x1: 460,  y1: 440, x2: 640,  y2: 390 },
+        { x1: 640,  y1: 390, x2: 880,  y2: 390 },
+        { x1: 880,  y1: 390, x2: 1060, y2: 445 },
+        { x1: 1060, y1: 445, x2: 1320, y2: 445 },
+        { x1: 1320, y1: 445, x2: 1410, y2: 412 },
+        { x1: 1410, y1: 412, x2: 1500, y2: 445 },
+        { x1: 1500, y1: 445, x2: 1590, y2: 408 },
+        { x1: 1590, y1: 408, x2: 1680, y2: 445 },
+        { x1: 1680, y1: 445, x2: 1940, y2: 375 },
+        { x1: 1940, y1: 375, x2: 2150, y2: 435 },
+        { x1: 2150, y1: 435, x2: 2740, y2: 435 },
+      ],
+      planks: [],
+      seesaws: [],
+      elevators: [],
+      pendulums: [],
+      boostPads: [],
+    },
+    {
+      id: 2,
+      name: 'Fragile Planks',
+      vehicle: 'monster',
+      gold: 9.2,
+      silver: 12.5,
+      skyTop: '#e0f2fe',
+      skyBottom: '#fde68a',
+      finishX: 2780,
+      segments: [
+        { x1: 0,    y1: 430, x2: 480,  y2: 430 },
+        { x1: 1020, y1: 430, x2: 1440, y2: 430 },
+        { x1: 1440, y1: 430, x2: 1640, y2: 370 },
+        { x1: 1640, y1: 370, x2: 1820, y2: 370 },
+        { x1: 2420, y1: 390, x2: 3000, y2: 390 },
+      ],
+      planks: [
+        ...makePlankBridge(486, 430, 9, 55, 0.24),
+        ...makePlankBridge(1826, 380, 10, 55, 0.20),
+      ],
+      seesaws: [],
+      elevators: [],
+      pendulums: [],
+      boostPads: [],
+    },
+    {
+      id: 3,
+      name: 'Seesaw Balance',
+      vehicle: 'monster',
+      gold: 10.0,
+      silver: 13.5,
+      skyTop: '#dcfce7',
+      skyBottom: '#fef9c3',
+      finishX: 2940,
+      segments: [
+        { x1: 0,    y1: 430, x2: 520,  y2: 430 },
+        { x1: 1040, y1: 420, x2: 1480, y2: 420 },
+        { x1: 2040, y1: 410, x2: 2360, y2: 365 },
+        { x1: 2360, y1: 365, x2: 3150, y2: 365 },
+      ],
+      planks: [],
+      seesaws: [
+        { cx: 780,  cy: 425, halfLen: 235, angle: -0.06, angVel: 0, maxAngle: 0.34 },
+        { cx: 1760, cy: 415, halfLen: 250, angle: -0.08, angVel: 0, maxAngle: 0.36 },
+      ],
+      elevators: [],
+      pendulums: [],
+      boostPads: [],
+    },
+    {
+      id: 4,
+      name: 'Big Air Kickers',
+      vehicle: 'monster',
+      gold: 10.5,
+      silver: 14.0,
+      skyTop: '#fae8ff',
+      skyBottom: '#fed7aa',
+      finishX: 3180,
+      segments: [
+        { x1: 0,    y1: 440, x2: 560,  y2: 440 },
+        { x1: 560,  y1: 440, x2: 790,  y2: 350 },
+        { x1: 1040, y1: 420, x2: 1560, y2: 420 },
+        { x1: 1560, y1: 420, x2: 1830, y2: 320 },
+        { x1: 2120, y1: 415, x2: 2560, y2: 415 },
+        { x1: 2560, y1: 415, x2: 2770, y2: 345 },
+        { x1: 2960, y1: 410, x2: 3420, y2: 410 },
+      ],
+      planks: [],
+      seesaws: [],
+      elevators: [],
+      pendulums: [],
+      boostPads: [],
+    },
+    {
+      id: 5,
+      name: 'Mad Gauntlet',
+      vehicle: 'monster',
+      gold: 11.5,
+      silver: 15.0,
+      skyTop: '#ffe4e6',
+      skyBottom: '#fef3c7',
+      finishX: 3480,
+      segments: [
+        { x1: 0,    y1: 435, x2: 460,  y2: 435 },
+        { x1: 960,  y1: 435, x2: 1320, y2: 375 },
+        { x1: 1840, y1: 395, x2: 2220, y2: 395 },
+        { x1: 2220, y1: 395, x2: 2450, y2: 320 },
+        { x1: 2710, y1: 415, x2: 2940, y2: 415 },
+        { x1: 3320, y1: 415, x2: 3740, y2: 415 },
+      ],
+      planks: [
+        ...makePlankBridge(466, 435, 8, 56, 0.20),
+        ...makePlankBridge(2946, 415, 6, 56, 0.18),
+      ],
+      seesaws: [
+        { cx: 1580, cy: 388, halfLen: 235, angle: -0.07, angVel: 0, maxAngle: 0.35 },
+      ],
+      elevators: [],
+      pendulums: [],
+      boostPads: [],
+    },
+    {
+      id: 6,
+      name: '6x6 Hauler Convoy',
+      vehicle: 'hauler',
+      gold: 11.8,
+      silver: 15.5,
+      skyTop: '#cffafe',
+      skyBottom: '#fef3c7',
+      finishX: 3560,
+      segments: [
+        { x1: 0,    y1: 435, x2: 520,  y2: 435 },
+        // Wide step gaps that the 6x6 3-axle wheelbase spans cleanly
+        { x1: 630,  y1: 425, x2: 960,  y2: 425 },
+        { x1: 1080, y1: 410, x2: 1420, y2: 410 },
+        { x1: 2040, y1: 410, x2: 2420, y2: 355 },
+        { x1: 2540, y1: 375, x2: 2880, y2: 375 },
+        { x1: 3260, y1: 390, x2: 3820, y2: 390 },
+      ],
+      planks: [
+        ...makePlankBridge(1426, 410, 10, 56, 0.24),
+        ...makePlankBridge(2886, 385, 6, 56, 0.22),
+      ],
+      seesaws: [],
+      elevators: [],
+      pendulums: [],
+      boostPads: [],
+    },
+    {
+      id: 7,
+      name: 'Elevator Shafts',
+      vehicle: 'buggy',
+      gold: 12.0,
+      silver: 16.0,
+      skyTop: '#dcfce7',
+      skyBottom: '#e0f2fe',
+      finishX: 3520,
+      segments: [
+        { x1: 0,    y1: 440, x2: 540,  y2: 440 },
+        { x1: 920,  y1: 355, x2: 1420, y2: 355 },
+        { x1: 1420, y1: 355, x2: 1640, y2: 425 },
+        { x1: 2020, y1: 330, x2: 2520, y2: 330 },
+        { x1: 2920, y1: 385, x2: 3760, y2: 385 },
+      ],
+      planks: [],
+      seesaws: [],
+      elevators: [
+        { x: 560,  w: 330, ay: 450, by: 345, y: 440, vy: 0, speed: 1.85, phase: 0 },
+        { x: 1660, w: 330, ay: 435, by: 320, y: 420, vy: 0, speed: 2.0,  phase: 1.4 },
+        { x: 2545, w: 345, ay: 325, by: 410, y: 340, vy: 0, speed: 1.9,  phase: 2.6 },
+      ],
+      pendulums: [],
+      boostPads: [],
+    },
+    {
+      id: 8,
+      name: 'Wrecking Alley',
+      vehicle: 'crawler',
+      gold: 12.5,
+      silver: 16.5,
+      skyTop: '#fee2e2',
+      skyBottom: '#fef3c7',
+      finishX: 3640,
+      segments: [
+        { x1: 0,    y1: 430, x2: 1120, y2: 430 },
+        { x1: 1120, y1: 430, x2: 1380, y2: 375 },
+        { x1: 1380, y1: 375, x2: 2380, y2: 375 },
+        { x1: 2380, y1: 375, x2: 2640, y2: 425 },
+        { x1: 2640, y1: 425, x2: 3880, y2: 425 },
+      ],
+      planks: [],
+      seesaws: [],
+      elevators: [],
+      pendulums: [
+        { px: 760,  py: 120, len: 235, r: 32, maxAng: 0.72, speed: 2.3, phase: 0.2 },
+        { px: 1720, py: 70,  len: 230, r: 34, maxAng: 0.75, speed: 2.5, phase: 1.7 },
+        { px: 2080, py: 70,  len: 230, r: 34, maxAng: 0.75, speed: 2.5, phase: 4.5 },
+        { px: 3060, py: 115, len: 235, r: 34, maxAng: 0.76, speed: 2.6, phase: 0.9 },
+      ],
+      boostPads: [],
+    },
+    {
+      id: 9,
+      name: 'Nitro Sky Arch',
+      vehicle: 'buggy',
+      gold: 10.2,
+      silver: 13.8,
+      skyTop: '#e0e7ff',
+      skyBottom: '#fde68a',
+      finishX: 3850,
+      segments: [
+        { x1: 0,    y1: 440, x2: 660,  y2: 440 },
+        { x1: 660,  y1: 440, x2: 920,  y2: 330 },
+        // Huge nitro canyon jump 1
+        { x1: 1340, y1: 420, x2: 1940, y2: 420 },
+        { x1: 1940, y1: 420, x2: 2220, y2: 305 },
+        // Huge nitro canyon jump 2
+        { x1: 2680, y1: 410, x2: 3180, y2: 410 },
+        { x1: 3180, y1: 410, x2: 3400, y2: 335 },
+        { x1: 3620, y1: 410, x2: 4100, y2: 410 },
+      ],
+      planks: [],
+      seesaws: [],
+      elevators: [],
+      pendulums: [],
+      boostPads: [
+        { x: 580,  w: 110, boostVx: 860, boostVy: -220 },
+        { x: 1860, w: 110, boostVx: 900, boostVy: -240 },
+        { x: 3100, w: 110, boostVx: 840, boostVy: -190 },
+      ],
+    },
+    {
+      id: 10,
+      name: 'Drive Mad Finale',
+      vehicle: 'hauler',
+      gold: 13.8,
+      silver: 18.0,
+      skyTop: '#fef08a',
+      skyBottom: '#fecdd3',
+      finishX: 4220,
+      segments: [
+        { x1: 0,    y1: 435, x2: 520,  y2: 435 },
+        { x1: 980,  y1: 435, x2: 1460, y2: 380 },
+        { x1: 1960, y1: 380, x2: 2380, y2: 380 },
+        { x1: 2760, y1: 350, x2: 3260, y2: 350 },
+        { x1: 3260, y1: 350, x2: 3520, y2: 280 },
+        { x1: 3840, y1: 410, x2: 4480, y2: 410 },
+      ],
+      planks: [
+        ...makePlankBridge(526, 435, 7, 58, 0.21),
+      ],
+      seesaws: [
+        { cx: 1710, cy: 380, halfLen: 230, angle: -0.06, angVel: 0, maxAngle: 0.34 },
+      ],
+      elevators: [
+        { x: 2400, w: 335, ay: 425, by: 335, y: 390, vy: 0, speed: 2.0, phase: 0.6 },
+      ],
+      pendulums: [
+        { px: 1220, py: 100, len: 225, r: 33, maxAng: 0.74, speed: 2.4, phase: 0.5 },
+        { px: 3010, py: 55,  len: 225, r: 33, maxAng: 0.75, speed: 2.5, phase: 2.1 },
+      ],
+      boostPads: [
+        { x: 3220, w: 110, boostVx: 860, boostVy: -220 },
+      ],
+    },
+  ];
+
+  function loadProgress() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('dgames-drive-mad-v1');
+      if (!raw) return { cleared: {}, bestTime: {}, medals: {} };
+      const parsed = JSON.parse(raw);
+      return {
+        cleared: parsed.cleared || {},
+        bestTime: parsed.bestTime || {},
+        medals: parsed.medals || {},
+      };
+    } catch {
+      return { cleared: {}, bestTime: {}, medals: {} };
+    }
+  }
+
+  function saveProgress() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+    } catch {}
+  }
+
+  let progress = loadProgress();
+  let currentStageIdx = 0;
+  let stage = null;
+  let spec = VEHICLES.monster;
+  let state = 'menu'; // menu | playing | paused | crashed | won
+
+  const truck = {
+    x: 160,
+    y: 350,
+    vx: 0,
+    vy: 0,
+    angle: 0,
+    angVel: 0,
+    wheelComps: [0, 0],
+    wheelGrounded: [false, false],
+    wheelSpin: 0,
+    crushed: false,
+    boostCd: 0,
+  };
+
+  let camera = { x: 300, y: 360 };
+  let input = { gas: false, brake: false };
+  let keysDown = new Set();
+  let elapsed = 0;
+  let airTime = 0;
+  let crashTimer = 0;
+  let shakeTimer = 0;
+  let particles = [];
+  let floatingTexts = [];
+  let soundOn = true;
+  let audioCtx = null;
+  let accumulator = 0;
+  let lastTime = 0;
+
+  // UI refs
+  const menuOverlay = document.getElementById('menuOverlay');
+  const pauseOverlay = document.getElementById('pauseOverlay');
+  const winOverlay = document.getElementById('winOverlay');
+  const levelGrid = document.getElementById('levelGrid');
+  const stageBadge = document.getElementById('stageBadge');
+  const rigBadge = document.getElementById('rigBadge');
+  const progressBar = document.getElementById('progressBar');
+  const soundBtn = document.getElementById('soundBtn');
+  const pauseBtn = document.getElementById('pauseBtn');
+  const retryHudBtn = document.getElementById('retryHudBtn');
+  const gasPedal = document.getElementById('gasPedal');
+  const brakePedal = document.getElementById('brakePedal');
+  const winTitle = document.getElementById('winTitle');
+  const winSub = document.getElementById('winSub');
+  const medalDisplay = document.getElementById('medalDisplay');
+  const statTime = document.getElementById('statTime');
+  const statGold = document.getElementById('statGold');
+  const statBest = document.getElementById('statBest');
+  const nextStageBtn = document.getElementById('nextStageBtn');
+
+  function ensureAudio() {
+    if (!audioCtx && (window.AudioContext || window.webkitAudioContext)) {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') {
+      audioCtx.resume().catch(() => {});
+    }
+  }
+
+  function playTone(freq, endFreq, dur, type = 'triangle', gainVal = 0.13) {
+    if (!soundOn) return;
+    ensureAudio();
+    if (!audioCtx) return;
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    if (endFreq !== freq) {
+      osc.frequency.exponentialRampToValueAtTime(Math.max(35, endFreq), now + dur);
+    }
+    gain.gain.setValueAtTime(gainVal, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + dur);
+  }
+
+  const sfx = {
+    land: () => playTone(140, 65, 0.09, 'sine', 0.12),
+    plank: () => playTone(260, 120, 0.11, 'triangle', 0.10),
+    boost: () => { playTone(320, 880, 0.18, 'triangle', 0.15); playTone(480, 1120, 0.16, 'sine', 0.12); },
+    crash: () => { playTone(220, 55, 0.32, 'sawtooth', 0.20); playTone(140, 48, 0.28, 'square', 0.14); },
+    win: () => {
+      [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => playTone(f, f, 0.18, 'triangle', 0.15), i * 80));
+    },
+  };
+
+  function spawnParticles(x, y, color, count = 12, speed = 240) {
+    for (let i = 0; i < count; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const s = (0.3 + Math.random() * 0.7) * speed;
+      particles.push({
+        x, y,
+        vx: Math.cos(a) * s,
+        vy: Math.sin(a) * s - 60,
+        size: 3 + Math.random() * 6,
+        color,
+        life: 0.35 + Math.random() * 0.3,
+        maxLife: 0.65,
+      });
+    }
+  }
+
+  function addFloatingText(x, y, text, color) {
+    floatingTexts.push({ x, y, text, color, life: 0.9, maxLife: 0.9 });
+  }
+
+  function cloneStage(idx) {
+    const src = STAGES[idx];
+    return {
+      ...src,
+      segments: (src.segments || []).map(s => ({ ...s })),
+      planks: (src.planks || []).map(p => ({ ...p })),
+      seesaws: (src.seesaws || []).map(ss => ({ ...ss })),
+      elevators: (src.elevators || []).map(el => ({ ...el })),
+      pendulums: (src.pendulums || []).map(pd => ({ ...pd, bx: pd.px, by: pd.py + pd.len })),
+      boostPads: (src.boostPads || []).map(bp => ({ ...bp })),
+    };
+  }
+
+  function renderLevelButtons() {
+    levelGrid.innerHTML = '';
+    STAGES.forEach((st, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      const isCleared = Boolean(progress.cleared[st.id]);
+      btn.className = 'lvl-btn' + (isCleared ? ' cleared' : '') + (idx === currentStageIdx ? ' active' : '');
+      const best = progress.bestTime[st.id];
+      const medal = progress.medals[st.id] || '';
+      const medalIcon = medal === 'GOLD' ? '🥇 ' : (medal === 'SILVER' ? '🥈 ' : (medal === 'BRONZE' ? '🥉 ' : ''));
+      btn.innerHTML = `${st.id}<small>${best ? medalIcon + best.toFixed(1) + 's' : (isCleared ? 'DONE' : 'DRIVE')}</small>`;
+      btn.addEventListener('click', () => {
+        currentStageIdx = idx;
+        renderLevelButtons();
+      });
+      levelGrid.appendChild(btn);
+    });
+  }
+
+  function resetStage(idx = currentStageIdx) {
+    currentStageIdx = idx;
+    stage = cloneStage(currentStageIdx);
+    spec = VEHICLES[stage.vehicle] || VEHICLES.monster;
+
+    truck.x = 160;
+    truck.y = 335;
+    truck.vx = 0;
+    truck.vy = 0;
+    truck.angle = 0;
+    truck.angVel = 0;
+    truck.wheelComps = spec.wheels.map(() => 0);
+    truck.wheelGrounded = spec.wheels.map(() => false);
+    truck.wheelSpin = 0;
+    truck.crushed = false;
+    truck.boostCd = 0;
+
+    camera.x = truck.x + 220;
+    camera.y = 350;
+    elapsed = 0;
+    airTime = 0;
+    crashTimer = 0;
+    shakeTimer = 0;
+    particles = [];
+    floatingTexts = [];
+
+    stageBadge.textContent = `STAGE ${stage.id} · ${stage.name}`;
+    rigBadge.textContent = spec.name;
+    progressBar.style.width = '0%';
+  }
+
+  function startGame(idx = currentStageIdx) {
+    ensureAudio();
+    resetStage(idx);
+    state = 'playing';
+    menuOverlay.classList.add('hidden');
+    pauseOverlay.classList.add('hidden');
+    winOverlay.classList.add('hidden');
+  }
+
+  // Evaluate surface Y and slope angle at a given world X across solid segments, active planks, seesaws, and elevators
+  function sampleSurfaceAt(wx, wy) {
+    let bestY = Infinity;
+    let bestSlope = 0;
+    let hitPlank = null;
+    let hitSeesaw = null;
+    let hitElevator = null;
+
+    for (const s of stage.segments) {
+      const minX = Math.min(s.x1, s.x2);
+      const maxX = Math.max(s.x1, s.x2);
+      if (wx >= minX && wx <= maxX) {
+        const t = (wx - s.x1) / ((s.x2 - s.x1) || 1);
+        const sy = s.y1 + (s.y2 - s.y1) * t;
+        if (sy >= wy - 38 && sy < bestY) {
+          bestY = sy;
+          bestSlope = Math.atan2(s.y2 - s.y1, s.x2 - s.x1);
+          hitPlank = null;
+          hitSeesaw = null;
+          hitElevator = null;
+        }
+      }
+    }
+
+    for (const p of stage.planks) {
+      if (p.fallen) continue;
+      if (wx >= p.x1 && wx <= p.x2) {
+        const sy = p.y1 + p.dropY;
+        if (sy >= wy - 38 && sy < bestY) {
+          bestY = sy;
+          bestSlope = 0;
+          hitPlank = p;
+          hitSeesaw = null;
+          hitElevator = null;
+        }
+      }
+    }
+
+    for (const ss of stage.seesaws) {
+      const c = Math.cos(ss.angle);
+      const s = Math.sin(ss.angle);
+      const x1 = ss.cx - c * ss.halfLen;
+      const y1 = ss.cy - s * ss.halfLen;
+      const x2 = ss.cx + c * ss.halfLen;
+      const y2 = ss.cy + s * ss.halfLen;
+      if (wx >= x1 && wx <= x2) {
+        const t = (wx - x1) / ((x2 - x1) || 1);
+        const sy = y1 + (y2 - y1) * t;
+        if (sy >= wy - 42 && sy < bestY) {
+          bestY = sy;
+          bestSlope = ss.angle;
+          hitPlank = null;
+          hitSeesaw = ss;
+          hitElevator = null;
+        }
+      }
+    }
+
+    for (const el of stage.elevators) {
+      if (wx >= el.x && wx <= el.x + el.w) {
+        if (el.y >= wy - 44 && el.y < bestY) {
+          bestY = el.y;
+          bestSlope = 0;
+          hitPlank = null;
+          hitSeesaw = null;
+          hitElevator = el;
+        }
+      }
+    }
+
+    return { y: bestY, slope: bestSlope, plank: hitPlank, seesaw: hitSeesaw, elevator: hitElevator };
+  }
+
+  function triggerCrash(reason) {
+    if (state === 'crashed') return;
+    state = 'crashed';
+    truck.crushed = true;
+    crashTimer = 0.95;
+    shakeTimer = 0.35;
+    sfx.crash();
+    spawnParticles(truck.x, truck.y - 18, spec.color, 24, 320);
+    spawnParticles(truck.x, truck.y - 18, '#fef08a', 12, 240);
+    addFloatingText(truck.x, truck.y - 55, reason, '#e11d48');
+  }
+
+  function stepPhysics(dt) {
+    if (shakeTimer > 0) shakeTimer = Math.max(0, shakeTimer - dt);
+
+    if (state === 'crashed') {
+      crashTimer -= dt;
+      updateParticlesAndPlanks(dt);
+      if (crashTimer <= 0) {
+        resetStage(currentStageIdx);
+        state = 'playing';
+      }
+      return;
+    }
+
+    elapsed += dt;
+    truck.boostCd = Math.max(0, truck.boostCd - dt);
+
+    const gas = input.gas || keysDown.has('d') || keysDown.has('arrowright') || keysDown.has('w') || keysDown.has('arrowup') || keysDown.has(' ');
+    const brake = input.brake || keysDown.has('a') || keysDown.has('arrowleft') || keysDown.has('s') || keysDown.has('arrowdown');
+    const throttle = (gas ? 1 : 0) - (brake ? 1 : 0);
+
+    // Update fragile planks, seesaws, elevators & pendulums
+    updateParticlesAndPlanks(dt);
+    for (const ss of stage.seesaws) {
+      ss.angVel += (-ss.angle * 1.4) * dt;
+      ss.angVel *= 0.94;
+      ss.angle = Math.max(-ss.maxAngle, Math.min(ss.maxAngle, ss.angle + ss.angVel * dt));
+    }
+    for (const el of stage.elevators) {
+      el.phase += el.speed * dt;
+      const t = (Math.sin(el.phase) + 1) * 0.5;
+      const ny = el.ay + (el.by - el.ay) * t;
+      el.vy = (ny - el.y) / dt;
+      el.y = ny;
+    }
+    for (const pd of stage.pendulums) {
+      pd.phase += pd.speed * dt;
+      const ang = Math.sin(pd.phase) * pd.maxAng;
+      pd.bx = pd.px + Math.sin(ang) * pd.len;
+      pd.by = pd.py + Math.cos(ang) * pd.len;
+    }
+
+    // Gravity
+    truck.vy += PHYS.gravity * dt;
+
+    const cosA = Math.cos(truck.angle);
+    const sinA = Math.sin(truck.angle);
+    const nx = -sinA;
+    const ny = cosA;
+
+    const wasGrounded = truck.wheelGrounded.some(Boolean);
+    let avgSlope = 0;
+    let groundedCount = 0;
+    let ridingElevatorVy = null;
+    const numWheels = spec.wheels.length;
+
+    for (let i = 0; i < numWheels; i++) {
+      const offset = spec.wheels[i];
+      const mountX = truck.x + cosA * offset;
+      const mountY = truck.y + sinA * offset;
+      const fullHubX = mountX + nx * spec.strutRest;
+      const fullHubY = mountY + ny * spec.strutRest;
+      const wheelBottomY = fullHubY + spec.wheelRadius;
+
+      const surf = sampleSurfaceAt(fullHubX, mountY);
+      const penetration = wheelBottomY - surf.y;
+
+      if (penetration >= 0 && penetration <= spec.strutRest + spec.wheelRadius + 24) {
+        const comp = Math.min(spec.strutMaxCompression, penetration);
+        truck.wheelComps[i] = comp;
+        truck.wheelGrounded[i] = true;
+        groundedCount++;
+        avgSlope += surf.slope;
+
+        if (surf.plank && !surf.plank.touched) {
+          surf.plank.touched = true;
+          sfx.plank();
+        }
+        if (surf.seesaw) {
+          const lever = (fullHubX - surf.seesaw.cx) / surf.seesaw.halfLen;
+          surf.seesaw.angVel += lever * (2.2 / (numWheels * 0.5)) * dt;
+        }
+        if (surf.elevator) {
+          ridingElevatorVy = surf.elevator.vy;
+        }
+
+        // Scale spring force per wheel so 3-axle and 4-axle trucks have balanced total lift
+        const wheelShare = 2 / numWheels;
+        const velAtWheelY = truck.vy + truck.angVel * offset * cosA;
+        const springForce = (comp * spec.springK - velAtWheelY * spec.springDamp) * wheelShare;
+        if (springForce > 0) {
+          truck.vy -= (springForce / 140) * dt;
+          truck.angVel += ((offset / 56) * springForce * 0.00011) * dt;
+        }
+
+        if (penetration > spec.strutMaxCompression) {
+          const excess = penetration - spec.strutMaxCompression;
+          truck.y -= excess * 0.55 * wheelShare;
+          if (truck.vy > 0) truck.vy *= 0.35;
+          truck.angVel += (offset / 56) * excess * 0.016 * wheelShare;
+        }
+      } else {
+        truck.wheelComps[i] *= 0.82;
+        truck.wheelGrounded[i] = false;
+      }
+    }
+
+    if (ridingElevatorVy !== null && ridingElevatorVy < 0 && truck.vy > ridingElevatorVy) {
+      truck.vy = ridingElevatorVy;
+    }
+
+    const isGrounded = groundedCount > 0;
+    if (!wasGrounded && isGrounded && Math.abs(truck.vy) > 160) {
+      sfx.land();
+      spawnParticles(truck.x, truck.y + 42, '#d6cbb3', 6, 120);
+    }
+
+    if (isGrounded) {
+      avgSlope /= groundedCount;
+      if (throttle > 0) {
+        truck.vx += Math.cos(avgSlope) * spec.driveAccel * dt;
+        truck.angVel -= spec.groundPitchTorque * dt;
+      } else if (throttle < 0) {
+        truck.vx -= Math.cos(avgSlope) * spec.reverseAccel * dt;
+        truck.angVel += spec.groundPitchTorque * 0.85 * dt;
+      } else {
+        truck.vx *= Math.pow(0.22, dt);
+      }
+
+      if (groundedCount >= 2) {
+        const angleErr = avgSlope - truck.angle;
+        truck.angVel += angleErr * 16 * dt;
+      }
+      truck.vx *= PHYS.groundRollingDrag;
+      truck.angVel *= PHYS.angDampingGround;
+
+      // Check nitro boost pads
+      if (truck.boostCd <= 0) {
+        for (const bp of stage.boostPads) {
+          if (truck.x >= bp.x && truck.x <= bp.x + bp.w) {
+            truck.boostCd = 0.5;
+            truck.vx = Math.max(truck.vx, bp.boostVx);
+            truck.vy = Math.min(truck.vy, bp.boostVy);
+            sfx.boost();
+            spawnParticles(truck.x - 40, truck.y + 20, '#f59e0b', 18, 300);
+            addFloatingText(truck.x, truck.y - 45, 'NITRO BOOST!', '#f59e0b');
+            break;
+          }
+        }
+      }
+    } else {
+      airTime += dt;
+      if (throttle !== 0) {
+        truck.angVel -= throttle * spec.airPitchTorque * dt;
+      }
+      truck.vx *= PHYS.airDrag;
+      truck.angVel *= PHYS.angDampingAir;
+    }
+
+    const maxFwd = truck.boostCd > 0 ? spec.maxForwardSpeed * 1.25 : spec.maxForwardSpeed;
+    truck.vx = Math.max(-spec.maxReverseSpeed, Math.min(maxFwd, truck.vx));
+
+    truck.x += truck.vx * dt;
+    truck.y += truck.vy * dt;
+    truck.angle += truck.angVel * dt;
+    truck.wheelSpin += (truck.vx / spec.wheelRadius) * dt + throttle * 4 * dt;
+
+    if (truck.x < 70) {
+      truck.x = 70;
+      truck.vx = Math.max(0, truck.vx);
+    }
+
+    // Check wrecking pendulum collisions against cab & chassis
+    const roofX = truck.x + Math.sin(truck.angle) * 36;
+    const roofY = truck.y - Math.cos(truck.angle) * 36;
+    for (const pd of stage.pendulums) {
+      const dBody = Math.hypot(truck.x - pd.bx, truck.y - pd.by);
+      const dRoof = Math.hypot(roofX - pd.bx, roofY - pd.by);
+      if (dBody < pd.r + 34 || dRoof < pd.r + 22) {
+        triggerCrash('WRECKED!');
+        return;
+      }
+    }
+
+    // Check cab roof crush against ground
+    const roofSurf = sampleSurfaceAt(roofX, roofY - 25);
+    if (roofY >= roofSurf.y - 6 && Math.cos(truck.angle) < 0.25) {
+      triggerCrash('CAB CRUSHED!');
+      return;
+    }
+
+    // Check water trench splashdown
+    if (truck.y > PHYS.waterLevelY) {
+      triggerCrash('SPLASHDOWN!');
+      return;
+    }
+
+    const pct = Math.max(0, Math.min(100, ((truck.x - 160) / (stage.finishX - 160)) * 100));
+    progressBar.style.width = `${pct.toFixed(1)}%`;
+
+    if (truck.x >= stage.finishX && isGrounded) {
+      completeStage();
+      return;
+    }
+
+    const targetCamX = truck.x + 210 + Math.max(-40, Math.min(160, truck.vx * 0.28));
+    const targetCamY = Math.max(240, Math.min(430, truck.y * 0.45 + 185));
+    camera.x += (targetCamX - camera.x) * Math.min(1, dt * 7);
+    camera.y += (targetCamY - camera.y) * Math.min(1, dt * 6);
+  }
+
+  function updateParticlesAndPlanks(dt) {
+    for (const p of stage.planks) {
+      if (p.touched && !p.fallen) {
+        p.timer += dt;
+        if (p.timer >= p.delay) {
+          p.fallen = true;
+          p.dropVy = 40;
+        }
+      }
+      if (p.fallen) {
+        p.dropVy += 980 * dt;
+        p.dropY += p.dropVy * dt;
+        p.tilt += 1.8 * dt;
+      }
+    }
+
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const pt = particles[i];
+      pt.life -= dt;
+      if (pt.life <= 0) { particles.splice(i, 1); continue; }
+      pt.vy += 620 * dt;
+      pt.x += pt.vx * dt;
+      pt.y += pt.vy * dt;
+    }
+    for (let i = floatingTexts.length - 1; i >= 0; i--) {
+      const ft = floatingTexts[i];
+      ft.life -= dt;
+      if (ft.life <= 0) { floatingTexts.splice(i, 1); continue; }
+      ft.y -= 45 * dt;
+    }
+  }
+
+  function completeStage() {
+    state = 'won';
+    sfx.win();
+
+    const colors = ['#84cc16', '#f59e0b', '#e11d48', '#06b6d4'];
+    for (let i = 0; i < 40; i++) {
+      spawnParticles(stage.finishX + (Math.random() - 0.5) * 90, truck.y - 40, colors[i % colors.length], 1, 360);
+    }
+
+    let medal = 'BRONZE';
+    let medalClass = 'medal-bronze';
+    if (elapsed <= stage.gold) {
+      medal = 'GOLD';
+      medalClass = 'medal-gold';
+    } else if (elapsed <= stage.silver) {
+      medal = 'SILVER';
+      medalClass = 'medal-silver';
+    }
+
+    progress.cleared[stage.id] = true;
+    if (!progress.bestTime[stage.id] || elapsed < progress.bestTime[stage.id]) {
+      progress.bestTime[stage.id] = elapsed;
+      progress.medals[stage.id] = medal;
+    }
+    saveProgress();
+    renderLevelButtons();
+
+    winTitle.textContent = `STAGE ${stage.id} CLEARED!`;
+    medalDisplay.className = `medal-badge ${medalClass}`;
+    medalDisplay.textContent = `${medal} MEDAL`;
+    winSub.textContent = `${stage.name} conquered with the ${spec.name}!`;
+    statTime.textContent = `${elapsed.toFixed(1)}s`;
+    statGold.textContent = `≤${stage.gold.toFixed(1)}s`;
+    statBest.textContent = `${progress.bestTime[stage.id].toFixed(1)}s`;
+    nextStageBtn.textContent = currentStageIdx < STAGES.length - 1 ? `Next: Stage ${stage.id + 1}` : 'Play Stage 1 Again';
+    winOverlay.classList.remove('hidden');
+  }
+
+  function drawWheel(wx, wy, radius, spin) {
+    ctx.save();
+    ctx.translate(wx, wy);
+    ctx.rotate(spin);
+
+    ctx.fillStyle = '#1e293b';
+    ctx.beginPath();
+    ctx.arc(0, 0, radius, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#0f172a';
+    for (let i = 0; i < 8; i++) {
+      const a = (i * Math.PI) / 4;
+      ctx.save();
+      ctx.rotate(a);
+      ctx.fillRect(-3.5, -radius - 2, 7, 5);
+      ctx.restore();
+    }
+
+    ctx.fillStyle = '#334155';
+    ctx.beginPath();
+    ctx.arc(0, 0, radius * 0.72, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#e2e8f0';
+    ctx.strokeStyle = '#1e293b';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.arc(0, 0, radius * 0.42, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.strokeStyle = '#64748b';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(-radius * 0.28, 0); ctx.lineTo(radius * 0.28, 0);
+    ctx.moveTo(0, -radius * 0.28); ctx.lineTo(0, radius * 0.28);
+    ctx.stroke();
+
+    ctx.fillStyle = spec.color;
+    ctx.beginPath();
+    ctx.arc(0, 0, 4, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  function drawTruck() {
+    const cosA = Math.cos(truck.angle);
+    const sinA = Math.sin(truck.angle);
+    const nx = -sinA;
+    const ny = cosA;
+
+    const wheelHubs = [];
+    for (let i = 0; i < spec.wheels.length; i++) {
+      const offset = spec.wheels[i];
+      const mountX = truck.x + cosA * offset;
+      const mountY = truck.y + sinA * offset;
+      const len = spec.strutRest - (truck.wheelComps[i] || 0);
+      const hubX = mountX + nx * len;
+      const hubY = mountY + ny * len;
+      wheelHubs.push({ mountX, mountY, hubX, hubY });
+    }
+
+    // Suspension struts & coil springs
+    ctx.strokeStyle = '#475569';
+    ctx.lineWidth = 7;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    for (const w of wheelHubs) {
+      ctx.moveTo(w.mountX, w.mountY);
+      ctx.lineTo(w.hubX, w.hubY);
+    }
+    ctx.stroke();
+
+    ctx.strokeStyle = '#f59e0b';
+    ctx.lineWidth = 3.5;
+    ctx.setLineDash([5, 5]);
+    ctx.beginPath();
+    for (const w of wheelHubs) {
+      ctx.moveTo(w.mountX, w.mountY);
+      ctx.lineTo(w.hubX, w.hubY);
+    }
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Chassis & cab
+    ctx.save();
+    ctx.translate(truck.x, truck.y);
+    ctx.rotate(truck.angle);
+
+    const hw = spec.bodyW / 2;
+    ctx.fillStyle = '#334155';
+    ctx.fillRect(-hw + 6, -22, 8, 16);
+
+    ctx.fillStyle = spec.color;
+    ctx.strokeStyle = '#1e293b';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.roundRect(-hw, -14, spec.bodyW, spec.bodyH, 8);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = spec.stripe;
+    ctx.fillRect(-hw + 6, -3, spec.bodyW - 12, 6);
+
+    const cabTopY = truck.crushed ? -22 : spec.cabTop;
+    ctx.fillStyle = spec.cabColor;
+    ctx.strokeStyle = '#1e293b';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(-24, -14);
+    ctx.lineTo(-12, cabTopY);
+    ctx.lineTo(36, cabTopY);
+    ctx.lineTo(50, -14);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    if (!truck.crushed) {
+      ctx.fillStyle = '#bae6fd';
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(-6, cabTopY + 6);
+      ctx.lineTo(30, cabTopY + 6);
+      ctx.lineTo(40, -16);
+      ctx.lineTo(-14, -16);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    ctx.fillStyle = '#fef08a';
+    ctx.fillRect(hw - 6, -9, 6, 10);
+
+    ctx.restore();
+
+    for (const w of wheelHubs) {
+      drawWheel(w.hubX, w.hubY, spec.wheelRadius, truck.wheelSpin);
+    }
+  }
+
+  function render() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const cw = window.innerWidth;
+    const ch = window.innerHeight;
+    if (canvas.width !== Math.floor(cw * dpr) || canvas.height !== Math.floor(ch * dpr)) {
+      canvas.width = Math.floor(cw * dpr);
+      canvas.height = Math.floor(ch * dpr);
+    }
+
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const sky = ctx.createLinearGradient(0, 0, 0, ch);
+    sky.addColorStop(0, stage.skyTop);
+    sky.addColorStop(1, stage.skyBottom);
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, cw, ch);
+
+    const scale = Math.min(cw / 1150, ch / 680);
+    const sx = shakeTimer > 0 ? (Math.random() - 0.5) * 14 : 0;
+    const sy = shakeTimer > 0 ? (Math.random() - 0.5) * 14 : 0;
+
+    ctx.save();
+    ctx.translate(cw * 0.36 + sx, ch * 0.52 + sy);
+    ctx.scale(scale, scale);
+    ctx.translate(-camera.x, -camera.y);
+
+    // Water hazard trench
+    ctx.fillStyle = 'rgba(56, 189, 248, 0.42)';
+    ctx.fillRect(camera.x - 1000, PHYS.waterLevelY, 2600, 350);
+    ctx.strokeStyle = '#0284c7';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(camera.x - 1000, PHYS.waterLevelY);
+    ctx.lineTo(camera.x + 1600, PHYS.waterLevelY);
+    ctx.stroke();
+
+    // Solid terrain blocks
+    for (const s of stage.segments) {
+      ctx.fillStyle = '#475569';
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(s.x1, s.y1);
+      ctx.lineTo(s.x2, s.y2);
+      ctx.lineTo(s.x2, 740);
+      ctx.lineTo(s.x1, 740);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.strokeStyle = '#84cc16';
+      ctx.lineWidth = 10;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(s.x1 + 3, s.y1 + 4);
+      ctx.lineTo(s.x2 - 3, s.y2 + 4);
+      ctx.stroke();
+    }
+
+    // Nitro boost pads on terrain
+    for (const bp of stage.boostPads) {
+      const surf = sampleSurfaceAt(bp.x + bp.w / 2, 200);
+      const by = Number.isFinite(surf.y) ? surf.y : 420;
+      ctx.save();
+      ctx.translate(bp.x + bp.w / 2, by);
+      ctx.rotate(surf.slope || 0);
+      ctx.fillStyle = '#f59e0b';
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.roundRect(-bp.w / 2, -10, bp.w, 12, 4);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#fef08a';
+      ctx.font = '900 10px ui-monospace, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('>>> NITRO >>>', 0, -1);
+      ctx.restore();
+    }
+
+    // Fragile bridge planks
+    for (const p of stage.planks) {
+      ctx.save();
+      const cx = (p.x1 + p.x2) / 2;
+      const cy = p.y1 + p.dropY + 7;
+      ctx.translate(cx, cy);
+      ctx.rotate(p.tilt);
+      const w = p.x2 - p.x1;
+      ctx.fillStyle = p.touched ? '#ef4444' : '#f59e0b';
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.roundRect(-w / 2, -7, w, 14, 4);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Seesaw bridges
+    for (const ss of stage.seesaws) {
+      ctx.fillStyle = '#334155';
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.moveTo(ss.cx, ss.cy + 4);
+      ctx.lineTo(ss.cx - 26, ss.cy + 58);
+      ctx.lineTo(ss.cx + 26, ss.cy + 58);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.save();
+      ctx.translate(ss.cx, ss.cy);
+      ctx.rotate(ss.angle);
+      ctx.fillStyle = '#eab308';
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.roundRect(-ss.halfLen, -9, ss.halfLen * 2, 18, 6);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#1e293b';
+      ctx.beginPath();
+      ctx.arc(0, 0, 6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Moving elevator platforms
+    for (const el of stage.elevators) {
+      ctx.strokeStyle = 'rgba(30,41,59,0.22)';
+      ctx.lineWidth = 4;
+      ctx.setLineDash([7, 7]);
+      ctx.beginPath();
+      ctx.moveTo(el.x + el.w / 2, el.ay);
+      ctx.lineTo(el.x + el.w / 2, el.by);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = '#0284c7';
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.roundRect(el.x, el.y, el.w, 20, 6);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#bae6fd';
+      ctx.fillRect(el.x + 10, el.y + 4, el.w - 20, 5);
+    }
+
+    // Swinging wrecking-ball pendulums
+    for (const pd of stage.pendulums) {
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 4.5;
+      ctx.beginPath();
+      ctx.moveTo(pd.px, pd.py);
+      ctx.lineTo(pd.bx, pd.by);
+      ctx.stroke();
+
+      ctx.fillStyle = '#475569';
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(pd.px, pd.py, 10, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#1e293b';
+      ctx.strokeStyle = '#e11d48';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(pd.bx, pd.by, pd.r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#f43f5e';
+      ctx.beginPath();
+      ctx.arc(pd.bx - pd.r * 0.28, pd.by - pd.r * 0.28, 7, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Checkered Finish Gate
+    const fx = stage.finishX;
+    const finishSurf = sampleSurfaceAt(fx, 200);
+    const fy = Number.isFinite(finishSurf.y) ? finishSurf.y : 420;
+    ctx.strokeStyle = '#1e293b';
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.moveTo(fx, fy);
+    ctx.lineTo(fx, fy - 110);
+    ctx.stroke();
+
+    ctx.fillStyle = '#ffffff';
+    ctx.strokeStyle = '#1e293b';
+    ctx.lineWidth = 3;
+    ctx.fillRect(fx, fy - 110, 64, 38);
+    ctx.strokeRect(fx, fy - 110, 64, 38);
+    ctx.fillStyle = '#1e293b';
+    for (let r = 0; r < 2; r++) {
+      for (let c = 0; c < 4; c++) {
+        if ((r + c) % 2 === 0) {
+          ctx.fillRect(fx + c * 16, fy - 110 + r * 19, 16, 19);
+        }
+      }
+    }
+
+    drawTruck();
+
+    for (const pt of particles) {
+      ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+      ctx.fillStyle = pt.color;
+      ctx.fillRect(pt.x - pt.size / 2, pt.y - pt.size / 2, pt.size, pt.size);
+    }
+    ctx.globalAlpha = 1;
+
+    for (const ft of floatingTexts) {
+      ctx.globalAlpha = Math.max(0, ft.life / ft.maxLife);
+      ctx.font = '900 20px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = '#ffffff';
+      ctx.strokeText(ft.text, ft.x, ft.y);
+      ctx.fillStyle = ft.color;
+      ctx.fillText(ft.text, ft.x, ft.y);
+    }
+    ctx.globalAlpha = 1;
+
+    ctx.restore();
+  }
+
+  function loop(now) {
+    if (!lastTime) lastTime = now;
+    const frameDt = Math.min(0.05, (now - lastTime) / 1000);
+    lastTime = now;
+
+    if (state === 'playing' || state === 'crashed') {
+      accumulator += frameDt;
+      while (accumulator >= FIXED_DT) {
+        stepPhysics(FIXED_DT);
+        accumulator -= FIXED_DT;
+      }
+    }
+    render();
+    requestAnimationFrame(loop);
+  }
+
+  window.addEventListener('keydown', e => {
+    const k = e.key.toLowerCase();
+    if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(k)) {
+      e.preventDefault();
+    }
+    if (k === 'r' && (state === 'playing' || state === 'crashed')) {
+      resetStage(currentStageIdx);
+      state = 'playing';
+      return;
+    }
+    if (k === 'escape' || k === 'p') {
+      if (state === 'playing') pauseGame();
+      else if (state === 'paused') resumeGame();
+      return;
+    }
+    keysDown.add(k);
+    updatePedalVisuals();
+  }, { passive: false });
+
+  window.addEventListener('keyup', e => {
+    keysDown.delete(e.key.toLowerCase());
+    updatePedalVisuals();
+  });
+
+  function updatePedalVisuals() {
+    const gas = input.gas || keysDown.has('d') || keysDown.has('arrowright') || keysDown.has('w') || keysDown.has('arrowup') || keysDown.has(' ');
+    const brake = input.brake || keysDown.has('a') || keysDown.has('arrowleft') || keysDown.has('s') || keysDown.has('arrowdown');
+    gasPedal.classList.toggle('held', gas);
+    brakePedal.classList.toggle('held', brake);
+  }
+
+  function bindPedal(btn, key) {
+    const setHeld = on => {
+      input[key] = on;
+      updatePedalVisuals();
+    };
+    btn.addEventListener('pointerdown', e => {
+      e.preventDefault();
+      btn.setPointerCapture?.(e.pointerId);
+      setHeld(true);
+    });
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => {
+      btn.addEventListener(ev, e => {
+        if (ev !== 'pointerleave' || e.buttons === 0) setHeld(false);
+      });
+    });
+  }
+
+  bindPedal(gasPedal, 'gas');
+  bindPedal(brakePedal, 'brake');
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && state === 'playing') {
+      pauseGame();
+    }
+  });
+
+  function pauseGame() {
+    state = 'paused';
+    keysDown.clear();
+    input.gas = false;
+    input.brake = false;
+    updatePedalVisuals();
+    pauseOverlay.classList.remove('hidden');
+  }
+
+  function resumeGame() {
+    state = 'playing';
+    lastTime = performance.now();
+    accumulator = 0;
+    pauseOverlay.classList.add('hidden');
+  }
+
+  document.getElementById('startBtn').addEventListener('click', () => startGame(currentStageIdx));
+  document.getElementById('resumeBtn').addEventListener('click', resumeGame);
+  document.getElementById('retryPauseBtn').addEventListener('click', () => startGame(currentStageIdx));
+  document.getElementById('menuPauseBtn').addEventListener('click', () => {
+    state = 'menu';
+    pauseOverlay.classList.add('hidden');
+    renderLevelButtons();
+    menuOverlay.classList.remove('hidden');
+  });
+
+  document.getElementById('nextStageBtn').addEventListener('click', () => {
+    const nextIdx = (currentStageIdx + 1) % STAGES.length;
+    startGame(nextIdx);
+  });
+  document.getElementById('replayWinBtn').addEventListener('click', () => startGame(currentStageIdx));
+  document.getElementById('menuWinBtn').addEventListener('click', () => {
+    state = 'menu';
+    winOverlay.classList.add('hidden');
+    renderLevelButtons();
+    menuOverlay.classList.remove('hidden');
+  });
+
+  retryHudBtn.addEventListener('click', () => {
+    if (state === 'playing' || state === 'crashed') {
+      resetStage(currentStageIdx);
+      state = 'playing';
+    }
+  });
+  pauseBtn.addEventListener('click', () => {
+    if (state === 'playing') pauseGame();
+    else if (state === 'paused') resumeGame();
+  });
+  soundBtn.addEventListener('click', () => {
+    soundOn = !soundOn;
+    soundBtn.textContent = soundOn ? 'SFX ON' : 'SFX OFF';
+  });
+
+  renderLevelButtons();
+  resetStage(0);
+  requestAnimationFrame(loop);
+})();
+</script>
+<script src="/haptics.js" defer></script>
+</body>
+</html>

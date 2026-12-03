@@ -213,6 +213,18 @@
       time: "2–6 min",
     },
     {
+      id: "drive-mad",
+      title: "Drive Mad",
+      category: "action",
+      genre: "Racing",
+      tag: "Physics",
+      desc: "Balance your monster truck across fragile plank bridges, seesaws, and big-air kickers without crushing the cab.",
+      img: "/assets/covers/drive-mad.svg",
+      url: "/drive-mad/",
+      time: "1–4 min",
+      players: "1",
+    },
+    {
       id: "circuit-stitch",
       title: "Circuit Stitch",
       category: "puzzle",
