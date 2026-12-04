@@ -213,6 +213,18 @@
       time: "2–6 min",
     },
     {
+      id: "rooftop-snipers",
+      title: "Rooftop Snipers",
+      category: "action",
+      genre: "Shooter",
+      tag: "1–2P",
+      desc: "Wobble, jump-flip, aim your laser sight, and blast your rival off the skyscraper roof! Solo vs AI or 2P local.",
+      img: "/assets/covers/rooftop-snipers.svg",
+      url: "/rooftop-snipers/",
+      time: "2–5 min",
+      players: "1–2",
+    },
+    {
       id: "circuit-stitch",
       title: "Circuit Stitch",
       category: "puzzle",
