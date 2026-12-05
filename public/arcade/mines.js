@@ -7,7 +7,7 @@ ARCADE.define("mines", (ctx) => {
   @keyframes mnin{from{transform:scale(.7);opacity:.4}to{transform:scale(1);opacity:1}}
   .mn .cl.flag{background:var(--sun);border-color:var(--sun-d)}
   .mn .cl.boom{background:var(--coral);border-color:var(--coral-d);animation:shake .3s}
-  .mn .cl.n1{color:#4a3b86}.mn .cl.n2{color:#6ba032}.mn .cl.n3{color:#d4755d}.mn .cl.n4{color:#7fb7d1}
+  .mn .cl.n1{color:#2d5a3d}.mn .cl.n2{color:#6ba032}.mn .cl.n3{color:#d4755d}.mn .cl.n4{color:#7fb7d1}
   .mn .cl.n5{color:#d8b948}.mn .cl.n6{color:#a6784a}.mn .cl.n7{color:#282d26}.mn .cl.n8{color:#74776b}
   .mnhud{display:flex;gap:8px;justify-content:center;width:100%;margin-bottom:6px;align-items:center}
   .mnhud span{background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:4px 12px;font-weight:800;font-size:14px}

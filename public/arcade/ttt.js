@@ -6,9 +6,9 @@ ARCADE.define("tic-tac-toe", (ctx) => {
   .ttt svg{width:100%;height:100%;overflow:visible}
   .ttt .gl{stroke:#b8b6a4;stroke-width:5;stroke-linecap:round;fill:none;stroke-dasharray:1;stroke-dashoffset:1;animation:tdraw .55s cubic-bezier(.3,.7,.2,1) forwards}
   .ttt .mk{fill:none;stroke-linecap:round;stroke-width:13;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .22s ease-out}
-  .ttt .mk.in{stroke-dashoffset:0}.ttt .x{stroke:#4a3b86}.ttt .o{stroke:#d4755d}
+  .ttt .mk.in{stroke-dashoffset:0}.ttt .x{stroke:#2d5a3d}.ttt .o{stroke:#d4755d}
   .ttt .cell{fill:transparent;cursor:pointer}.ttt .cell.free:hover{fill:rgba(193,238,129,.28)}
-  .ttt .ghost{opacity:0;stroke:#4a3b86;stroke-width:11;stroke-linecap:round;pointer-events:none;transition:opacity .12s}
+  .ttt .ghost{opacity:0;stroke:#2d5a3d;stroke-width:11;stroke-linecap:round;pointer-events:none;transition:opacity .12s}
   .ttt .cell.free:hover + .ghost{opacity:.2}
   .ttt .dim{opacity:.28;transition:opacity .3s}.ttt .pop{animation:tpop .45s cubic-bezier(.3,1.6,.4,1)}
   .ttt .wl{stroke:#8fc24a;stroke-width:18;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;animation:tdraw .4s .1s ease-out forwards;opacity:.9}
