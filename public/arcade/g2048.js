@@ -13,8 +13,8 @@ ARCADE.define("2048", (ctx) => {
   .g48 .tl.v32{background:#f2a38f;border-color:#d4755d;color:#7a2f1d}.g48 .tl.v64{background:#e88b72;border-color:#d4755d;color:#fffdf8}
   .g48 .tl.v128{background:#bfe3f2;border-color:#7fb7d1}.g48 .tl.v256{background:#93cde6;border-color:#7fb7d1}
   .g48 .tl.v512{background:#c1ee81;border-color:#8fc24a}.g48 .tl.v1024{background:#8fc24a;border-color:#6ba032;color:#fffdf8}
-  .g48 .tl.v2048{background:#a794dd;border-color:#4a3b86;color:#fffdf8}
-  .g48 .tl.vbig{background:#4a3b86;border-color:#282d26;color:#fffdf8}
+  .g48 .tl.v2048{background:#6e9e79;border-color:#2d5a3d;color:#fffdf8}
+  .g48 .tl.vbig{background:#2d5a3d;border-color:#282d26;color:#fffdf8}
   .g48hud{display:flex;gap:8px;justify-content:center;width:100%;margin-bottom:6px}
   .g48hud span{background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:4px 12px;font-weight:800;font-size:14px}
   .g48hud span b{color:var(--lav-d)}`; document.head.appendChild(s); }

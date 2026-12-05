@@ -350,20 +350,20 @@
     {
       title: "One more round",
       category: "arcade",
-      glyph: "↻",
-      desc: "Quick reflexes. Big little wins.",
+      icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0 1 4"/><path d="M20 5v6h-6"/></svg>',
+      desc: "Quick reflexes and tight loops.",
     },
     {
       title: "Find your focus",
       category: "puzzle",
-      glyph: "✳",
-      desc: "Slow down. Think it through.",
+      icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>',
+      desc: "Slow down and think it through.",
     },
     {
       title: "Chase the rush",
       category: "action",
-      glyph: "↗",
-      desc: "Space battles & close calls.",
+      icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg>',
+      desc: "Fast runs and close calls.",
     },
   ];
   const UPCOMING = [
@@ -515,7 +515,7 @@
       esc(game.title) +
       '</h3><div class="dg-game-meta"><span>' +
       esc(game.genre) +
-      '</span><span aria-hidden="true">·</span><span>' +
+      '</span><span class="dg-num">' +
       esc(game.time) +
       '</span><span class="dg-game-tag">' +
       esc(game.tag) +
@@ -582,7 +582,7 @@
       flat.hidden = false;
       flat.innerHTML = list.length
         ? list.map(createCard).join("")
-        : emptyState("Nothing here yet", "Try another search, genre or player count.", true);
+        : emptyState("No matching games", "Try a different search, genre, or player count.", true);
     }
     ["#home-recent-grid", "#home-solo-grid", "#home-games-grid", "#all-games-sections", "#all-games-grid"].forEach((q) => wireCards($(q)));
     $("#result-count").textContent = list.length + " " + (list.length === 1 ? "game" : "games");
@@ -596,8 +596,8 @@
     $("#favorites-grid").innerHTML = list.length
       ? list.map(createCard).join("")
       : emptyState(
-          "Nothing saved",
-          "Tap the star on any game to keep it here.",
+          "No saved games yet",
+          "Select the star on any game to keep it here.",
         );
     wireCards($("#favorites-grid"));
   }
@@ -609,7 +609,9 @@
       $("#featured-image").alt = game.title + " artwork";
       $("#featured-title").textContent = game.title;
       $("#featured-desc").textContent = game.desc;
-      $("#featured-genre").textContent = game.genre + " \u2022 " + (playersOf(game) === "1" ? "1 player" : "Multiplayer");
+      $("#featured-genre").textContent = game.genre;
+      const fp = $("#featured-players");
+      if (fp) fp.textContent = playersOf(game) === "1" ? "1 player" : "Multiplayer";
       $("#featured-time").textContent = game.time;
       $("#featured-tag").textContent = game.mini ? "Mini" : game.tag;
       $("#featured-play").dataset.gameId = game.id;
@@ -637,7 +639,11 @@
   }
   function setPlayers(value) {
     state.players = value;
-    $$("[data-players]").forEach((b) => b.classList.toggle("is-active", b.dataset.players === value));
+    $$("[data-players]").forEach((b) => {
+      const on = b.dataset.players === value;
+      b.classList.toggle("is-active", on);
+      b.setAttribute("aria-pressed", String(on));
+    });
     renderGames();
     if (state.view !== "plays") setView("plays");
   }
@@ -647,12 +653,12 @@
         '<button type="button" class="dg-album" data-collection="' +
         album.category +
         '"><div class="dg-album-icon" aria-hidden="true">' +
-        album.glyph +
+        album.icon +
         "</div><h3>" +
         esc(album.title) +
         "</h3><span>" +
         GAMES.filter((g) => g.category === album.category).length +
-        " games · " +
+        " games — " +
         esc(album.desc) +
         "</span></button>",
     ).join("");
@@ -688,12 +694,11 @@
   }
   function setCategory(category) {
     state.category = category;
-    $$("[data-category]").forEach((button) =>
-      button.classList.toggle(
-        "is-active",
-        button.dataset.category === category,
-      ),
-    );
+    $$("[data-category]").forEach((button) => {
+      const on = button.dataset.category === category;
+      button.classList.toggle("is-active", on);
+      button.setAttribute("aria-pressed", String(on));
+    });
     renderGames();
     if (state.view !== "plays") setView("plays");
   }
@@ -702,9 +707,12 @@
     $$(".dg-view").forEach((panel) =>
       panel.classList.toggle("is-active", panel.id === "view-" + view),
     );
-    $$("[data-view]").forEach((button) =>
-      button.classList.toggle("is-active", button.dataset.view === view),
-    );
+    $$("[data-view]").forEach((button) => {
+      const on = button.dataset.view === view;
+      button.classList.toggle("is-active", on);
+      if (on) button.setAttribute("aria-current", "page");
+      else button.removeAttribute("aria-current");
+    });
     $("#page-title").textContent =
       view === "home"
         ? "Home"
@@ -740,7 +748,7 @@
     state.modalGame = game;
     state.lastFocus = document.activeElement;
     $("#modal-title").textContent = game.title;
-    $("#modal-genre").textContent = game.genre + " · " + game.time;
+    $("#modal-genre").textContent = game.genre + " — " + game.time;
     $("#player-status").hidden = false;
     $("#game-iframe").title = game.title;
     $("#game-iframe").src = game.url;
@@ -752,7 +760,7 @@
     loadTimer = setTimeout(() => {
       if (state.modalGame) {
         $("#player-status").textContent =
-          "Still loading? Use Restart above to try again.";
+          "Taking longer than usual. Select Restart to reload.";
         $("#player-status").hidden = false;
       }
     }, 15000);

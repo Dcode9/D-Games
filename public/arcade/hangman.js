@@ -5,7 +5,7 @@ ARCADE.define("hangman", (ctx) => {
   .hang .stage svg{width:100%;height:auto;overflow:visible}
   .hang .part{fill:none;stroke:#282d26;stroke-width:6;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .3s ease-out}
   .hang .part.on{stroke-dashoffset:0}
-  .hang .part.rope{stroke:#a6784a}.hang .part.body{stroke:#4a3b86}
+  .hang .part.rope{stroke:#a6784a}.hang .part.body{stroke:#2d5a3d}
   .hang .word{display:flex;gap:7px;flex-wrap:wrap;justify-content:center;margin:4px 0}
   .hang .slot{width:34px;height:44px;border-bottom:5px solid var(--line);display:grid;place-items:center;font-weight:900;font-size:24px}
   .hang .slot.got{border-color:var(--lime-d);animation:hangpop .3s cubic-bezier(.3,1.6,.4,1)}

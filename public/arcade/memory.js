@@ -15,7 +15,7 @@ ARCADE.define("memory", (ctx) => {
 @keyframes mx{0%,100%{margin-left:0}25%{margin-left:-6px}75%{margin-left:6px}}
 .mstars{font-size:26px;letter-spacing:4px;color:#d8b948}
 .mem.pk .mc{pointer-events:none}`; document.head.appendChild(s); }
-  const COL = ["#d4755d", "#8fc24a", "#7fb7d1", "#a794dd", "#d8b948", "#3f6b2a", "#2f6f8f", "#c45a8a", "#6b4b2a", "#e08a3c", "#4a3b86", "#5aa88a", "#b0405a", "#8a8a2a", "#3a6ea5"];
+  const COL = ["#d4755d", "#8fc24a", "#7fb7d1", "#6e9e79", "#d8b948", "#3f6b2a", "#2f6f8f", "#c45a8a", "#6b4b2a", "#e08a3c", "#2d5a3d", "#5aa88a", "#b0405a", "#8a8a2a", "#3a6ea5"];
   const SH = [(c) => `<circle cx="50" cy="50" r="30" fill="${c}"/>`, (c) => `<rect x="22" y="22" width="56" height="56" rx="8" fill="${c}"/>`, (c) => `<path d="M50 16 86 80H14z" fill="${c}"/>`, (c) => `<path d="M50 14l10 26 28 2-22 17 8 27-24-15-24 15 8-27-22-17 28-2z" fill="${c}"/>`, (c) => `<path d="M50 84C12 58 14 24 36 24c9 0 14 6 14 6s5-6 14-6c22 0 24 34-14 60z" fill="${c}"/>`];
   const sym = (i) => `<svg viewBox="0 0 100 100" width="70%" height="70%">${SH[(i + (i / 5 | 0)) % 5](COL[i % COL.length])}<circle cx="42" cy="46" r="3.2" fill="#fff" opacity=".8"/></svg>`;
   const LV = [[2, 2], [3, 2], [4, 3], [4, 4], [5, 4], [6, 5], [6, 6]];
