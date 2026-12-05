@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420">
+  <title>Rooftop Snipers original cover art</title>
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f97316"/>
+      <stop offset="55%" stop-color="#fb923c"/>
+      <stop offset="100%" stop-color="#fde047"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Sunset City Sky -->
+  <rect width="640" height="420" fill="url(#sky)"/>
+  <circle cx="320" cy="190" r="110" fill="#fef08a" opacity="0.45"/>
+
+  <!-- Background Skyline Silhouettes -->
+  <rect x="30" y="160" width="75" height="260" fill="#9a3412" opacity="0.35"/>
+  <rect x="120" y="200" width="65" height="220" fill="#9a3412" opacity="0.28"/>
+  <rect x="455" y="175" width="70" height="245" fill="#9a3412" opacity="0.32"/>
+  <rect x="540" y="145" width="75" height="275" fill="#9a3412" opacity="0.38"/>
+
+  <!-- Main Rooftop Building Ledge -->
+  <rect x="108" y="292" width="424" height="128" rx="6" fill="#334155" stroke="#0f172a" stroke-width="5"/>
+  <rect x="100" y="282" width="440" height="18" rx="5" fill="#64748b" stroke="#0f172a" stroke-width="4"/>
+
+  <!-- Dotted Laser Sight Lines -->
+  <line x1="226" y1="216" x2="430" y2="192" stroke="#ef4444" stroke-width="3.5" stroke-dasharray="8 8" stroke-linecap="round"/>
+
+  <!-- Muzzle Flash & Flying Bullet -->
+  <circle cx="232" cy="215" r="14" fill="#fef08a"/>
+  <circle cx="232" cy="215" r="7" fill="#ffffff"/>
+  <rect x="326" y="200" width="16" height="5" rx="2.5" transform="rotate(-7 334 202)" fill="#fef08a" stroke="#0f172a" stroke-width="2"/>
+
+  <!-- Red Sniper (Left, Leaning Back & Firing) -->
+  <g transform="translate(190, 278) rotate(-14)">
+    <!-- Legs -->
+    <line x1="-7" y1="-28" x2="-12" y2="0" stroke="#1e293b" stroke-width="10" stroke-linecap="round"/>
+    <line x1="7" y1="-28" x2="11" y2="0" stroke="#1e293b" stroke-width="10" stroke-linecap="round"/>
+    <!-- Torso -->
+    <rect x="-15" y="-68" width="30" height="42" rx="7" fill="#ef4444" stroke="#0f172a" stroke-width="4"/>
+    <!-- Head -->
+    <rect x="-13" y="-98" width="26" height="26" rx="7" fill="#fde68a" stroke="#0f172a" stroke-width="4"/>
+    <rect x="-14" y="-99" width="28" height="9" rx="3" fill="#b91c1c"/>
+    <circle cx="6" cy="-85" r="3" fill="#0f172a"/>
+    <!-- Aiming Arm & Rifle -->
+    <g transform="translate(6, -54) rotate(-8)">
+      <line x1="0" y1="0" x2="22" y2="0" stroke="#ef4444" stroke-width="9" stroke-linecap="round"/>
+      <rect x="18" y="-6" width="28" height="10" rx="2" fill="#1e293b" stroke="#0f172a" stroke-width="2.5"/>
+    </g>
+  </g>
+
+  <!-- Blue Sniper (Right, Knocked Off-Balance Airborne) -->
+  <g transform="translate(456, 232) rotate(28)">
+    <!-- Legs -->
+    <line x1="-7" y1="-28" x2="-16" y2="2" stroke="#1e293b" stroke-width="10" stroke-linecap="round"/>
+    <line x1="7" y1="-28" x2="10" y2="-2" stroke="#1e293b" stroke-width="10" stroke-linecap="round"/>
+    <!-- Torso -->
+    <rect x="-15" y="-68" width="30" height="42" rx="7" fill="#2563eb" stroke="#0f172a" stroke-width="4"/>
+    <!-- Head -->
+    <rect x="-13" y="-98" width="26" height="26" rx="7" fill="#fde68a" stroke="#0f172a" stroke-width="4"/>
+    <rect x="-14" y="-99" width="28" height="9" rx="3" fill="#1d4ed8"/>
+    <circle cx="-6" cy="-85" r="3" fill="#0f172a"/>
+    <!-- Arm & Revolver -->
+    <g transform="translate(-6, -54) rotate(22)">
+      <line x1="0" y1="0" x2="-22" y2="0" stroke="#2563eb" stroke-width="9" stroke-linecap="round"/>
+      <rect x="-42" y="-6" width="24" height="10" rx="2" fill="#1e293b" stroke="#0f172a" stroke-width="2.5"/>
+    </g>
+  </g>
+</svg>
