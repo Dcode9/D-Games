@@ -43,7 +43,7 @@
     z-index: 5;
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
     padding: 7px 14px;
     border-radius: 14px;
     border: 2px solid rgba(15, 23, 42, 0.25);
@@ -55,11 +55,11 @@
   .score-board {
     display: flex;
     align-items: center;
-    gap: 8px;
-    font: 900 20px/1 ui-monospace, monospace;
+    gap: 6px;
+    font: 900 19px/1 ui-monospace, monospace;
   }
   .score-chip {
-    padding: 4px 10px;
+    padding: 4px 9px;
     border-radius: 9px;
     color: #fff;
     border: 2px solid var(--ink);
@@ -69,12 +69,20 @@
   .hud-pill {
     padding: 4px 10px;
     border-radius: 999px;
-    font: 900 11px/1 ui-monospace, monospace;
-    letter-spacing: 0.06em;
+    font: 900 10.5px/1 ui-monospace, monospace;
+    letter-spacing: 0.05em;
     text-transform: uppercase;
     background: rgba(15, 23, 42, 0.08);
     color: var(--ink);
     white-space: nowrap;
+  }
+  .hud-pill.weapon-pill {
+    background: rgba(239, 68, 68, 0.14);
+    color: #b91c1c;
+  }
+  .hud-pill.mod-pill {
+    background: rgba(139, 92, 246, 0.15);
+    color: #6d28d9;
   }
   .hud-btn {
     border: 2px solid rgba(15, 23, 42, 0.22);
@@ -144,13 +152,13 @@
   }
   .overlay.hidden { display: none; }
   .card {
-    width: min(510px, 100%);
+    width: min(560px, 100%);
     max-height: 92vh;
     overflow-y: auto;
     background: var(--paper);
     border: 3px solid var(--ink);
     border-radius: 20px;
-    padding: 22px 24px;
+    padding: 20px 22px;
     box-shadow: 0 12px 0 rgba(15, 23, 42, 0.28), 0 24px 60px rgba(0, 0, 0, 0.35);
     text-align: center;
   }
@@ -161,15 +169,15 @@
     color: var(--lime);
   }
   .card h1 {
-    margin: 8px 0 6px;
-    font: 900 clamp(30px, 7vw, 44px)/0.95 Inter, sans-serif;
+    margin: 7px 0 5px;
+    font: 900 clamp(28px, 7vw, 42px)/0.95 Inter, sans-serif;
     letter-spacing: -0.04em;
     color: var(--ink);
   }
   .subtitle {
-    margin: 0 auto 14px;
-    max-width: 410px;
-    font-size: 13px;
+    margin: 0 auto 12px;
+    max-width: 440px;
+    font-size: 12.5px;
     line-height: 1.45;
     color: var(--muted);
   }
@@ -179,20 +187,20 @@
     letter-spacing: 0.12em;
     text-transform: uppercase;
     color: var(--muted);
-    margin: 12px 0 6px;
+    margin: 10px 0 5px;
   }
   .seg-row {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
-    gap: 8px;
+    grid-template-columns: repeat(auto-fit, minmax(95px, 1fr));
+    gap: 6px;
   }
   .seg-btn {
-    padding: 10px 8px;
-    border-radius: 11px;
+    padding: 9px 6px;
+    border-radius: 10px;
     border: 2px solid rgba(15, 23, 42, 0.25);
     background: #fff;
     color: var(--ink);
-    font: 800 12px/1.15 Inter, sans-serif;
+    font: 800 11.5px/1.15 Inter, sans-serif;
     cursor: pointer;
   }
   .seg-btn.active {
@@ -202,22 +210,22 @@
     box-shadow: 0 3px 0 rgba(15, 23, 42, 0.25);
   }
   .controls-grid {
-    margin-top: 12px;
+    margin-top: 10px;
     display: grid;
     grid-template-columns: repeat(2, 1fr);
-    gap: 8px;
+    gap: 7px;
     text-align: left;
   }
   .ctrl-box {
-    padding: 8px 10px;
+    padding: 7px 10px;
     border-radius: 10px;
     background: rgba(15, 23, 42, 0.06);
     font: 700 11px/1.35 ui-monospace, monospace;
   }
   .primary-btn {
     width: 100%;
-    margin-top: 16px;
-    padding: 14px;
+    margin-top: 14px;
+    padding: 13px;
     border-radius: 13px;
     border: 2px solid var(--ink);
     background: var(--red);
@@ -243,10 +251,10 @@
     text-transform: uppercase;
     cursor: pointer;
   }
-  @media (max-width: 560px) {
-    .hud { gap: 6px; padding: 6px 10px; }
-    .hud-pill { display: none; }
-    .action-btn { min-width: 76px; height: 58px; font-size: 11px; }
+  @media (max-width: 640px) {
+    .hud { gap: 5px; padding: 6px 9px; }
+    .hud-pill.arena-pill { display: none; }
+    .action-btn { min-width: 74px; height: 56px; font-size: 11px; }
     .controls-grid { grid-template-columns: 1fr; }
   }
 </style>
@@ -260,7 +268,9 @@
     <span>:</span>
     <span class="score-chip p2" id="p2Score">0</span>
   </div>
-  <span class="hud-pill" id="arenaBadge">Downtown Roof · First to 5</span>
+  <span class="hud-pill arena-pill" id="arenaBadge">Downtown Roof</span>
+  <span class="hud-pill weapon-pill" id="weaponBadge">Revolver</span>
+  <span class="hud-pill mod-pill" id="modBadge">Standard</span>
   <button class="hud-btn" id="soundBtn" type="button">SFX ON</button>
   <button class="hud-btn" id="pauseBtn" type="button">PAUSE</button>
 </div>
@@ -281,7 +291,7 @@
   <div class="card">
     <div class="eyebrow">D'Games Two-Button Ragdoll Duel</div>
     <h1>ROOFTOP SNIPERS</h1>
-    <p class="subtitle">Wobble, jump-flip, hold to raise your laser sight, and release to blast your rival off the skyscraper ledge! First to <b>5 points</b> wins.</p>
+    <p class="subtitle">Wobble, jump-flip, hold to raise your laser sight, and blast your rival off the skyscraper ledge with 5 chaotic weapons and dynamic round modifiers! First to <b>5</b> wins.</p>
 
     <div class="group-label">Match Mode</div>
     <div class="seg-row" id="modeRow">
@@ -289,23 +299,37 @@
       <button class="seg-btn" data-mode="pvp" type="button">2P Local PvP</button>
     </div>
 
-    <div class="group-label">Rooftop Arena (Day 1 Pack)</div>
+    <div class="group-label">Round Chaos & Weapons</div>
+    <div class="seg-row" id="chaosRow">
+      <button class="seg-btn active" data-chaos="on" type="button">Chaos Mix (Random Weapons & Mods)</button>
+      <button class="seg-btn" data-chaos="off" type="button">Classic Revolver Only</button>
+    </div>
+
+    <div class="group-label">Rooftop Arena (5 Arenas)</div>
     <div class="seg-row" id="arenaRow">
-      <button class="seg-btn active" data-arena="0" type="button">Downtown Roof</button>
-      <button class="seg-btn" data-arena="1" type="button">Slanted Gables</button>
-      <button class="seg-btn" data-arena="2" type="button">Narrow Spire</button>
+      <button class="seg-btn active" data-arena="0" type="button">Downtown</button>
+      <button class="seg-btn" data-arena="1" type="button">Gables</button>
+      <button class="seg-btn" data-arena="2" type="button">Spire</button>
+      <button class="seg-btn" data-arena="3" type="button">Cargo Crane</button>
+      <button class="seg-btn" data-arena="4" type="button">Overpass</button>
+    </div>
+
+    <div class="group-label">Sniper Outfit</div>
+    <div class="seg-row" id="outfitRow">
+      <button class="seg-btn active" data-outfit="suit" type="button">Classic Suit</button>
+      <button class="seg-btn" data-outfit="hero" type="button">Action Hero</button>
+      <button class="seg-btn" data-outfit="bandit" type="button">Bandit</button>
+      <button class="seg-btn" data-outfit="cyber" type="button">Cyber Agent</button>
     </div>
 
     <div class="controls-grid">
       <div class="ctrl-box">
         <b style="color:#ef4444">RED SNIPER (P1)</b><br>
-        Jump / Flip: <b>W</b><br>
-        Hold Aim / Fire: <b>E</b>
+        Jump: <b>W</b> · Aim/Fire: <b>E</b>
       </div>
       <div class="ctrl-box">
         <b style="color:#2563eb">BLUE SNIPER (P2)</b><br>
-        Jump / Flip: <b>I</b> or <b>↑</b><br>
-        Hold Aim / Fire: <b>O</b> or <b>←</b>
+        Jump: <b>I / ↑</b> · Aim/Fire: <b>O / ←</b>
       </div>
     </div>
 
@@ -353,20 +377,16 @@
     gravity: 1580,
     groundFriction: 0.87,
     airDrag: 0.994,
-    wobbleFreq: 3.4,           // Natural standing wobble oscillation
-    wobbleSpring: 26.0,        // Restoring upright spring torque on roof
+    wobbleFreq: 3.4,
+    wobbleSpring: 26.0,
     wobbleDamp: 0.91,
     airAngDamp: 0.985,
     jumpVy: -610,
-    jumpLeanVx: 390,           // Horizontal jump propulsion proportional to sin(tilt)
-    flipImpulse: 8.6,          // Angular flip impulse when jumping from a deep lean
-    aimSweepSpeed: 3.1,        // Radians/sec arm sweep while holding shoot
-    armRestAngle: 0.95,        // Radians down toward hip (+54 deg)
-    armMinAngle: -1.10,        // Radians raised overhead (-63 deg)
-    fireCooldown: 0.34,
-    bulletSpeed: 1680,
-    recoilVx: 195,
-    recoilTorque: 4.2,
+    jumpLeanVx: 390,
+    flipImpulse: 8.6,
+    aimSweepSpeed: 3.1,
+    armRestAngle: 0.95,
+    armMinAngle: -1.10,
     bodyHitVx: 560,
     bodyHitVy: -290,
     bodyHitTorque: 10.5,
@@ -374,6 +394,82 @@
     hitStop: 0.048,
     fallOutY: 790,
   };
+
+  const WEAPONS = [
+    {
+      id: 'revolver',
+      name: 'Revolver',
+      speed: 1680,
+      gravity: 0,
+      cooldown: 0.34,
+      recoilVx: 195,
+      recoilTorque: 4.2,
+      knockMult: 1.0,
+      burst: 1,
+      barrelLen: 44,
+      type: 'bullet',
+    },
+    {
+      id: 'sniper',
+      name: 'Heavy Sniper',
+      speed: 2250,
+      gravity: 0,
+      cooldown: 0.62,
+      recoilVx: 310,
+      recoilTorque: 6.4,
+      knockMult: 1.48,
+      burst: 1,
+      barrelLen: 58,
+      type: 'bullet',
+    },
+    {
+      id: 'tommy',
+      name: 'Tommy Gun',
+      speed: 1540,
+      gravity: 0,
+      cooldown: 0.56,
+      recoilVx: 115,
+      recoilTorque: 2.5,
+      knockMult: 0.62,
+      burst: 3,
+      barrelLen: 50,
+      type: 'bullet',
+    },
+    {
+      id: 'grenade',
+      name: 'Grenade Launcher',
+      speed: 820,
+      gravity: 1180,
+      cooldown: 0.78,
+      recoilVx: 260,
+      recoilTorque: 5.5,
+      knockMult: 1.38,
+      burst: 1,
+      barrelLen: 46,
+      type: 'grenade',
+    },
+    {
+      id: 'tomahawk',
+      name: 'Tomahawk',
+      speed: 940,
+      gravity: 1080,
+      cooldown: 0.52,
+      recoilVx: 120,
+      recoilTorque: 3.4,
+      knockMult: 1.42,
+      burst: 1,
+      barrelLen: 36,
+      type: 'axe',
+    },
+  ];
+
+  const MODIFIERS = [
+    { id: 'standard',   name: 'Standard',        gravMult: 1.0,  wind: 0,   trampoline: false, props: false },
+    { id: 'wind',       name: 'Gusty Wind',      gravMult: 1.0,  wind: 220, trampoline: false, props: false },
+    { id: 'lowgrav',    name: 'Moon Gravity',    gravMult: 0.54, wind: 0,   trampoline: false, props: false },
+    { id: 'trampoline', name: 'Bouncy Edges',    gravMult: 1.0,  wind: 0,   trampoline: true,  props: false },
+    { id: 'props',      name: 'Falling Crates',  gravMult: 1.0,  wind: 0,   trampoline: false, props: true  },
+  ];
 
   const ARENAS = [
     {
@@ -385,6 +481,9 @@
       roofRight: 990,
       baseY: 495,
       peakRise: 0,
+      swayAmp: 0,
+      swaySpeed: 0,
+      centerBlock: null,
       buildingColor: '#334155',
       ledgeColor: '#64748b',
     },
@@ -396,7 +495,10 @@
       roofLeft: 195,
       roofRight: 1005,
       baseY: 515,
-      peakRise: 48, // Peaked center roof sloping down toward both outer ledges
+      peakRise: 48,
+      swayAmp: 0,
+      swaySpeed: 0,
+      centerBlock: null,
       buildingColor: '#312e81',
       ledgeColor: '#6366f1',
     },
@@ -409,24 +511,65 @@
       roofRight: 905,
       baseY: 485,
       peakRise: 0,
+      swayAmp: 0,
+      swaySpeed: 0,
+      centerBlock: null,
       buildingColor: '#1e293b',
       ledgeColor: '#475569',
     },
+    {
+      name: 'Cargo Crane',
+      skyTop: '#0f172a',
+      skyMid: '#334155',
+      skyBot: '#fb923c',
+      roofLeft: 265,
+      roofRight: 935,
+      baseY: 485,
+      peakRise: 0,
+      swayAmp: 105,
+      swaySpeed: 1.35,
+      centerBlock: null,
+      buildingColor: '#b45309',
+      ledgeColor: '#f59e0b',
+      isCrane: true,
+    },
+    {
+      name: 'Subway Overpass',
+      skyTop: '#0d9488',
+      skyMid: '#2dd4bf',
+      skyBot: '#fef9c3',
+      roofLeft: 165,
+      roofRight: 1035,
+      baseY: 505,
+      peakRise: 0,
+      swayAmp: 0,
+      swaySpeed: 0,
+      centerBlock: { x: 545, y: 428, w: 110, h: 77 },
+      buildingColor: '#475569',
+      ledgeColor: '#94a3b8',
+    },
   ];
 
-  const config = { mode: 'ai', arenaIdx: 0 };
+  const config = { mode: 'ai', chaos: 'on', arenaIdx: 0, outfit: 'suit' };
   let arena = ARENAS[0];
+  let activeWeapon = WEAPONS[0];
+  let activeMod = MODIFIERS[0];
   let state = 'menu'; // menu | playing | roundOver | paused | matchOver
   let scores = [0, 0];
   let snipers = [];
-  let bullets = [];
+  let projectiles = [];
   let shells = [];
   let helmets = [];
+  let skyProps = [];
+  let propSpawnTimer = 2.5;
   let particles = [];
+  let shockwaves = [];
   let floatingTexts = [];
 
+  let craneOffset = 0;
+  let craneVx = 0;
+  let windDir = 1;
   let roundBannerTimer = 0;
-  let roundBannerText = '';
   let hitStopTimer = 0;
   let shakeTimer = 0;
   let shakeMag = 0;
@@ -443,6 +586,8 @@
   const p1ScoreEl = document.getElementById('p1Score');
   const p2ScoreEl = document.getElementById('p2Score');
   const arenaBadge = document.getElementById('arenaBadge');
+  const weaponBadge = document.getElementById('weaponBadge');
+  const modBadge = document.getElementById('modBadge');
   const soundBtn = document.getElementById('soundBtn');
   const pauseBtn = document.getElementById('pauseBtn');
   const p2Pad = document.getElementById('p2Pad');
@@ -484,7 +629,10 @@
 
   const sfx = {
     jump: () => playTone(240, 490, 0.10, 'triangle', 0.12),
+    trampoline: () => playTone(210, 820, 0.19, 'sine', 0.16),
     shoot: () => { playTone(380, 75, 0.16, 'sawtooth', 0.20); playTone(720, 180, 0.09, 'square', 0.12); },
+    throw: () => playTone(460, 220, 0.13, 'triangle', 0.14),
+    boom: () => { playTone(160, 38, 0.34, 'sawtooth', 0.24); playTone(110, 40, 0.28, 'square', 0.16); },
     hit: () => { playTone(190, 60, 0.15, 'square', 0.18); playTone(520, 880, 0.08, 'triangle', 0.10); },
     headshot: () => { playTone(880, 1320, 0.14, 'sine', 0.16); playTone(210, 55, 0.18, 'sawtooth', 0.20); },
     point: () => {
@@ -511,33 +659,66 @@
     }
   }
 
-  function addFloatingText(x, y, text, color) {
-    floatingTexts.push({ x, y, text, color, life: 0.9, maxLife: 0.9 });
+  function addShockwave(x, y, r, color) {
+    shockwaves.push({ x, y, r, maxR: r + 95, color, life: 0.28, maxLife: 0.28 });
   }
 
-  // Evaluate roof surface Y and slope at world X
+  function addFloatingText(x, y, text, color) {
+    floatingTexts.push({ x, y, text, color, life: 1.0, maxLife: 1.0 });
+  }
+
+  function getRoofBounds() {
+    return {
+      left: arena.roofLeft + craneOffset,
+      right: arena.roofRight + craneOffset,
+    };
+  }
+
   function roofAt(wx) {
-    if (wx < arena.roofLeft || wx > arena.roofRight) {
-      return { onRoof: false, y: Infinity, slope: 0 };
+    const { left, right } = getRoofBounds();
+    if (wx < left || wx > right) {
+      return { onRoof: false, y: Infinity, slope: 0, onTrampoline: false };
     }
-    if (arena.peakRise === 0) {
-      return { onRoof: true, y: arena.baseY, slope: 0 };
+    let y = arena.baseY;
+    let slope = 0;
+    if (arena.peakRise > 0) {
+      const mid = (left + right) / 2;
+      const halfW = (right - left) / 2;
+      const t = Math.abs(wx - mid) / halfW;
+      y = arena.baseY - arena.peakRise * (1 - t);
+      slope = wx < mid ? -Math.atan2(arena.peakRise, halfW) : Math.atan2(arena.peakRise, halfW);
     }
-    const mid = (arena.roofLeft + arena.roofRight) / 2;
-    const halfW = (arena.roofRight - arena.roofLeft) / 2;
-    const distFromMid = Math.abs(wx - mid);
-    const t = distFromMid / halfW; // 0 at center peak, 1 at outer edges
-    const y = arena.baseY - arena.peakRise * (1 - t);
-    const slope = wx < mid
-      ? -Math.atan2(arena.peakRise, halfW)
-      : Math.atan2(arena.peakRise, halfW);
-    return { onRoof: true, y, slope };
+    if (arena.centerBlock) {
+      const cb = arena.centerBlock;
+      if (wx >= cb.x && wx <= cb.x + cb.w) {
+        y = cb.y;
+        slope = 0;
+      }
+    }
+    const onTrampoline = activeMod.trampoline && (wx < left + 82 || wx > right - 82);
+    return { onRoof: true, y, slope, onTrampoline };
+  }
+
+  function pickRoundRules() {
+    if (config.chaos === 'on') {
+      activeWeapon = WEAPONS[Math.floor(Math.random() * WEAPONS.length)];
+      activeMod = MODIFIERS[Math.floor(Math.random() * MODIFIERS.length)];
+    } else {
+      activeWeapon = WEAPONS[0];
+      activeMod = MODIFIERS[0];
+    }
+    windDir = Math.random() < 0.5 ? 1 : -1;
+    weaponBadge.textContent = activeWeapon.name;
+    modBadge.textContent = activeMod.name;
   }
 
   function createSnipers() {
     arena = ARENAS[config.arenaIdx];
-    const p1X = arena.roofLeft + 150;
-    const p2X = arena.roofRight - 150;
+    craneOffset = 0;
+    craneVx = 0;
+    const { left, right } = getRoofBounds();
+    const p1X = left + 150;
+    const p2X = right - 150;
     snipers = [
       {
         id: 0,
@@ -557,6 +738,8 @@
         armDir: -1,
         aimHolding: false,
         fireCd: 0,
+        burstQueue: 0,
+        burstTimer: 0,
         muzzleFlash: 0,
         hasHelmet: true,
         isBot: false,
@@ -581,6 +764,8 @@
         armDir: -1,
         aimHolding: false,
         fireCd: 0,
+        burstQueue: 0,
+        burstTimer: 0,
         muzzleFlash: 0,
         hasHelmet: true,
         isBot: config.mode === 'ai',
@@ -588,29 +773,40 @@
         aiWaitTimer: 0.42,
       },
     ];
-    bullets = [];
+    projectiles = [];
     shells = [];
     helmets = [];
+    skyProps = [];
+    propSpawnTimer = 1.6;
   }
 
   function startMatch() {
     ensureAudio();
     scores = [0, 0];
     updateScoreUI();
+    pickRoundRules();
     createSnipers();
     particles = [];
+    shockwaves = [];
     floatingTexts = [];
     state = 'playing';
-    arenaBadge.textContent = `${arena.name} · First to ${WIN_SCORE}`;
+    arenaBadge.textContent = arena.name;
     p2Pad.style.display = config.mode === 'pvp' ? 'flex' : 'none';
     menuOverlay.classList.add('hidden');
     pauseOverlay.classList.add('hidden');
     winOverlay.classList.add('hidden');
+    if (config.chaos === 'on') {
+      addFloatingText(VW / 2, 180, `${activeWeapon.name.toUpperCase()} · ${activeMod.name.toUpperCase()}!`, '#0f172a');
+    }
   }
 
   function startNextRound() {
+    pickRoundRules();
     createSnipers();
     state = 'playing';
+    if (config.chaos === 'on') {
+      addFloatingText(VW / 2, 180, `${activeWeapon.name.toUpperCase()} · ${activeMod.name.toUpperCase()}!`, '#0f172a');
+    }
   }
 
   function updateScoreUI() {
@@ -619,15 +815,11 @@
   }
 
   function triggerJump(s) {
-    if (state !== 'playing') return;
-    if (s.jumpsLeft <= 0) return;
+    if (state !== 'playing' || s.jumpsLeft <= 0) return;
     s.jumpsLeft -= 1;
     s.onGround = false;
-    s.vy = PHYS.jumpVy;
-    // Horizontal jump propulsion comes directly from current torso lean angle!
-    const leanSin = Math.sin(s.tilt);
-    s.vx += leanSin * PHYS.jumpLeanVx;
-    // If double-jumping or leaning past 20 deg, kick into a full somersault flip
+    s.vy = PHYS.jumpVy * (activeMod.gravMult < 0.7 ? 0.85 : 1.0);
+    s.vx += Math.sin(s.tilt) * PHYS.jumpLeanVx;
     if (Math.abs(s.tilt) > 0.32 || s.jumpsLeft === 0) {
       s.tiltVel += Math.sign(s.tilt || s.facing) * PHYS.flipImpulse;
     } else {
@@ -641,8 +833,53 @@
     if (state !== 'playing') return;
     if (!s.aimHolding) {
       s.aimHolding = true;
-      s.armDir = -1; // Sweep upward from hip
+      s.armDir = -1;
     }
+  }
+
+  function spawnShot(s) {
+    const pose = getSniperTransform(s);
+    const spread = activeWeapon.burst > 1 ? (Math.random() - 0.5) * 0.08 : 0;
+    const ang = pose.worldAimAngle + spread;
+    const dirX = Math.cos(ang);
+    const dirY = Math.sin(ang);
+
+    s.muzzleFlash = 0.08;
+    projectiles.push({
+      ownerId: s.id,
+      type: activeWeapon.type,
+      knockMult: activeWeapon.knockMult,
+      x: pose.muzzleX,
+      y: pose.muzzleY,
+      prevX: pose.muzzleX,
+      prevY: pose.muzzleY,
+      vx: dirX * activeWeapon.speed,
+      vy: dirY * activeWeapon.speed,
+      gravity: activeWeapon.gravity,
+      angle: ang,
+      spin: s.facing * 16,
+      life: activeWeapon.type === 'grenade' ? 1.8 : 1.5,
+    });
+
+    if (activeWeapon.type === 'bullet') {
+      shells.push({
+        x: pose.shoulderX,
+        y: pose.shoulderY,
+        vx: -s.facing * (80 + Math.random() * 70),
+        vy: -180 - Math.random() * 80,
+        angle: 0,
+        angVel: (Math.random() - 0.5) * 22,
+        life: 1.1,
+      });
+      sfx.shoot();
+    } else {
+      sfx.throw();
+    }
+
+    s.vx -= dirX * activeWeapon.recoilVx;
+    s.vy -= dirY * activeWeapon.recoilVx * 0.35;
+    s.tiltVel -= s.facing * activeWeapon.recoilTorque;
+    spawnParticles(pose.muzzleX, pose.muzzleY, '#fef08a', 7, 210);
   }
 
   function releaseAndFire(s) {
@@ -650,89 +887,67 @@
     s.aimHolding = false;
     if (state !== 'playing' || s.fireCd > 0) return;
 
-    s.fireCd = PHYS.fireCooldown;
-    s.muzzleFlash = 0.08;
+    s.fireCd = activeWeapon.cooldown;
+    spawnShot(s);
+    if (activeWeapon.burst > 1) {
+      s.burstQueue = activeWeapon.burst - 1;
+      s.burstTimer = 0.085;
+    }
+  }
 
-    // Calculate shoulder and gun barrel transform in world space
-    const pose = getSniperTransform(s);
-    const dirX = Math.cos(pose.worldAimAngle);
-    const dirY = Math.sin(pose.worldAimAngle);
+  function explodeGrenade(gx, gy) {
+    sfx.boom();
+    addShockwave(gx, gy, 24, '#f97316');
+    spawnParticles(gx, gy, '#f97316', 24, 380);
+    spawnParticles(gx, gy, '#fef08a', 14, 280);
+    shakeTimer = 0.28;
+    shakeMag = 12;
 
-    bullets.push({
-      ownerId: s.id,
-      x: pose.muzzleX,
-      y: pose.muzzleY,
-      prevX: pose.muzzleX,
-      prevY: pose.muzzleY,
-      vx: dirX * PHYS.bulletSpeed,
-      vy: dirY * PHYS.bulletSpeed,
-      life: 1.4,
-    });
-
-    // Eject spinning brass shell casing
-    shells.push({
-      x: pose.shoulderX,
-      y: pose.shoulderY,
-      vx: -s.facing * (80 + Math.random() * 70),
-      vy: -180 - Math.random() * 80,
-      angle: 0,
-      angVel: (Math.random() - 0.5) * 22,
-      life: 1.1,
-    });
-
-    // Gun recoil pushes sniper backward and rocks torso back
-    s.vx -= dirX * PHYS.recoilVx;
-    s.vy -= dirY * PHYS.recoilVx * 0.35;
-    s.tiltVel -= s.facing * PHYS.recoilTorque;
-
-    spawnParticles(pose.muzzleX, pose.muzzleY, '#fef08a', 8, 220);
-    sfx.shoot();
+    for (const target of snipers) {
+      const dx = target.x - gx;
+      const dy = (target.y - 45) - gy;
+      const dist = Math.hypot(dx, dy);
+      if (dist < 175) {
+        const power = 1 - dist / 175;
+        const dir = dx >= 0 ? 1 : -1;
+        target.vx += dir * (480 + 520 * power);
+        target.vy = -340 - 220 * power;
+        target.tiltVel += dir * (10 + 8 * power);
+        target.onGround = false;
+      }
+    }
   }
 
   function getSniperTransform(s) {
     const sinT = Math.sin(s.tilt);
     const cosT = Math.cos(s.tilt);
-    // Pivot is at feet (s.x, s.y)
-    const shoulderLocalY = -54;
-    const headLocalY = -84;
-    const shoulderX = s.x + sinT * (-shoulderLocalY);
-    const shoulderY = s.y - cosT * (-shoulderLocalY);
-    const headX = s.x + sinT * (-headLocalY);
-    const headY = s.y - cosT * (-headLocalY);
-
-    // World aim angle combines torso tilt and arm elevation
-    const worldAimAngle = s.facing === 1
-      ? s.tilt + s.armAngle
-      : Math.PI + s.tilt - s.armAngle;
-
-    const barrelLen = 44;
-    const muzzleX = shoulderX + Math.cos(worldAimAngle) * barrelLen;
-    const muzzleY = shoulderY + Math.sin(worldAimAngle) * barrelLen;
-
+    const shoulderX = s.x + sinT * 54;
+    const shoulderY = s.y - cosT * 54;
+    const headX = s.x + sinT * 84;
+    const headY = s.y - cosT * 84;
+    const worldAimAngle = s.facing === 1 ? s.tilt + s.armAngle : Math.PI + s.tilt - s.armAngle;
+    const muzzleX = shoulderX + Math.cos(worldAimAngle) * activeWeapon.barrelLen;
+    const muzzleY = shoulderY + Math.sin(worldAimAngle) * activeWeapon.barrelLen;
     return { shoulderX, shoulderY, headX, headY, worldAimAngle, muzzleX, muzzleY };
   }
 
   function updateBotAI(bot, dt) {
     const rival = snipers[0];
     if (!rival) return;
-
-    // Always face opponent unless mid-flip
     bot.facing = rival.x < bot.x ? -1 : 1;
 
-    // Edge recovery: if pushed near right roof drop-off and leaning outward, jump back toward center!
-    const distToRightEdge = arena.roofRight - bot.x;
-    const distToLeftEdge = bot.x - arena.roofLeft;
-    if ((distToRightEdge < 115 && bot.tilt > -0.05) || (distToLeftEdge < 115 && bot.tilt < 0.05)) {
-      if (bot.onGround && Math.random() < 0.14) {
-        // Nudge lean inward slightly before jumping
-        bot.tilt += (arena.roofLeft + 400 - bot.x) * 0.0005;
+    const { left, right } = getRoofBounds();
+    const distToRight = right - bot.x;
+    const distToLeft = bot.x - left;
+    if ((distToRight < 120 && bot.tilt > -0.05) || (distToLeft < 120 && bot.tilt < 0.05)) {
+      if (bot.onGround && Math.random() < 0.15) {
+        bot.tilt += ((left + right) / 2 - bot.x) * 0.0006;
         triggerJump(bot);
       }
     }
 
-    // Dodge incoming bullets by jumping
-    for (const b of bullets) {
-      if (b.ownerId !== bot.id && Math.abs(b.x - bot.x) < 220 && bot.onGround && Math.random() < 0.18) {
+    for (const p of projectiles) {
+      if (p.ownerId !== bot.id && Math.abs(p.x - bot.x) < 220 && bot.onGround && Math.random() < 0.18) {
         triggerJump(bot);
         break;
       }
@@ -742,19 +957,19 @@
       bot.aiWaitTimer -= dt;
       if (bot.aiWaitTimer <= 0 && bot.fireCd <= 0) {
         startAim(bot);
-        bot.aiHoldTimer = 0.18 + Math.random() * 0.42;
+        bot.aiHoldTimer = 0.20 + Math.random() * 0.42;
       }
     } else {
       bot.aiHoldTimer -= dt;
-      // Check if laser line aims close to rival's torso or head
       const pose = getSniperTransform(bot);
       const targetPose = getSniperTransform(rival);
-      const desiredAngle = Math.atan2(targetPose.shoulderY - pose.shoulderY, targetPose.shoulderX - pose.shoulderX);
+      // Aim slightly higher when using arcing weapons
+      const arcLead = activeWeapon.gravity > 0 ? -95 : 0;
+      const desiredAngle = Math.atan2(targetPose.shoulderY + arcLead - pose.shoulderY, targetPose.shoulderX - pose.shoulderX);
       const diff = Math.atan2(Math.sin(pose.worldAimAngle - desiredAngle), Math.cos(pose.worldAimAngle - desiredAngle));
-
-      if (Math.abs(diff) < 0.11 || bot.aiHoldTimer <= 0) {
+      if (Math.abs(diff) < 0.12 || bot.aiHoldTimer <= 0) {
         releaseAndFire(bot);
-        bot.aiWaitTimer = 0.22 + Math.random() * 0.35;
+        bot.aiWaitTimer = 0.24 + Math.random() * 0.35;
       }
     }
   }
@@ -770,6 +985,16 @@
       shakeTimer = Math.max(0, shakeTimer - dt);
     }
 
+    // Oscillate Cargo Crane platform
+    if (arena.swayAmp > 0) {
+      const nextOffset = Math.sin(clockTime * arena.swaySpeed) * arena.swayAmp;
+      craneVx = (nextOffset - craneOffset) / dt;
+      craneOffset = nextOffset;
+    } else {
+      craneOffset = 0;
+      craneVx = 0;
+    }
+
     if (state === 'roundOver') {
       roundBannerTimer -= dt;
       updateDebris(dt);
@@ -783,7 +1008,25 @@
       return;
     }
 
-    // Update snipers
+    // Spawn falling physics crates/beach balls when Falling Props modifier is active
+    if (activeMod.props) {
+      propSpawnTimer -= dt;
+      if (propSpawnTimer <= 0 && skyProps.length < 4) {
+        const { left, right } = getRoofBounds();
+        skyProps.push({
+          x: left + 100 + Math.random() * (right - left - 200),
+          y: -40,
+          vx: (Math.random() - 0.5) * 90,
+          vy: 60,
+          r: 22,
+          isBall: Math.random() < 0.5,
+          angle: 0,
+          angVel: (Math.random() - 0.5) * 6,
+        });
+        propSpawnTimer = 2.6 + Math.random() * 1.4;
+      }
+    }
+
     const p1 = snipers[0];
     const p2 = snipers[1];
     if (p1 && p2) {
@@ -791,15 +1034,26 @@
       p2.facing = p1.x >= p2.x ? 1 : -1;
     }
 
+    const grav = PHYS.gravity * activeMod.gravMult;
+    const windForce = activeMod.wind * windDir * (0.5 + 0.5 * Math.sin(clockTime * 1.8));
+
     for (const s of snipers) {
       s.fireCd = Math.max(0, s.fireCd - dt);
       s.muzzleFlash = Math.max(0, s.muzzleFlash - dt);
+
+      if (s.burstQueue > 0) {
+        s.burstTimer -= dt;
+        if (s.burstTimer <= 0) {
+          s.burstQueue -= 1;
+          s.burstTimer = 0.085;
+          spawnShot(s);
+        }
+      }
 
       if (s.isBot && state === 'playing') {
         updateBotAI(s, dt);
       }
 
-      // Arm elevation sweep while holding shoot
       if (s.aimHolding) {
         s.armAngle += s.armDir * PHYS.aimSweepSpeed * dt;
         if (s.armAngle <= PHYS.armMinAngle) {
@@ -810,35 +1064,42 @@
           s.armDir = -1;
         }
       } else {
-        // Relax arm back toward hip
         s.armAngle += (PHYS.armRestAngle - s.armAngle) * Math.min(1, dt * 11);
       }
 
-      // Gravity & horizontal movement
-      s.vy += PHYS.gravity * dt;
+      if (s.onGround && craneVx !== 0) {
+        s.x += craneVx * dt;
+      }
+
+      s.vx += windForce * dt;
+      s.vy += grav * dt;
       s.x += s.vx * dt;
       s.y += s.vy * dt;
 
       const roof = roofAt(s.x);
-      if (roof.onRoof && s.vy >= 0 && s.y >= roof.y - 4 && s.y - s.vy * dt <= roof.y + 18) {
+      if (roof.onRoof && s.vy >= 0 && s.y >= roof.y - 4 && s.y - s.vy * dt <= roof.y + 22) {
         s.y = roof.y;
-        s.vy = 0;
-        s.onGround = true;
-        s.jumpsLeft = 2;
-        s.vx *= PHYS.groundFriction;
-        // Slide slightly down slanted gable roofs
-        if (roof.slope !== 0) {
-          s.vx += Math.sin(roof.slope) * 420 * dt;
+        if (roof.onTrampoline) {
+          s.vy = -860;
+          s.onGround = false;
+          s.jumpsLeft = 2;
+          s.tiltVel += (Math.random() - 0.5) * 10;
+          spawnParticles(s.x, s.y, '#a855f7', 12, 220);
+          sfx.trampoline();
+        } else {
+          s.vy = 0;
+          s.onGround = true;
+          s.jumpsLeft = 2;
+          s.vx *= PHYS.groundFriction;
+          if (roof.slope !== 0) {
+            s.vx += Math.sin(roof.slope) * 420 * dt;
+          }
+          s.tilt = Math.atan2(Math.sin(s.tilt), Math.cos(s.tilt));
+          const naturalSway = Math.sin(clockTime * PHYS.wobbleFreq + s.id * 2.1) * 0.14;
+          const targetTilt = naturalSway + roof.slope * 0.6;
+          s.tiltVel += (targetTilt - s.tilt) * PHYS.wobbleSpring * dt;
+          s.tiltVel *= PHYS.wobbleDamp;
         }
-
-        // Normalize angle to [-PI, PI] on landing
-        s.tilt = Math.atan2(Math.sin(s.tilt), Math.cos(s.tilt));
-
-        // Inverted-pendulum standing wobble spring
-        const naturalSway = Math.sin(clockTime * PHYS.wobbleFreq + s.id * 2.1) * 0.14;
-        const targetTilt = naturalSway + roof.slope * 0.6;
-        s.tiltVel += (targetTilt - s.tilt) * PHYS.wobbleSpring * dt;
-        s.tiltVel *= PHYS.wobbleDamp;
       } else {
         s.onGround = false;
         s.vx *= PHYS.airDrag;
@@ -847,51 +1108,102 @@
 
       s.tilt += s.tiltVel * dt;
 
-      // Check ring-out off the skyscraper!
       if (s.y > PHYS.fallOutY && state === 'playing') {
         const winnerId = s.id === 0 ? 1 : 0;
         scores[winnerId] += 1;
         updateScoreUI();
         sfx.point();
         state = 'roundOver';
-        roundBannerTimer = 1.25;
-        roundBannerText = `${snipers[winnerId].name.toUpperCase()} SCORES!`;
-        addFloatingText(VW / 2, 220, roundBannerText, snipers[winnerId].color);
+        roundBannerTimer = 1.3;
+        addFloatingText(VW / 2, 210, `${snipers[winnerId].name.toUpperCase()} SCORES!`, snipers[winnerId].color);
         break;
       }
     }
 
-    // Update bullets & check head/torso intersections
-    for (let i = bullets.length - 1; i >= 0; i--) {
-      const b = bullets[i];
+    // Update falling physics props
+    for (let i = skyProps.length - 1; i >= 0; i--) {
+      const pr = skyProps[i];
+      pr.vy += grav * 0.72 * dt;
+      pr.vx += windForce * 0.6 * dt;
+      pr.x += pr.vx * dt;
+      pr.y += pr.vy * dt;
+      pr.angle += pr.angVel * dt;
+
+      const r = roofAt(pr.x);
+      if (r.onRoof && pr.y + pr.r >= r.y && pr.vy > 0) {
+        pr.y = r.y - pr.r;
+        pr.vy = -pr.vy * (pr.isBall ? 0.78 : 0.35);
+        pr.vx *= 0.92;
+      }
+
+      for (const s of snipers) {
+        const dx = s.x - pr.x;
+        const dy = (s.y - 48) - pr.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist < pr.r + 24) {
+          const dir = dx >= 0 ? 1 : -1;
+          s.vx += dir * (pr.isBall ? 220 : 340);
+          s.vy = -180;
+          s.tiltVel += dir * 6.5;
+          pr.vx = -dir * 260;
+          pr.vy = -260;
+          sfx.hit();
+        }
+      }
+
+      if (pr.y > VH + 80) skyProps.splice(i, 1);
+    }
+
+    // Update projectiles (bullets, grenades, spinning tomahawks)
+    for (let i = projectiles.length - 1; i >= 0; i--) {
+      const b = projectiles[i];
       b.prevX = b.x;
       b.prevY = b.y;
+      b.vy += b.gravity * dt;
       b.x += b.vx * dt;
       b.y += b.vy * dt;
+      if (b.type === 'axe') b.angle += b.spin * dt;
       b.life -= dt;
-      if (b.life <= 0 || b.x < -100 || b.x > VW + 100 || b.y < -100 || b.y > VH + 100) {
-        bullets.splice(i, 1);
+
+      if (b.life <= 0) {
+        if (b.type === 'grenade') explodeGrenade(b.x, b.y);
+        projectiles.splice(i, 1);
+        continue;
+      }
+      if (b.x < -120 || b.x > VW + 120 || b.y > VH + 120) {
+        projectiles.splice(i, 1);
         continue;
       }
 
-      // Check roof ricochet
       const r = roofAt(b.x);
       if (r.onRoof && b.y >= r.y) {
-        spawnParticles(b.x, r.y, '#cbd5e1', 7, 180);
-        bullets.splice(i, 1);
+        if (b.type === 'grenade') {
+          explodeGrenade(b.x, r.y - 8);
+        } else {
+          spawnParticles(b.x, r.y, '#cbd5e1', 7, 180);
+        }
+        projectiles.splice(i, 1);
         continue;
       }
 
-      // Check hit against opponent
       let hit = false;
       for (const target of snipers) {
         if (target.id === b.ownerId) continue;
         const pose = getSniperTransform(target);
         const dir = Math.sign(b.vx) || 1;
 
-        // Check Headshot (radius 17 around head center)
+        if (b.type === 'grenade') {
+          if (Math.hypot(b.x - pose.shoulderX, b.y - pose.shoulderY) < 34) {
+            explodeGrenade(b.x, b.y);
+            hit = true;
+            break;
+          }
+          continue;
+        }
+
+        // Headshot
         if (Math.hypot(b.x - pose.headX, b.y - pose.headY) < 22) {
-          target.vx += dir * PHYS.bodyHitVx * PHYS.headHitMult;
+          target.vx += dir * PHYS.bodyHitVx * PHYS.headHitMult * b.knockMult;
           target.vy = PHYS.bodyHitVy * 1.25;
           target.tiltVel += dir * PHYS.bodyHitTorque * 1.35;
           target.onGround = false;
@@ -921,11 +1233,11 @@
           break;
         }
 
-        // Check Torso/Body shot
+        // Body shot
         if (Math.hypot(b.x - pose.shoulderX, b.y - (pose.shoulderY + 12)) < 28) {
-          target.vx += dir * PHYS.bodyHitVx;
+          target.vx += dir * PHYS.bodyHitVx * b.knockMult;
           target.vy = PHYS.bodyHitVy;
-          target.tiltVel += dir * PHYS.bodyHitTorque;
+          target.tiltVel += dir * PHYS.bodyHitTorque * b.knockMult;
           target.onGround = false;
 
           hitStopTimer = PHYS.hitStop * 0.8;
@@ -939,9 +1251,7 @@
         }
       }
 
-      if (hit) {
-        bullets.splice(i, 1);
-      }
+      if (hit) projectiles.splice(i, 1);
     }
 
     updateDebris(dt);
@@ -965,6 +1275,10 @@
       hm.x += hm.vx * dt;
       hm.y += hm.vy * dt;
       hm.angle += hm.angVel * dt;
+    }
+    for (let i = shockwaves.length - 1; i >= 0; i--) {
+      shockwaves[i].life -= dt;
+      if (shockwaves[i].life <= 0) shockwaves.splice(i, 1);
     }
     for (let i = particles.length - 1; i >= 0; i--) {
       const pt = particles[i];
@@ -994,18 +1308,18 @@
   function drawSniper(s) {
     const pose = getSniperTransform(s);
 
-    // Dotted laser sight when holding aim
+    // Dotted laser sight
     if (s.aimHolding) {
       ctx.save();
-      ctx.strokeStyle = s.color;
-      ctx.globalAlpha = 0.65;
-      ctx.lineWidth = 3;
+      ctx.strokeStyle = activeWeapon.id === 'sniper' ? '#ef4444' : s.color;
+      ctx.globalAlpha = activeWeapon.id === 'sniper' ? 0.85 : 0.65;
+      ctx.lineWidth = activeWeapon.id === 'sniper' ? 3.5 : 3;
       ctx.setLineDash([8, 8]);
       ctx.beginPath();
       ctx.moveTo(pose.muzzleX, pose.muzzleY);
       ctx.lineTo(
-        pose.muzzleX + Math.cos(pose.worldAimAngle) * 780,
-        pose.muzzleY + Math.sin(pose.worldAimAngle) * 780
+        pose.muzzleX + Math.cos(pose.worldAimAngle) * 820,
+        pose.muzzleY + Math.sin(pose.worldAimAngle) * 820
       );
       ctx.stroke();
       ctx.setLineDash([]);
@@ -1026,20 +1340,31 @@
     ctx.stroke();
 
     // Torso jacket
-    ctx.fillStyle = s.color;
-    ctx.strokeStyle = '#0f172a';
+    ctx.fillStyle = config.outfit === 'cyber' ? '#0f172a' : s.color;
+    ctx.strokeStyle = config.outfit === 'cyber' ? s.color : '#0f172a';
     ctx.lineWidth = 4;
     ctx.beginPath();
     ctx.roundRect(-15, -68, 30, 42, 7);
     ctx.fill();
     ctx.stroke();
 
-    // Collar / tie detail
-    ctx.fillStyle = '#ffffff';
-    ctx.beginPath();
-    ctx.moveTo(-5, -66); ctx.lineTo(5, -66); ctx.lineTo(0, -52);
-    ctx.closePath();
-    ctx.fill();
+    // Outfit chest detail
+    if (config.outfit === 'suit') {
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.moveTo(-5, -66); ctx.lineTo(5, -66); ctx.lineTo(0, -50);
+      ctx.closePath();
+      ctx.fill();
+    } else if (config.outfit === 'cyber') {
+      ctx.fillStyle = s.color;
+      ctx.fillRect(-7, -56, 14, 6);
+    } else if (config.outfit === 'bandit') {
+      ctx.fillStyle = '#fef08a';
+      ctx.beginPath();
+      ctx.moveTo(-12, -66); ctx.lineTo(12, -66); ctx.lineTo(0, -52);
+      ctx.closePath();
+      ctx.fill();
+    }
 
     // Head
     ctx.fillStyle = '#fde68a';
@@ -1050,30 +1375,55 @@
     ctx.fill();
     ctx.stroke();
 
-    // Headband / helmet cap
+    // Outfit headwear
     if (s.hasHelmet) {
-      ctx.fillStyle = s.hatColor;
-      ctx.beginPath();
-      ctx.roundRect(-15, -101, 30, 10, 4);
-      ctx.fill();
-      ctx.stroke();
+      if (config.outfit === 'bandit') {
+        ctx.fillStyle = '#d97706';
+        ctx.beginPath();
+        ctx.ellipse(0, -97, 25, 6, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.roundRect(-12, -110, 24, 14, 5);
+        ctx.fill();
+        ctx.stroke();
+      } else if (config.outfit === 'hero') {
+        ctx.fillStyle = s.hatColor;
+        ctx.fillRect(-14, -93, 28, 6);
+        ctx.strokeStyle = s.hatColor;
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(-14 * s.facing, -90);
+        ctx.lineTo(-26 * s.facing, -84);
+        ctx.stroke();
+      } else if (config.outfit === 'cyber') {
+        ctx.fillStyle = '#06b6d4';
+        ctx.fillRect(-12, -91, 24, 8);
+      } else {
+        ctx.fillStyle = s.hatColor;
+        ctx.beginPath();
+        ctx.roundRect(-15, -101, 30, 10, 4);
+        ctx.fill();
+        ctx.stroke();
+      }
     }
 
-    // Determined eye looking toward opponent
-    const eyeX = s.facing * 5.5;
-    ctx.fillStyle = '#0f172a';
-    ctx.beginPath();
-    ctx.arc(eyeX, -85, 2.8, 0, Math.PI * 2);
-    ctx.fill();
+    // Eye
+    if (config.outfit !== 'cyber') {
+      const eyeX = s.facing * 5.5;
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.arc(eyeX, -85, 2.8, 0, Math.PI * 2);
+      ctx.fill();
+    }
 
-    // Aiming arm + sniper revolver
+    // Aiming arm + active weapon
     ctx.save();
     ctx.translate(s.facing * 5, -54);
     ctx.scale(s.facing, 1);
     ctx.rotate(s.armAngle);
 
-    // Sleeve
-    ctx.strokeStyle = s.color;
+    ctx.strokeStyle = config.outfit === 'cyber' ? '#0f172a' : s.color;
     ctx.lineWidth = 9;
     ctx.lineCap = 'round';
     ctx.beginPath();
@@ -1081,21 +1431,50 @@
     ctx.lineTo(22, 0);
     ctx.stroke();
 
-    // Gun barrel & grip
     ctx.fillStyle = '#1e293b';
     ctx.strokeStyle = '#0f172a';
     ctx.lineWidth = 2.5;
-    ctx.beginPath();
-    ctx.roundRect(18, -6, 26, 9, 2);
-    ctx.fill();
-    ctx.stroke();
-    ctx.fillRect(18, 2, 7, 8);
+    if (activeWeapon.id === 'sniper') {
+      ctx.beginPath();
+      ctx.roundRect(14, -6, 44, 8, 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillRect(24, -12, 14, 5); // scope
+    } else if (activeWeapon.id === 'tommy') {
+      ctx.beginPath();
+      ctx.roundRect(14, -6, 34, 9, 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(28, 6, 7, 0, Math.PI * 2); // drum mag
+      ctx.fill();
+    } else if (activeWeapon.id === 'grenade') {
+      ctx.fillStyle = '#475569';
+      ctx.beginPath();
+      ctx.roundRect(14, -8, 30, 14, 3);
+      ctx.fill();
+      ctx.stroke();
+    } else if (activeWeapon.id === 'tomahawk') {
+      ctx.fillStyle = '#92400e';
+      ctx.fillRect(18, -14, 5, 24);
+      ctx.fillStyle = '#cbd5e1';
+      ctx.beginPath();
+      ctx.moveTo(23, -14); ctx.lineTo(35, -18); ctx.lineTo(33, -4); ctx.lineTo(23, -6);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    } else {
+      ctx.beginPath();
+      ctx.roundRect(18, -6, 26, 9, 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillRect(18, 2, 7, 8);
+    }
 
     ctx.restore();
     ctx.restore();
 
-    // Muzzle flash
-    if (s.muzzleFlash > 0) {
+    if (s.muzzleFlash > 0 && activeWeapon.type !== 'axe') {
       ctx.fillStyle = '#fef08a';
       ctx.beginPath();
       ctx.arc(pose.muzzleX, pose.muzzleY, 15, 0, Math.PI * 2);
@@ -1118,7 +1497,6 @@
 
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    // Sunset gradient backdrop
     const sky = ctx.createLinearGradient(0, 0, 0, ch);
     sky.addColorStop(0, arena.skyTop);
     sky.addColorStop(0.55, arena.skyMid);
@@ -1136,11 +1514,26 @@
     ctx.translate(ox + sx * scale, oy + sy * scale);
     ctx.scale(scale, scale);
 
-    // Glowing sun disc
-    ctx.fillStyle = 'rgba(254, 240, 138, 0.38)';
+    // Sun / Moon disc
+    ctx.fillStyle = activeMod.id === 'lowgrav' ? 'rgba(226, 232, 240, 0.55)' : 'rgba(254, 240, 138, 0.38)';
     ctx.beginPath();
-    ctx.arc(VW / 2, 240, 165, 0, Math.PI * 2);
+    ctx.arc(VW / 2, 235, 165, 0, Math.PI * 2);
     ctx.fill();
+
+    // Animated wind streaks when Gusty Wind is active
+    if (activeMod.wind > 0) {
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.38)';
+      ctx.lineWidth = 3;
+      ctx.lineCap = 'round';
+      for (let i = 0; i < 8; i++) {
+        const wy = 95 + i * 56;
+        const wx = (((clockTime * 460 * windDir + i * 190) % (VW + 200)) + (VW + 200)) % (VW + 200) - 100;
+        ctx.beginPath();
+        ctx.moveTo(wx, wy);
+        ctx.lineTo(wx + 90 * windDir, wy);
+        ctx.stroke();
+      }
+    }
 
     // Background city skyline silhouettes
     ctx.fillStyle = 'rgba(15, 23, 42, 0.16)';
@@ -1154,32 +1547,70 @@
       ctx.fillRect(tx, ty, tw, th);
     }
 
-    // Main Rooftop Building Structure
-    const rl = arena.roofLeft;
-    const rr = arena.roofRight;
+    const { left: rl, right: rr } = getRoofBounds();
     const mid = (rl + rr) / 2;
     const by = arena.baseY;
     const peakY = by - arena.peakRise;
 
-    ctx.fillStyle = arena.buildingColor;
-    ctx.strokeStyle = '#0f172a';
-    ctx.lineWidth = 5;
-    ctx.beginPath();
-    ctx.moveTo(rl, by);
-    ctx.lineTo(mid, peakY);
-    ctx.lineTo(rr, by);
-    ctx.lineTo(rr, VH + 60);
-    ctx.lineTo(rl, VH + 60);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
+    if (arena.isCrane) {
+      // Steel suspension cables from overhead crane boom
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(rl + 40, by); ctx.lineTo(mid, -40);
+      ctx.moveTo(rr - 40, by); ctx.lineTo(mid, -40);
+      ctx.stroke();
 
-    // Lit skyscraper windows
-    ctx.fillStyle = 'rgba(254, 240, 138, 0.25)';
-    for (let wy = by + 42; wy < VH - 20; wy += 48) {
-      for (let wx = rl + 38; wx < rr - 50; wx += 64) {
-        ctx.fillRect(wx, wy, 28, 24);
+      // Suspended steel girder deck
+      ctx.fillStyle = arena.buildingColor;
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.roundRect(rl, by, rr - rl, 44, 6);
+      ctx.fill();
+      ctx.stroke();
+
+      // Truss crossbars
+      ctx.strokeStyle = '#f59e0b';
+      ctx.lineWidth = 4;
+      for (let x = rl + 24; x < rr - 40; x += 48) {
+        ctx.beginPath();
+        ctx.moveTo(x, by + 6); ctx.lineTo(x + 24, by + 38);
+        ctx.lineTo(x + 48, by + 6);
+        ctx.stroke();
       }
+    } else {
+      ctx.fillStyle = arena.buildingColor;
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(rl, by);
+      ctx.lineTo(mid, peakY);
+      ctx.lineTo(rr, by);
+      ctx.lineTo(rr, VH + 60);
+      ctx.lineTo(rl, VH + 60);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = 'rgba(254, 240, 138, 0.25)';
+      for (let wy = by + 42; wy < VH - 20; wy += 48) {
+        for (let wx = rl + 38; wx < rr - 50; wx += 64) {
+          ctx.fillRect(wx, wy, 28, 24);
+        }
+      }
+    }
+
+    // Center cover block (Subway Overpass)
+    if (arena.centerBlock) {
+      const cb = arena.centerBlock;
+      ctx.fillStyle = '#334155';
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.roundRect(cb.x, cb.y, cb.w, cb.h, 6);
+      ctx.fill();
+      ctx.stroke();
     }
 
     // Roof top coping ledge
@@ -1193,36 +1624,95 @@
     ctx.lineTo(rr + 6, by);
     ctx.stroke();
 
-    ctx.strokeStyle = '#0f172a';
-    ctx.lineWidth = 4;
-    ctx.beginPath();
-    ctx.moveTo(rl - 6, by - 6);
-    ctx.lineTo(mid, peakY - 6);
-    ctx.lineTo(rr + 6, by - 6);
-    ctx.stroke();
+    // Bouncy trampoline edge strips
+    if (activeMod.trampoline) {
+      ctx.strokeStyle = '#a855f7';
+      ctx.lineWidth = 10;
+      ctx.beginPath();
+      ctx.moveTo(rl, by - 4); ctx.lineTo(rl + 82, by - 4);
+      ctx.moveTo(rr - 82, by - 4); ctx.lineTo(rr, by - 4);
+      ctx.stroke();
+    }
 
-    // Draw both snipers
+    // Falling physics props
+    for (const pr of skyProps) {
+      ctx.save();
+      ctx.translate(pr.x, pr.y);
+      ctx.rotate(pr.angle);
+      if (pr.isBall) {
+        ctx.fillStyle = '#ec4899';
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.arc(0, 0, pr.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#fef08a';
+        ctx.beginPath();
+        ctx.arc(0, 0, pr.r * 0.45, 0, Math.PI);
+        ctx.fill();
+      } else {
+        ctx.fillStyle = '#d97706';
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 3.5;
+        ctx.fillRect(-pr.r, -pr.r, pr.r * 2, pr.r * 2);
+        ctx.strokeRect(-pr.r, -pr.r, pr.r * 2, pr.r * 2);
+        ctx.beginPath();
+        ctx.moveTo(-pr.r, -pr.r); ctx.lineTo(pr.r, pr.r);
+        ctx.moveTo(pr.r, -pr.r); ctx.lineTo(-pr.r, pr.r);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
     for (const s of snipers) {
       drawSniper(s);
     }
 
-    // Bullets with bright tracer streak
-    for (const b of bullets) {
-      ctx.strokeStyle = '#fef08a';
-      ctx.lineWidth = 5;
-      ctx.lineCap = 'round';
-      ctx.beginPath();
-      ctx.moveTo(b.prevX, b.prevY);
-      ctx.lineTo(b.x, b.y);
-      ctx.stroke();
-
-      ctx.fillStyle = '#ffffff';
-      ctx.beginPath();
-      ctx.arc(b.x, b.y, 4, 0, Math.PI * 2);
-      ctx.fill();
+    // Projectiles
+    for (const b of projectiles) {
+      if (b.type === 'grenade') {
+        ctx.fillStyle = '#16a34a';
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, 9, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#ef4444';
+        ctx.beginPath();
+        ctx.arc(b.x, b.y - 6, 3, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (b.type === 'axe') {
+        ctx.save();
+        ctx.translate(b.x, b.y);
+        ctx.rotate(b.angle);
+        ctx.fillStyle = '#92400e';
+        ctx.fillRect(-3, -14, 6, 28);
+        ctx.fillStyle = '#e2e8f0';
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(3, -14); ctx.lineTo(15, -18); ctx.lineTo(13, -3); ctx.lineTo(3, -5);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      } else {
+        ctx.strokeStyle = '#fef08a';
+        ctx.lineWidth = 5;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(b.prevX, b.prevY);
+        ctx.lineTo(b.x, b.y);
+        ctx.stroke();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, 4, 0, Math.PI * 2);
+        ctx.fill();
+      }
     }
 
-    // Ejected shell casings
     for (const sh of shells) {
       ctx.save();
       ctx.translate(sh.x, sh.y);
@@ -1232,7 +1722,6 @@
       ctx.restore();
     }
 
-    // Knocked-off helmets
     for (const hm of helmets) {
       ctx.save();
       ctx.translate(hm.x, hm.y);
@@ -1247,7 +1736,17 @@
       ctx.restore();
     }
 
-    // Particles & floating texts
+    for (const sw of shockwaves) {
+      const t = 1 - sw.life / sw.maxLife;
+      ctx.strokeStyle = sw.color;
+      ctx.globalAlpha = 1 - t;
+      ctx.lineWidth = 6 * (1 - t);
+      ctx.beginPath();
+      ctx.arc(sw.x, sw.y, sw.r + (sw.maxR - sw.r) * t, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+
     for (const pt of particles) {
       ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
       ctx.fillStyle = pt.color;
@@ -1257,7 +1756,7 @@
 
     for (const ft of floatingTexts) {
       ctx.globalAlpha = Math.max(0, ft.life / ft.maxLife);
-      ctx.font = '900 26px Inter, sans-serif';
+      ctx.font = '900 25px Inter, sans-serif';
       ctx.textAlign = 'center';
       ctx.lineWidth = 5;
       ctx.strokeStyle = '#ffffff';
@@ -1286,7 +1785,6 @@
     requestAnimationFrame(loop);
   }
 
-  // Keyboard controls (W/E for P1, I/O or ArrowUp/ArrowLeft for P2)
   window.addEventListener('keydown', e => {
     const k = e.key.toLowerCase();
     if (['arrowup', 'arrowleft', 'arrowright', 'arrowdown', ' '].includes(k)) {
@@ -1339,7 +1837,6 @@
     }
   });
 
-  // Touch & pointer button bindings
   function bindJumpBtn(btn, playerIdx) {
     btn.addEventListener('pointerdown', e => {
       e.preventDefault();
@@ -1406,7 +1903,9 @@
   }
 
   bindSeg('modeRow', 'mode');
+  bindSeg('chaosRow', 'chaos');
   bindSeg('arenaRow', 'arenaIdx', Number);
+  bindSeg('outfitRow', 'outfit');
 
   document.getElementById('startBtn').addEventListener('click', startMatch);
   document.getElementById('rematchBtn').addEventListener('click', startMatch);
