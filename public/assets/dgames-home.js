@@ -9,7 +9,7 @@
       desc: "Beat a computer that gets sharper every time you win.",
       img: "/assets/covers/arcade-tic-tac-toe.svg",
       url: "/arcade/?embed=1#tic-tac-toe",
-      time: "1-3 min",
+      time: "1 to 3 min",
       players: "1",
       mini: true,
     },
@@ -22,7 +22,7 @@
       desc: "Swipe to steer, eat berries, outgrow your own tail. Speeds up as you go.",
       img: "/assets/covers/arcade-snakes.svg",
       url: "/arcade/?embed=1#snakes",
-      time: "2-5 min",
+      time: "2 to 5 min",
       players: "1",
       mini: true,
     },
@@ -35,7 +35,7 @@
       desc: "Flip cards and find the pairs. Every cleared board is bigger.",
       img: "/assets/covers/arcade-memory.svg",
       url: "/arcade/?embed=1#memory",
-      time: "2-5 min",
+      time: "2 to 5 min",
       players: "1",
       mini: true,
     },
@@ -48,7 +48,7 @@
       desc: "Tap the moles, skip the bombs. Faster every level.",
       img: "/assets/covers/arcade-whack.svg",
       url: "/arcade/?embed=1#whack",
-      time: "1-3 min",
+      time: "1 to 3 min",
       players: "1",
       mini: true,
     },
@@ -61,7 +61,7 @@
       desc: "Beat the timer bar. Sums get harder as you climb.",
       img: "/assets/covers/arcade-math.svg",
       url: "/arcade/?embed=1#math",
-      time: "2-4 min",
+      time: "2 to 4 min",
       players: "1",
       mini: true,
     },
@@ -74,7 +74,7 @@
       desc: "Close boxes against the computer on bigger and bigger boards.",
       img: "/assets/covers/arcade-dots-boxes.svg",
       url: "/arcade/?embed=1#dots-boxes",
-      time: "3-8 min",
+      time: "3 to 8 min",
       players: "1",
       mini: true,
     },
@@ -87,7 +87,7 @@
       desc: "Swipe, merge, chase the target tile. Bigger boards up top.",
       img: "/assets/covers/arcade-2048.svg",
       url: "/arcade/?embed=1#2048",
-      time: "3-8 min",
+      time: "3 to 8 min",
       players: "1",
       mini: true,
     },
@@ -100,7 +100,7 @@
       desc: "Tap the instant the orb turns lime. Dodge the fake flashes.",
       img: "/assets/covers/arcade-reaction.svg",
       url: "/arcade/?embed=1#reaction",
-      time: "1-3 min",
+      time: "1 to 3 min",
       players: "1",
       mini: true,
     },
@@ -113,7 +113,7 @@
       desc: "Guess the word before the drawing finishes. Words get rarer.",
       img: "/assets/covers/arcade-hangman.svg",
       url: "/arcade/?embed=1#hangman",
-      time: "2-4 min",
+      time: "2 to 4 min",
       players: "1",
       mini: true,
     },
@@ -126,7 +126,7 @@
       desc: "Slide the numbers home. Bigger grids, deeper shuffles.",
       img: "/assets/covers/arcade-slide.svg",
       url: "/arcade/?embed=1#slide",
-      time: "2-6 min",
+      time: "2 to 6 min",
       players: "1",
       mini: true,
     },
@@ -139,7 +139,7 @@
       desc: "Read the numbers, dodge the mines, clear the board.",
       img: "/assets/covers/arcade-mines.svg",
       url: "/arcade/?embed=1#mines",
-      time: "2-6 min",
+      time: "2 to 6 min",
       players: "1",
       mini: true,
     },
@@ -152,7 +152,7 @@
       desc: "Watch, listen, repeat. Chains grow longer and faster.",
       img: "/assets/covers/arcade-simon.svg",
       url: "/arcade/?embed=1#simon",
-      time: "2-5 min",
+      time: "2 to 5 min",
       players: "1",
       mini: true,
     },
@@ -162,11 +162,11 @@
       category: "classic",
       genre: "Party",
       tag: "Social",
-      desc: "Pass the phone, trade clues, and catch the one player who doesn't know the secret word.",
+      desc: "Pass the phone, trade clues, and catch the one player who doesn\u2019t know the secret word.",
       img: "/assets/covers/imposter.svg",
       url: "/imposter/",
       players: "party",
-      time: "5–12 min",
+      time: "5 to 12 min",
     },
     {
       id: "kite-run",
@@ -177,7 +177,7 @@
       desc: "Ride the gusts, steer your kite through gates, and stretch every flight.",
       img: "/assets/covers/kite-run.svg",
       url: "/kite-run/",
-      time: "2–6 min",
+      time: "2 to 6 min",
     },
     {
       id: "letter-loom",
@@ -188,7 +188,7 @@
       desc: "Weave each target word before the thread snaps; longer words arrive as your streak grows.",
       img: "/assets/covers/letter-loom.svg",
       url: "/letter-loom/",
-      time: "2–5 min",
+      time: "2 to 5 min",
     },
     {
       id: "flockkeeper",
@@ -199,7 +199,7 @@
       desc: "Guide a flock through the meadow gate while a fox and gusting wind disrupt your route.",
       img: "/assets/covers/flockkeeper.svg",
       url: "/flockkeeper/",
-      time: "3–7 min",
+      time: "3 to 7 min",
     },
     {
       id: "pulse-memory",
@@ -210,7 +210,7 @@
       desc: "Watch the pulse, then repeat the pattern as the grid grows and your streak gets longer.",
       img: "/assets/covers/pulse-memory.svg",
       url: "/pulse-memory/",
-      time: "2–6 min",
+      time: "2 to 6 min",
     },
     {
       id: "circuit-stitch",
@@ -221,7 +221,7 @@
       desc: "Rotate the wire tiles until power travels from the source to the target in as few moves as possible.",
       img: "/assets/covers/circuit-stitch.svg",
       url: "/circuit-stitch/",
-      time: "2–7 min",
+      time: "2 to 7 min",
     },
     {
       id: "parcel-sort",
@@ -232,7 +232,7 @@
       desc: "Read each parcel and route it to the matching bay before the belt carries it away.",
       img: "/assets/covers/parcel-sort.svg",
       url: "/parcel-sort/",
-      time: "2–6 min",
+      time: "2 to 6 min",
     },
     {
       id: "echo-drift",
@@ -243,7 +243,7 @@
       desc: "Chain echoes, dodge pulse hazards, and keep the signal alive.",
       img: "/assets/covers/echo-drift.svg",
       url: "/echo-drift/",
-      time: "2–5 min",
+      time: "2 to 5 min",
     },
     {
       id: "neon-tetris",
@@ -254,7 +254,7 @@
       desc: "Drop, rotate, clear. Clean rules and endless score chasing.",
       img: "/assets/covers/neon-tetris.svg",
       url: "/neon-tetris/",
-      time: "3–10 min",
+      time: "3 to 10 min",
     },
     {
       id: "neon-breakout",
@@ -265,7 +265,7 @@
       desc: "Read the bounce, break the wall, build the combo.",
       img: "/assets/covers/neon-breakout.svg",
       url: "/neon-breakout/",
-      time: "2–6 min",
+      time: "2 to 6 min",
     },
     {
       id: "cyber-road",
@@ -276,7 +276,7 @@
       desc: "Hold the line, thread the hazards, and push the distance.",
       img: "/assets/covers/cyber-road.svg",
       url: "/cyber-road/",
-      time: "1–4 min",
+      time: "1 to 4 min",
     },
     {
       id: "neon-galaxy",
@@ -287,7 +287,7 @@
       desc: "Clear hostile waves and turn pressure into score.",
       img: "/assets/covers/neon-galaxy.svg",
       url: "/neon-galaxy/",
-      time: "3–8 min",
+      time: "3 to 8 min",
     },
     {
       id: "tower-of-hue",
@@ -298,7 +298,7 @@
       desc: "Place every block cleanly and build the tallest stack.",
       img: "/assets/covers/tower-of-hue.svg",
       url: "/tower-of-hue/",
-      time: "2–5 min",
+      time: "2 to 5 min",
     },
     {
       id: "orbit-guard",
@@ -309,7 +309,7 @@
       desc: "Rotate your shield and keep the core safe under pressure.",
       img: "/assets/covers/orbit-guard.svg",
       url: "/orbit-guard/",
-      time: "2–6 min",
+      time: "2 to 6 min",
     },
     {
       id: "ripple-reaction",
@@ -320,7 +320,7 @@
       desc: "Turn one ripple into a full-field cascade.",
       img: "/assets/covers/ripple-reaction.svg",
       url: "/ripple-reaction/",
-      time: "1–4 min",
+      time: "1 to 4 min",
     },
     {
       id: "snake",
@@ -331,7 +331,7 @@
       desc: "Route the turns, grow the chain, beat your best.",
       img: "/assets/covers/neon-snake.svg",
       url: "/snake/",
-      time: "2–7 min",
+      time: "2 to 7 min",
     },
     {
       id: "3xo",
@@ -343,29 +343,31 @@
       img: "/assets/covers/3xo.svg",
       url: "/3xo.html",
       players: "3",
-      time: "3–8 min",
+      time: "3 to 8 min",
     },
   ];
+
   const ALBUMS = [
     {
       title: "One more round",
       category: "arcade",
-      glyph: "↻",
-      desc: "Quick reflexes. Big little wins.",
+      icon: "arcade",
+      desc: "Quick reflexes and clean runs.",
     },
     {
       title: "Find your focus",
       category: "puzzle",
-      glyph: "✳",
-      desc: "Slow down. Think it through.",
+      icon: "puzzle",
+      desc: "Slow down and think it through.",
     },
     {
       title: "Chase the rush",
       category: "action",
-      glyph: "↗",
-      desc: "Space battles & close calls.",
+      icon: "action",
+      desc: "Space waves and close calls.",
     },
   ];
+
   const UPCOMING = [
     {
       title: "Mini Metro",
@@ -374,10 +376,11 @@
     },
     {
       title: "Rise Up",
-      status: "Empty prototype",
+      status: "Early prototype",
       desc: "A work-in-progress slot. Not playable yet.",
     },
   ];
+
   function readFavorites() {
     try {
       const value = JSON.parse(
@@ -394,33 +397,51 @@
   function readRecent() {
     try {
       const v = JSON.parse(localStorage.getItem("dgames-recent") || "[]");
-      return Array.isArray(v) ? v.filter((id) => GAMES.some((g) => g.id === id)).slice(0, 6) : [];
+      return Array.isArray(v)
+        ? v.filter((id) => GAMES.some((g) => g.id === id)).slice(0, 6)
+        : [];
     } catch {
       return [];
     }
   }
+
   const playersOf = (g) => g.players || "1";
   const PLAYER_WORDS = (g) =>
-    playersOf(g) === "1" ? "1 player solo single" : "multiplayer party friends " + playersOf(g) + " players";
+    playersOf(g) === "1"
+      ? "1 player solo single"
+      : "multiplayer party friends " + playersOf(g) + " players";
+
   function levelOf(g) {
     if (!g.mini) return 0;
     try {
-      return Number(JSON.parse(localStorage.getItem("dg1p:" + g.id + ":max")) || JSON.parse(localStorage.getItem("dg1p:" + g.id + ":level")) || 0);
+      return Number(
+        JSON.parse(localStorage.getItem("dg1p:" + g.id + ":max")) ||
+          JSON.parse(localStorage.getItem("dg1p:" + g.id + ":level")) ||
+          0,
+      );
     } catch {
       return 0;
     }
   }
+
   const ICONS = {
-    star: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m12 4 2.6 5.3 5.9.9-4.3 4.2 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.2 5.9-.9L12 4Z"/></svg>',
-    play: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="m9 6 9 6-9 6z"/></svg>',
+    star: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m12 4 2.6 5.3 5.9.9-4.3 4.2 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.2 5.9-.9L12 4Z"/></svg>',
+    play: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="m9 6 10 6-10 6V6Z"/></svg>',
     arrow:
-      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 12h13M13 6l6 6-6 6"/></svg>',
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6l6 6-6 6"/></svg>',
     close:
-      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m7 7 10 10M17 7 7 17"/></svg>',
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="m7 7 10 10M17 7 7 17"/></svg>',
     fullscreen:
-      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 4H4v4M16 4h4v4M20 16v4h-4M4 16v4h4"/></svg>',
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4H4v4M16 4h4v4M20 16v4h-4M4 16v4h4"/></svg>',
+    arcade:
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.3"/><path d="M21 4v5h-5"/></svg>',
+    puzzle:
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><circle cx="16.5" cy="16.5" r="3.5"/></svg>',
+    action:
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 10-12h-7l0-8Z"/></svg>',
   };
   const icon = (name) => ICONS[name] || "";
+
   const state = {
     view: "home",
     category: "all",
@@ -432,6 +453,7 @@
     modalGame: null,
     lastFocus: null,
   };
+
   const $ = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
   const gameById = (id) => GAMES.find((game) => game.id === id);
@@ -455,9 +477,11 @@
       toast("Saving is unavailable in this browser.");
     }
   }
+
   function isFavorite(id) {
     return state.favorites.includes(id);
   }
+
   function toast(message) {
     const el = $("#toast");
     el.textContent = message;
@@ -465,38 +489,64 @@
     clearTimeout(toast.timer);
     toast.timer = setTimeout(() => el.classList.remove("is-visible"), 1500);
   }
-  function dailyGame() {
-    if (!GAMES.length) return null;
-    const now = new Date();
-    const dayOfYear = Math.floor((now - new Date(now.getFullYear(), 0, 0)) / (1000 * 60 * 60 * 24));
-    return GAMES[dayOfYear % GAMES.length];
-  }
+
   function filteredGames() {
     const query = state.search.toLowerCase();
     return GAMES.filter(
       (game) =>
         (state.category === "all" || game.category === state.category) &&
         (state.players === "all" ||
-          (state.players === "1" ? playersOf(game) === "1" : playersOf(game) !== "1")) &&
+          (state.players === "1"
+            ? playersOf(game) === "1"
+            : playersOf(game) !== "1")) &&
         (!query ||
-          [game.title, game.genre, game.desc, game.tag, game.category, PLAYER_WORDS(game)].some(
-            (value) => value.toLowerCase().includes(query),
-          )),
+          [
+            game.title,
+            game.genre,
+            game.desc,
+            game.tag,
+            game.category,
+            PLAYER_WORDS(game),
+          ].some((value) => value.toLowerCase().includes(query))),
     );
   }
+
   const SECTIONS = [
-    ["Solo mini-games", "Quick one-player rounds that get harder as you climb.", (g) => playersOf(g) === "1" && g.mini],
-    ["Arcade & action", "Reflexes, rhythm and high scores.", (g) => playersOf(g) === "1" && !g.mini && ["arcade", "action"].includes(g.category)],
-    ["Puzzle & brain", "Slow down and think it through.", (g) => playersOf(g) === "1" && !g.mini && g.category === "puzzle"],
-    ["Classics", "Old favourites, freshly painted.", (g) => playersOf(g) === "1" && !g.mini && g.category === "classic"],
-    ["Multiplayer & party", "Pass the phone or gather the table.", (g) => playersOf(g) !== "1"],
+    [
+      "Solo mini-games",
+      "Quick one-player rounds that get harder as you climb.",
+      (g) => playersOf(g) === "1" && g.mini,
+    ],
+    [
+      "Arcade & action",
+      "Reflexes, rhythm and high scores.",
+      (g) =>
+        playersOf(g) === "1" &&
+        !g.mini &&
+        ["arcade", "action"].includes(g.category),
+    ],
+    [
+      "Puzzle & brain",
+      "Slow down and think it through.",
+      (g) => playersOf(g) === "1" && !g.mini && g.category === "puzzle",
+    ],
+    [
+      "Classics",
+      "Old favourites, freshly painted.",
+      (g) => playersOf(g) === "1" && !g.mini && g.category === "classic",
+    ],
+    [
+      "Multiplayer & party",
+      "Pass the phone or gather the table.",
+      (g) => playersOf(g) !== "1",
+    ],
   ];
-  function createCard(game, i) {
+
+  function createCard(game) {
     const lv = levelOf(game);
+    const saved = isFavorite(game.id);
     return (
-      '<article class="dg-game-card" style="--i:' +
-      ((i || 0) % 12) +
-      '" data-game-id="' +
+      '<article class="dg-game-card" data-game-id="' +
       esc(game.id) +
       '"><button class="dg-game-launch" type="button" aria-label="Play ' +
       esc(game.title) +
@@ -504,10 +554,14 @@
       '<div class="dg-game-art"><img src="' +
       esc(game.img) +
       '" alt="" width="640" height="420" loading="lazy" decoding="async">' +
-      (lv > 1 ? '<span class="dg-lv">Lv ' + lv + "</span>" : "") +
       '<span class="dg-players">' +
-      (playersOf(game) === "1" ? "1P" : playersOf(game) === "party" ? "Party" : playersOf(game) + "P") +
+      (playersOf(game) === "1"
+        ? "1P"
+        : playersOf(game) === "party"
+          ? "Party"
+          : playersOf(game) + "P") +
       "</span>" +
+      (lv > 1 ? '<span class="dg-lv">Lv ' + lv + "</span>" : "") +
       '<div class="dg-game-hover" aria-hidden="true"><span>' +
       icon("play") +
       "</span></div></div>" +
@@ -515,23 +569,24 @@
       esc(game.title) +
       '</h3><div class="dg-game-meta"><span>' +
       esc(game.genre) +
-      '</span><span aria-hidden="true">·</span><span>' +
+      "</span><span>" +
       esc(game.time) +
       '</span><span class="dg-game-tag">' +
       esc(game.tag) +
       "</span></div></div></button>" +
       '<button class="dg-save-btn ' +
-      (isFavorite(game.id) ? "is-on" : "") +
+      (saved ? "is-on" : "") +
       '" type="button" aria-pressed="' +
-      isFavorite(game.id) +
+      saved +
       '" aria-label="' +
-      (isFavorite(game.id) ? "Remove saved " : "Save ") +
+      (saved ? "Remove saved " : "Save ") +
       esc(game.title) +
       '">' +
       icon("star") +
       "</button></article>"
     );
   }
+
   function emptyState(title, copy, showAction) {
     return (
       '<div class="dg-empty" style="grid-column:1/-1;"><div><strong>' +
@@ -545,6 +600,7 @@
       "</div></div>"
     );
   }
+
   function wireCards(root) {
     $$(".dg-game-card", root).forEach((card) => {
       const id = card.dataset.gameId;
@@ -554,26 +610,38 @@
       );
     });
   }
+
   function renderGames() {
     const list = filteredGames();
     const solo = GAMES.filter((g) => playersOf(g) === "1" && g.mini);
     $("#home-solo-grid").innerHTML = solo.map(createCard).join("");
-    $("#home-games-grid").innerHTML = GAMES.filter((g) => !g.mini).slice(0, 6).map(createCard).join("");
+    $("#home-games-grid").innerHTML = GAMES.filter((g) => !g.mini)
+      .slice(0, 6)
+      .map(createCard)
+      .join("");
     const recent = state.recent.map(gameById).filter(Boolean);
     $("#recent-section").hidden = !recent.length;
     $("#home-recent-grid").innerHTML = recent.map(createCard).join("");
-    const filtered = state.category !== "all" || state.players !== "all" || state.search;
-    const sec = $("#all-games-sections"), flat = $("#all-games-grid");
+    const filtered =
+      state.category !== "all" || state.players !== "all" || state.search;
+    const sec = $("#all-games-sections"),
+      flat = $("#all-games-grid");
     if (!filtered) {
       flat.hidden = true;
       sec.hidden = false;
-      let n = 0;
       sec.innerHTML = SECTIONS.map(([title, desc, test]) => {
         const items = list.filter(test);
         if (!items.length) return "";
         return (
-          '<section class="dg-section dg-group"><div class="dg-section-header"><div><h2>' + esc(title) + '</h2><p class="dg-group-desc">' + esc(desc) + '</p></div><span class="dg-result-count">' + items.length + '</span></div><div class="dg-game-grid">' +
-          items.map((g) => createCard(g, n++)).join("") + "</div></section>"
+          '<section class="dg-section dg-group"><div class="dg-section-header"><div><h2>' +
+          esc(title) +
+          '</h2><p class="dg-group-desc">' +
+          esc(desc) +
+          '</p></div><span class="dg-result-count">' +
+          items.length +
+          '</span></div><div class="dg-game-grid">' +
+          items.map(createCard).join("") +
+          "</div></section>"
         );
       }).join("");
     } else {
@@ -582,13 +650,25 @@
       flat.hidden = false;
       flat.innerHTML = list.length
         ? list.map(createCard).join("")
-        : emptyState("Nothing here yet", "Try another search, genre or player count.", true);
+        : emptyState(
+            "Nothing here yet",
+            "Try another search, genre or player count.",
+            true,
+          );
     }
-    ["#home-recent-grid", "#home-solo-grid", "#home-games-grid", "#all-games-sections", "#all-games-grid"].forEach((q) => wireCards($(q)));
-    $("#result-count").textContent = list.length + " " + (list.length === 1 ? "game" : "games");
+    [
+      "#home-recent-grid",
+      "#home-solo-grid",
+      "#home-games-grid",
+      "#all-games-sections",
+      "#all-games-grid",
+    ].forEach((q) => wireCards($(q)));
+    $("#result-count").textContent =
+      list.length + " " + (list.length === 1 ? "game" : "games");
     $("#plays-count").textContent = GAMES.length;
     $("#saved-count").textContent = state.favorites.length;
   }
+
   function renderFavorites() {
     const list = state.favorites.map(gameById).filter(Boolean);
     $("#favorites-count").textContent = list.length + " saved";
@@ -597,19 +677,25 @@
       ? list.map(createCard).join("")
       : emptyState(
           "Nothing saved",
-          "Tap the star on any game to keep it here.",
+          "Select the star on any game to keep it here.",
         );
     wireCards($("#favorites-grid"));
   }
+
   function renderFeatured() {
     const game = GAMES[state.featuredIndex % GAMES.length];
-    const art = $(".dg-featured-art"), copy = $(".dg-featured-copy");
+    const art = $(".dg-featured-art"),
+      copy = $(".dg-featured-copy");
     const apply = () => {
       $("#featured-image").src = game.img;
       $("#featured-image").alt = game.title + " artwork";
       $("#featured-title").textContent = game.title;
       $("#featured-desc").textContent = game.desc;
-      $("#featured-genre").textContent = game.genre + " \u2022 " + (playersOf(game) === "1" ? "1 player" : "Multiplayer");
+      $("#featured-genre").textContent =
+        game.genre +
+        " (" +
+        (playersOf(game) === "1" ? "1 player" : "Multiplayer") +
+        ")";
       $("#featured-time").textContent = game.time;
       $("#featured-tag").textContent = game.mini ? "Mini" : game.tag;
       $("#featured-play").dataset.gameId = game.id;
@@ -623,6 +709,7 @@
     } else apply();
     renderFeatured.started = true;
   }
+
   function startRotation() {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     let paused = false;
@@ -630,32 +717,39 @@
     f.addEventListener("pointerenter", () => (paused = true));
     f.addEventListener("pointerleave", () => (paused = false));
     setInterval(() => {
-      if (paused || state.view !== "home" || state.modalGame || document.hidden) return;
+      if (paused || state.view !== "home" || state.modalGame || document.hidden)
+        return;
       state.featuredIndex = (state.featuredIndex + 1) % GAMES.length;
       renderFeatured();
     }, 6500);
   }
+
   function setPlayers(value) {
     state.players = value;
-    $$("[data-players]").forEach((b) => b.classList.toggle("is-active", b.dataset.players === value));
+    $$("[data-players]").forEach((b) =>
+      b.classList.toggle("is-active", b.dataset.players === value),
+    );
     renderGames();
     if (state.view !== "plays") setView("plays");
   }
+
   function renderAlbums() {
-    $("#albums-grid").innerHTML = ALBUMS.map(
-      (album) =>
+    $("#albums-grid").innerHTML = ALBUMS.map((album) => {
+      const count = GAMES.filter((g) => g.category === album.category).length;
+      return (
         '<button type="button" class="dg-album" data-collection="' +
         album.category +
         '"><div class="dg-album-icon" aria-hidden="true">' +
-        album.glyph +
+        icon(album.icon) +
         "</div><h3>" +
         esc(album.title) +
-        "</h3><span>" +
-        GAMES.filter((g) => g.category === album.category).length +
-        " games · " +
+        '</h3><div class="dg-album-meta"><span class="dg-album-count">' +
+        count +
+        " games</span><span>" +
         esc(album.desc) +
-        "</span></button>",
-    ).join("");
+        "</span></div></button>"
+      );
+    }).join("");
     $$("[data-collection]").forEach((button) =>
       button.addEventListener("click", () => {
         clearSearch();
@@ -663,29 +757,33 @@
       }),
     );
   }
+
   function clearSearch() {
     state.search = "";
     $("#search-input").value = "";
     $("#search-clear").hidden = true;
   }
+
   function upcomingMarkup(limit) {
     return UPCOMING.slice(0, limit)
       .map(
         (item) =>
-          '<article class="dg-upcoming-card"><div class="dg-upcoming-art"></div><div><span class="dg-upcoming-status">' +
+          '<article class="dg-upcoming-card"><span class="dg-upcoming-status">' +
           esc(item.status) +
           "</span><h3>" +
           esc(item.title) +
           "</h3><p>" +
           esc(item.desc) +
-          "</p></div></article>",
+          "</p></article>",
       )
       .join("");
   }
+
   function renderUpcoming() {
     $("#upcoming-grid").innerHTML = upcomingMarkup(UPCOMING.length);
     $("#home-upcoming-grid").innerHTML = upcomingMarkup(2);
   }
+
   function setCategory(category) {
     state.category = category;
     $$("[data-category]").forEach((button) =>
@@ -697,6 +795,7 @@
     renderGames();
     if (state.view !== "plays") setView("plays");
   }
+
   function setView(view) {
     state.view = view;
     $$(".dg-view").forEach((panel) =>
@@ -716,6 +815,7 @@
     window.scrollTo({ top: 0, behavior: "instant" });
     if (view === "favorites") renderFavorites();
   }
+
   function toggleFavorite(id, event) {
     event?.stopPropagation();
     state.favorites = isFavorite(id)
@@ -730,6 +830,7 @@
     )?.focus({ preventScroll: true });
     toast(isFavorite(id) ? "Saved" : "Removed");
   }
+
   function openGame(id) {
     const game = gameById(id);
     if (!game) return;
@@ -740,7 +841,8 @@
     state.modalGame = game;
     state.lastFocus = document.activeElement;
     $("#modal-title").textContent = game.title;
-    $("#modal-genre").textContent = game.genre + " · " + game.time;
+    $("#modal-genre").textContent = game.genre + ", " + game.time;
+    $("#player-status").textContent = "Loading your game\u2026";
     $("#player-status").hidden = false;
     $("#game-iframe").title = game.title;
     $("#game-iframe").src = game.url;
@@ -757,6 +859,7 @@
       }
     }, 15000);
   }
+
   function closeGame() {
     $(".dg-app").inert = false;
     clearTimeout(loadTimer);
@@ -770,6 +873,7 @@
     state.modalGame = null;
     renderGames();
   }
+
   function reloadGame() {
     const frame = $("#game-iframe"),
       current = frame.src;
@@ -778,12 +882,14 @@
       if (state.modalGame) frame.src = current;
     });
   }
+
   function toggleFullscreen() {
     const modal = $("#game-modal");
     if (!document.fullscreenElement)
       modal.requestFullscreen?.().catch(() => {});
     else document.exitFullscreen?.().catch(() => {});
   }
+
   function bindSearch() {
     const input = $("#search-input"),
       shell = $("#search-shell");
@@ -806,6 +912,7 @@
       if (state.search && state.view !== "plays") setView("plays");
     });
   }
+
   function bindNavigation() {
     $$("[data-view]").forEach((button) =>
       button.addEventListener("click", () => setView(button.dataset.view)),
@@ -815,10 +922,18 @@
         setCategory(button.dataset.category),
       ),
     );
-    $$("[data-players]").forEach((b) => b.addEventListener("click", () => setPlayers(b.dataset.players)));
-    $$("[data-players-action]").forEach((b) => b.addEventListener("click", () => setPlayers(b.dataset.playersAction)));
+    $$("[data-players]").forEach((b) =>
+      b.addEventListener("click", () => setPlayers(b.dataset.players)),
+    );
+    $$("[data-players-action]").forEach((b) =>
+      b.addEventListener("click", () => setPlayers(b.dataset.playersAction)),
+    );
     document.addEventListener("keydown", (e) => {
-      if (e.key === "/" && !/input|textarea/i.test(document.activeElement.tagName) && !state.modalGame) {
+      if (
+        e.key === "/" &&
+        !/input|textarea/i.test(document.activeElement.tagName) &&
+        !state.modalGame
+      ) {
         e.preventDefault();
         $("#search-shell").classList.add("is-open");
         $("#search-input").focus();
@@ -847,7 +962,9 @@
         state.search = "";
         state.category = "all";
         state.players = "all";
-        $$("[data-players]").forEach((b) => b.classList.toggle("is-active", b.dataset.players === "all"));
+        $$("[data-players]").forEach((b) =>
+          b.classList.toggle("is-active", b.dataset.players === "all"),
+        );
         $("#search-input").value = "";
         $("#search-clear").hidden = true;
         $$("[data-category]").forEach((button) =>
@@ -860,6 +977,7 @@
       }
     });
   }
+
   let loadTimer;
   const frame = $("#game-iframe");
   frame.addEventListener("load", () => {
@@ -873,6 +991,7 @@
       });
     } catch {}
   });
+
   window.addEventListener("message", (event) => {
     if (
       event.source === frame.contentWindow &&
@@ -881,6 +1000,7 @@
     )
       closeGame();
   });
+
   document.addEventListener("keydown", (event) => {
     if (state.modalGame && event.key === "Tab") {
       const buttons = $$("button", $("#game-modal"));
@@ -901,17 +1021,17 @@
       }
     }
   });
+
   document.addEventListener("fullscreenchange", () => {
     const btn = $("#modal-fullscreen"),
       active = !!document.fullscreenElement;
-    btn.innerHTML = active
-      ? icon("close")
-      : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 4H4v4M16 4h4v4M20 16v4h-4M4 16v4h4"/></svg>';
+    btn.innerHTML = active ? icon("close") : icon("fullscreen");
     btn.setAttribute(
       "aria-label",
       active ? "Exit fullscreen" : "Enter fullscreen",
     );
   });
+
   renderFeatured();
   renderGames();
   renderFavorites();

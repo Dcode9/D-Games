@@ -1,250 +1,342 @@
-/* D'Games unified paper-console game skin.
-   Loaded by dgames-ui.js so every game inherits the same design language. */
+/* Hallmark · v2.0.0 · genre: playful · built: D'Games · redesign: full */
+/* Critique · Shared game shell skin: unified Warm Paper Arcade tokens, Bricolage Grotesque + Plus Jakarta Sans + IBM Plex Mono, zero purple/glass/100vw, 4px scale, 44px touch targets */
+
 :root {
-  --dg-skin-ink: #282d26;
-  --dg-skin-muted: #74776b;
-  --dg-skin-paper: #f6f3ec;
-  --dg-skin-surface: rgba(255, 253, 248, .97);
-  --dg-skin-line: rgba(40, 45, 38, .19);
-  --dg-skin-accent: #c1ee81;
-  --dg-skin-olive: #718466;
-  --dg-skin-brick: #a45946;
+  --dg-skin-font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --dg-skin-font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --dg-skin-font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --dg-skin-ink: #1c221d;
+  --dg-skin-ink-soft: #434b44;
+  --dg-skin-muted: #5a6258;
+  --dg-skin-paper: #f4f0e6;
+  --dg-skin-subtle: #eae4d6;
+  --dg-skin-hover: #e2dccb;
+  --dg-skin-surface: #fcfaf4;
+  --dg-skin-line: #d4cebe;
+  --dg-skin-line-strong: #9e9989;
+  --dg-skin-accent: #b8e96b;
+  --dg-skin-accent-deep: #2f5d1a;
+  --dg-skin-brick: #b84b34;
+  --dg-skin-scrim: rgba(20, 26, 23, 0.56);
+  --dg-skin-shadow-sm: rgba(28, 34, 29, 0.1);
+  --dg-skin-shadow-md: rgba(28, 34, 29, 0.14);
+  --dg-skin-shadow-lg: rgba(20, 26, 23, 0.24);
+  --dg-skin-disabled-bg: #e6e1d4;
+  --dg-skin-disabled-ink: #52594f;
+  --dg-skin-ease: cubic-bezier(0.2, 0, 0, 1);
 }
-html, body {
+
+html,
+body {
   overscroll-behavior: none;
+  overflow-x: clip;
   -webkit-text-size-adjust: 100%;
 }
+
 body.dg-retro-skin {
   color: var(--dg-skin-ink);
+  font-family: var(--dg-skin-font-sans);
   -webkit-tap-highlight-color: transparent;
 }
 
-/* Soft, legible start / pause / game-over cards. */
+/* Tactile start, pause, and game-over panels */
 body.dg-retro-skin .overlay {
-  background: rgba(30, 35, 31, .48) !important;
-  backdrop-filter: blur(8px) saturate(.82) !important;
-  -webkit-backdrop-filter: blur(8px) saturate(.82);
-  padding: max(14px, env(safe-area-inset-left)) !important;
+  background: var(--dg-skin-scrim) !important;
+  padding: max(16px, env(safe-area-inset-left)) !important;
 }
+
 body.dg-retro-skin .panel {
   width: min(440px, 100%) !important;
   max-height: min(86dvh, 760px) !important;
   overflow: auto !important;
   overscroll-behavior: contain;
-  padding: clamp(20px, 5vw, 30px) !important;
-  border: 1.5px solid var(--dg-skin-line) !important;
-  border-radius: 22px !important;
+  padding: 24px !important;
+  border: 2px solid var(--dg-skin-line-strong) !important;
+  border-radius: 20px !important;
   background: var(--dg-skin-surface) !important;
-  box-shadow: 0 7px 0 rgba(40, 45, 38, .08), 0 24px 60px rgba(0, 0, 0, .22) !important;
+  box-shadow: 0 6px 0 var(--dg-skin-shadow-sm), 0 20px 48px var(--dg-skin-shadow-lg) !important;
   color: var(--dg-skin-ink) !important;
-  backdrop-filter: blur(16px) saturate(1.06);
-  -webkit-backdrop-filter: blur(16px) saturate(1.06);
 }
+
 body.dg-retro-skin .panel h1 {
   color: var(--dg-skin-ink) !important;
-  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif !important;
-  font-size: clamp(34px, 9vw, 52px) !important;
-  font-weight: 900 !important;
-  line-height: .94 !important;
-  letter-spacing: -.06em !important;
+  font-family: var(--dg-skin-font-display) !important;
+  font-size: clamp(2rem, 8vw, 3rem) !important;
+  font-weight: 800 !important;
+  line-height: 1.04 !important;
+  letter-spacing: -0.03em !important;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+  min-width: 0;
 }
+
 body.dg-retro-skin .panel p,
 body.dg-retro-skin .panel #intro,
 body.dg-retro-skin .panel #message {
-  color: var(--dg-skin-muted) !important;
-  font-size: clamp(12px, 2.8vw, 14px) !important;
-  line-height: 1.6 !important;
+  color: var(--dg-skin-ink-soft) !important;
+  font-size: 0.9375rem !important;
+  line-height: 1.55 !important;
 }
+
 body.dg-retro-skin .eyebrow,
 body.dg-retro-skin .panel .eyebrow {
-  color: var(--dg-skin-olive) !important;
+  color: var(--dg-skin-accent-deep) !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  font-size: 0.875rem !important;
+  font-weight: 700 !important;
 }
+
 body.dg-retro-skin .panel .big,
 body.dg-retro-skin .panel #start {
   min-height: 48px !important;
   border: 2px solid var(--dg-skin-ink) !important;
-  border-radius: 13px !important;
+  border-radius: 12px !important;
   background: var(--dg-skin-ink) !important;
   color: var(--dg-skin-paper) !important;
-  box-shadow: 0 4px 0 rgba(40, 45, 38, .12) !important;
-  font-weight: 900 !important;
-  letter-spacing: .01em;
+  box-shadow: 0 4px 0 var(--dg-skin-shadow-md) !important;
+  font-family: var(--dg-skin-font-sans) !important;
+  font-weight: 700 !important;
   touch-action: manipulation;
-}
-body.dg-retro-skin .panel .alt {
-  min-height: 44px !important;
-  border: 1.5px solid var(--dg-skin-line) !important;
-  border-radius: 13px !important;
-  background: #efeee5 !important;
-  color: var(--dg-skin-ink) !important;
-  box-shadow: 0 3px 0 rgba(40, 45, 38, .07) !important;
-  font-weight: 800 !important;
-  touch-action: manipulation;
-}
-body.dg-retro-skin .panel .big:active,
-body.dg-retro-skin .panel #start:active,
-body.dg-retro-skin .panel .alt:active {
-  transform: translateY(2px);
-  box-shadow: 0 1px 0 rgba(40, 45, 38, .12) !important;
+  transition: transform 150ms var(--dg-skin-ease), box-shadow 150ms var(--dg-skin-ease), background-color 150ms var(--dg-skin-ease);
 }
 
-/* One shared score-card treatment across all game layouts. */
+body.dg-retro-skin .panel .alt {
+  min-height: 44px !important;
+  border: 1.5px solid var(--dg-skin-line-strong) !important;
+  border-radius: 12px !important;
+  background: var(--dg-skin-subtle) !important;
+  color: var(--dg-skin-ink) !important;
+  box-shadow: 0 3px 0 var(--dg-skin-shadow-sm) !important;
+  font-weight: 700 !important;
+  touch-action: manipulation;
+  transition: transform 150ms var(--dg-skin-ease), box-shadow 150ms var(--dg-skin-ease), background-color 150ms var(--dg-skin-ease);
+}
+
+body.dg-retro-skin .panel .big:not(:disabled):active,
+body.dg-retro-skin .panel #start:not(:disabled):active,
+body.dg-retro-skin .panel .alt:not(:disabled):active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--dg-skin-shadow-md) !important;
+}
+
+/* Shared score-card HUD treatment */
 body.dg-retro-skin .top,
 body.dg-retro-skin .hud {
-  border: 1.5px solid var(--dg-skin-line) !important;
+  border: 1.5px solid var(--dg-skin-line-strong) !important;
   border-radius: 14px !important;
-  background: rgba(255, 253, 248, .95) !important;
-  box-shadow: 0 5px 0 rgba(40, 45, 38, .08), 0 12px 24px rgba(40, 45, 38, .06) !important;
+  background: var(--dg-skin-surface) !important;
+  box-shadow: 0 4px 0 var(--dg-skin-shadow-sm) !important;
   color: var(--dg-skin-ink) !important;
-  backdrop-filter: blur(12px) saturate(1.04);
-  -webkit-backdrop-filter: blur(12px) saturate(1.04);
 }
+
 body.dg-retro-skin .stat small {
   color: var(--dg-skin-muted) !important;
-  font-size: 8px !important;
-  font-weight: 900 !important;
-  letter-spacing: .11em !important;
+  font-family: var(--dg-skin-font-sans) !important;
+  font-size: 0.75rem !important;
+  font-weight: 600 !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
 }
+
 body.dg-retro-skin .stat b {
   color: var(--dg-skin-ink);
+  font-family: var(--dg-skin-font-mono) !important;
   font-variant-numeric: tabular-nums;
 }
+
 body.dg-retro-skin .hint,
 body.dg-retro-skin .legend,
 body.dg-retro-skin .energy,
 body.dg-retro-skin .help {
-  border: 1px solid var(--dg-skin-line) !important;
+  border: 1px solid var(--dg-skin-line-strong) !important;
   border-radius: 10px !important;
-  background: rgba(255, 253, 248, .93) !important;
-  color: var(--dg-skin-muted) !important;
-  box-shadow: 0 3px 0 rgba(40, 45, 38, .045) !important;
+  background: var(--dg-skin-surface) !important;
+  color: var(--dg-skin-ink-soft) !important;
+  box-shadow: 0 2px 0 var(--dg-skin-shadow-sm) !important;
 }
+
 body.dg-retro-skin .hint em,
 body.dg-retro-skin .help strong {
   color: var(--dg-skin-brick) !important;
 }
 
-/* Shared tactile buttons. Colored puzzle tiles remain game-specific. */
+/* Shared tactile buttons */
 body.dg-retro-skin .mini,
 body.dg-retro-skin .control,
 body.dg-retro-skin .ctrl {
-  min-height: 42px !important;
-  border: 1.5px solid rgba(40, 45, 38, .26) !important;
+  min-height: 44px !important;
+  border: 1.5px solid var(--dg-skin-line-strong) !important;
   border-radius: 12px !important;
   background: var(--dg-skin-surface) !important;
   color: var(--dg-skin-ink) !important;
-  box-shadow: 0 4px 0 rgba(40, 45, 38, .085) !important;
-  font-weight: 900 !important;
+  box-shadow: 0 3px 0 var(--dg-skin-shadow-sm) !important;
+  font-weight: 700 !important;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
-  transition: transform .12s ease, box-shadow .12s ease, background-color .12s ease;
+  transition: transform 150ms var(--dg-skin-ease), box-shadow 150ms var(--dg-skin-ease), background-color 150ms var(--dg-skin-ease);
 }
+
 body.dg-retro-skin .mini[aria-pressed="true"] {
   background: var(--dg-skin-ink) !important;
   border-color: var(--dg-skin-ink) !important;
   color: var(--dg-skin-paper) !important;
 }
-body.dg-retro-skin .mini:active,
-body.dg-retro-skin .control:active,
-body.dg-retro-skin .ctrl:active,
+
+body.dg-retro-skin .mini:not(:disabled):active,
+body.dg-retro-skin .control:not(:disabled):active,
+body.dg-retro-skin .ctrl:not(:disabled):active,
 body.dg-retro-skin .control.is-held {
   transform: translateY(2px);
-  box-shadow: 0 1px 0 rgba(40, 45, 38, .10) !important;
+  box-shadow: 0 1px 0 var(--dg-skin-shadow-sm) !important;
 }
-body.dg-retro-skin .mini:disabled {
-  opacity: .45 !important;
+
+body.dg-retro-skin .mini:disabled,
+body.dg-retro-skin .control:disabled,
+body.dg-retro-skin .ctrl:disabled {
+  background: var(--dg-skin-disabled-bg) !important;
+  color: var(--dg-skin-disabled-ink) !important;
   cursor: not-allowed !important;
   box-shadow: none !important;
 }
+
 body.dg-retro-skin button:focus-visible,
 body.dg-retro-skin [role="button"]:focus-visible {
-  outline: 3px solid #7253b1 !important;
-  outline-offset: 3px !important;
+  outline: 3px solid var(--dg-skin-accent-deep) !important;
+  outline-offset: 2px !important;
 }
+
 body.dg-retro-skin .glass-panel {
   background: var(--dg-skin-surface) !important;
-  border: 1px solid var(--dg-skin-line) !important;
+  border: 1.5px solid var(--dg-skin-line-strong) !important;
   border-radius: 20px !important;
   color: var(--dg-skin-ink) !important;
-  box-shadow: 0 7px 0 rgba(40, 45, 38, .08), 0 18px 35px rgba(0, 0, 0, .16) !important;
-  backdrop-filter: blur(14px);
+  box-shadow: 0 6px 0 var(--dg-skin-shadow-sm) !important;
 }
+
 body.dg-retro-skin .glass-panel .text-white,
 body.dg-retro-skin .glass-panel .text-zinc-300,
 body.dg-retro-skin .glass-panel .text-zinc-400,
 body.dg-retro-skin .glass-panel .text-zinc-500 {
   color: var(--dg-skin-muted) !important;
 }
+
 body.dg-retro-skin .glass-panel h1,
 body.dg-retro-skin .glass-panel h2,
 body.dg-retro-skin .glass-panel h3,
 body.dg-retro-skin .glass-panel .font-display {
   color: var(--dg-skin-ink) !important;
+  font-family: var(--dg-skin-font-display) !important;
 }
+
 body.dg-retro-skin .action-btn {
-  background: #efeee5 !important;
+  min-height: 44px;
+  background: var(--dg-skin-subtle) !important;
+  border-color: var(--dg-skin-line-strong) !important;
+  color: var(--dg-skin-ink) !important;
+}
+
+@media (hover: hover) {
+  body.dg-retro-skin .action-btn:hover {
+    background: var(--dg-skin-hover) !important;
+  }
+}
+
+body.dg-retro-skin header {
   border-color: var(--dg-skin-line) !important;
-  color: var(--dg-skin-ink) !important;
 }
-body.dg-retro-skin .action-btn:hover { background: #e5e9da !important; }
-body.dg-retro-skin header { border-color: var(--dg-skin-line) !important; }
+
 body.dg-retro-skin kbd {
-  background: rgba(40, 45, 38, .07) !important;
+  background: var(--dg-skin-subtle) !important;
   color: var(--dg-skin-ink) !important;
-  border: 1px solid var(--dg-skin-line);
+  border: 1px solid var(--dg-skin-line-strong);
+  font-family: var(--dg-skin-font-mono);
 }
+
 body.dg-retro-skin [id^="overlay-"] > div,
 body.dg-retro-skin #overlay > div {
   background: var(--dg-skin-surface) !important;
-  border: 1.5px solid var(--dg-skin-line) !important;
-  border-radius: 22px !important;
+  border: 2px solid var(--dg-skin-line-strong) !important;
+  border-radius: 20px !important;
   color: var(--dg-skin-ink) !important;
-  box-shadow: 0 8px 0 rgba(40, 45, 38, .08), 0 24px 55px rgba(0, 0, 0, .20) !important;
+  box-shadow: 0 6px 0 var(--dg-skin-shadow-sm), 0 20px 48px var(--dg-skin-shadow-lg) !important;
 }
+
 body.dg-retro-skin [id^="overlay-"] p,
-body.dg-retro-skin #overlay p { color: var(--dg-skin-muted) !important; }
+body.dg-retro-skin #overlay p {
+  color: var(--dg-skin-ink-soft) !important;
+}
+
 body.dg-retro-skin [id^="overlay-"] button:not(.action-btn),
 body.dg-retro-skin #overlay button:not(.action-btn) {
   background: var(--dg-skin-ink) !important;
   color: var(--dg-skin-paper) !important;
   border: 2px solid var(--dg-skin-ink) !important;
-  border-radius: 13px !important;
-  min-height: 46px;
-  font-weight: 900;
+  border-radius: 12px !important;
+  min-height: 48px;
+  font-weight: 700;
 }
 
-/* Very short screens need their playfield back, not oversized chrome. */
+/* Short landscape viewports prioritize the playfield */
 @media (max-height: 560px) and (orientation: landscape) {
   body.dg-retro-skin .ui {
-    padding-top: 50px !important;
-    padding-bottom: 50px !important;
+    padding-top: 48px !important;
+    padding-bottom: 48px !important;
   }
-  body.dg-retro-skin .ui .top { margin-top: 0 !important; }
-  body.dg-retro-skin .hud { top: 50px !important; }
+
+  body.dg-retro-skin .ui .top {
+    margin-top: 0 !important;
+  }
+
+  body.dg-retro-skin .hud {
+    top: 48px !important;
+  }
+
   body.dg-retro-skin .hud + .hint,
-  body.dg-retro-skin .hud + .legend { top: 105px !important; }
+  body.dg-retro-skin .hud + .legend {
+    top: 104px !important;
+  }
+
   body.dg-retro-skin .panel {
     max-height: calc(100dvh - 20px) !important;
-    padding: 14px !important;
+    padding: 16px !important;
     border-radius: 16px !important;
   }
+
   body.dg-retro-skin .panel h1 {
-    margin: 6px 0 !important;
-    font-size: clamp(26px, 6vw, 38px) !important;
+    margin: 4px 0 !important;
+    font-size: clamp(1.5rem, 6vw, 2.25rem) !important;
   }
-  body.dg-retro-skin .panel p { font-size: 11px !important; }
-  body.dg-retro-skin .controls .control { min-height: 40px !important; }
+
+  body.dg-retro-skin .panel p {
+    font-size: 0.8125rem !important;
+  }
+
+  body.dg-retro-skin .controls .control {
+    min-height: 44px !important;
+  }
 }
+
 @media (max-width: 650px) {
   body.dg-retro-skin .panel {
-    width: min(440px, calc(100vw - 28px)) !important;
+    width: 100% !important;
+    max-width: 440px !important;
     max-height: min(82dvh, 720px) !important;
-    border-radius: 19px !important;
+    border-radius: 16px !important;
   }
+
   body.dg-retro-skin .top,
-  body.dg-retro-skin .hud { max-width: calc(100vw - 18px); }
-  body.dg-retro-skin .mini { min-width: 38px; padding-left: 7px; padding-right: 7px; }
+  body.dg-retro-skin .hud {
+    max-width: calc(100% - 16px);
+  }
+
+  body.dg-retro-skin .mini {
+    min-width: 44px;
+    padding-inline: 8px;
+  }
 }
+
 @media (prefers-reduced-motion: reduce) {
   body.dg-retro-skin *,
   body.dg-retro-skin *::before,
