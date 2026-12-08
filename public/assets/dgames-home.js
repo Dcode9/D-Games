@@ -213,6 +213,18 @@
       time: "2–6 min",
     },
     {
+      id: "ovo",
+      title: "OvO",
+      category: "action",
+      genre: "Platformer",
+      tag: "Speedrun",
+      desc: "Chain momentum slides, long slide-jumps, wall-kicks, and dive-to-smash super bounces across 12 courses with Ghost Replay.",
+      img: "/assets/covers/ovo.svg",
+      url: "/ovo/",
+      time: "1–5 min",
+      players: "1",
+    },
+    {
       id: "circuit-stitch",
       title: "Circuit Stitch",
       category: "puzzle",

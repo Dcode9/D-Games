@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420">
+  <title>OvO original cover art</title>
+  <rect width="640" height="420" fill="#f8f5ea"/>
+  <!-- Minimalist Grid Backdrop -->
+  <g stroke="#1e293b" stroke-opacity="0.06" stroke-width="2">
+    <line x1="80" y1="0" x2="80" y2="420"/>
+    <line x1="160" y1="0" x2="160" y2="420"/>
+    <line x1="240" y1="0" x2="240" y2="420"/>
+    <line x1="320" y1="0" x2="320" y2="420"/>
+    <line x1="400" y1="0" x2="400" y2="420"/>
+    <line x1="480" y1="0" x2="480" y2="420"/>
+    <line x1="560" y1="0" x2="560" y2="420"/>
+    <line x1="0" y1="84" x2="640" y2="84"/>
+    <line x1="0" y1="168" x2="640" y2="168"/>
+    <line x1="0" y1="252" x2="640" y2="252"/>
+    <line x1="0" y1="336" x2="640" y2="336"/>
+  </g>
+
+  <!-- Minimalist Bold Black Architecture -->
+  <rect x="0" y="328" width="250" height="92" fill="#0f172a"/>
+  <rect x="360" y="328" width="280" height="92" fill="#0f172a"/>
+  <!-- Low Ceiling Tunnel Block -->
+  <rect x="44" y="196" width="160" height="68" rx="4" fill="#0f172a"/>
+  <!-- Tall Wall-Jump Pillar -->
+  <rect x="488" y="120" width="38" height="208" fill="#0f172a"/>
+
+  <!-- Hazard Spikes in Gap -->
+  <g fill="#e11d48" stroke="#0f172a" stroke-width="3" stroke-linejoin="round">
+    <polygon points="258,365 276,332 294,365"/>
+    <polygon points="294,365 312,332 330,365"/>
+    <polygon points="330,365 348,332 366,365"/>
+  </g>
+
+  <!-- Checkered Finish Flag on Right -->
+  <g transform="translate(566, 240)">
+    <line x1="0" y1="0" x2="0" y2="88" stroke="#0f172a" stroke-width="6" stroke-linecap="round"/>
+    <rect x="0" y="0" width="44" height="30" fill="#ffffff" stroke="#0f172a" stroke-width="3.5"/>
+    <rect x="2" y="2" width="14" height="13" fill="#0f172a"/>
+    <rect x="28" y="2" width="14" height="13" fill="#0f172a"/>
+    <rect x="15" y="15" width="14" height="13" fill="#0f172a"/>
+  </g>
+
+  <!-- Smash-Jump Shockwave & Motion Arc -->
+  <ellipse cx="218" cy="324" rx="42" ry="9" fill="none" stroke="#84cc16" stroke-width="4"/>
+  <path d="M 110 296 L 218 308 Q 315 160 412 224" fill="none" stroke="#84cc16" stroke-width="7" stroke-dasharray="12 10" stroke-linecap="round"/>
+
+  <!-- Floating Gold Coin -->
+  <g transform="translate(314, 174)">
+    <circle cx="0" cy="0" r="18" fill="#facc15" stroke="#0f172a" stroke-width="4"/>
+    <circle cx="0" cy="0" r="8" fill="#fef08a"/>
+  </g>
+
+  <!-- Dynamic Parkour Stickman (Mid-Air Slide-Jump Pose) -->
+  <g transform="translate(412, 224) rotate(14)">
+    <!-- Head -->
+    <circle cx="4" cy="-34" r="14" fill="#0f172a"/>
+    <!-- Expressive OvO face cutout -->
+    <circle cx="1" cy="-34" r="2.6" fill="#f8f5ea"/>
+    <circle cx="10" cy="-34" r="2.6" fill="#f8f5ea"/>
+    <!-- Torso -->
+    <line x1="2" y1="-20" x2="-8" y2="10" stroke="#0f172a" stroke-width="8.5" stroke-linecap="round"/>
+    <!-- Arms -->
+    <line x1="0" y1="-14" x2="22" y2="-4" stroke="#0f172a" stroke-width="7" stroke-linecap="round"/>
+    <line x1="0" y1="-14" x2="-22" y2="-22" stroke="#0f172a" stroke-width="7" stroke-linecap="round"/>
+    <!-- Parkour Legs -->
+    <path d="M -8 10 L 14 22 L 24 8" fill="none" stroke="#0f172a" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M -8 10 L -24 28 L -38 22" fill="none" stroke="#0f172a" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>
