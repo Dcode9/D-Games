@@ -1,0 +1,135 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" width="640" height="420">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1a1f4b"/>
+      <stop offset="52%" stop-color="#3a3378"/>
+      <stop offset="100%" stop-color="#f28c5c"/>
+    </linearGradient>
+    <linearGradient id="roadTop" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#3d435c"/>
+      <stop offset="100%" stop-color="#282d42"/>
+    </linearGradient>
+    <linearGradient id="roadLeft" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#23273b"/>
+      <stop offset="100%" stop-color="#151826"/>
+    </linearGradient>
+    <linearGradient id="roadRight" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1a1d2e"/>
+      <stop offset="100%" stop-color="#0f111c"/>
+    </linearGradient>
+    <linearGradient id="carRed" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ff5a4e"/>
+      <stop offset="100%" stop-color="#c92626"/>
+    </linearGradient>
+    <linearGradient id="coinGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fff29b"/>
+      <stop offset="55%" stop-color="#f5b82e"/>
+      <stop offset="100%" stop-color="#c97a0e"/>
+    </linearGradient>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="5" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Twilight Sky -->
+  <rect width="640" height="420" fill="url(#sky)"/>
+  <!-- Sun glow -->
+  <circle cx="515" cy="112" r="56" fill="#ffbe76" opacity="0.22"/>
+  <circle cx="515" cy="112" r="34" fill="#ffe19c" opacity="0.72"/>
+  <!-- Soft horizon clouds -->
+  <g fill="#ffffff" opacity="0.12">
+    <ellipse cx="115" cy="88" rx="74" ry="18"/>
+    <ellipse cx="155" cy="96" rx="52" ry="14"/>
+    <ellipse cx="475" cy="70" rx="68" ry="15"/>
+    <ellipse cx="320" cy="138" rx="90" ry="18"/>
+  </g>
+  <!-- Distant stars -->
+  <g fill="#fff8d6" opacity="0.55">
+    <circle cx="72" cy="44" r="1.8"/>
+    <circle cx="196" cy="36" r="1.4"/>
+    <circle cx="284" cy="58" r="2"/>
+    <circle cx="388" cy="32" r="1.5"/>
+    <circle cx="578" cy="48" r="1.8"/>
+  </g>
+
+  <!-- Isometric Zig-Zag Track (Painter's Order: Back to Front) -->
+  <!-- Far Segment (Up-Left) -->
+  <polygon points="366,112 456,164 388,203 298,151" fill="url(#roadTop)" stroke="#5b6387" stroke-width="1.5"/>
+  <polygon points="298,151 388,203 388,245 298,193" fill="url(#roadLeft)"/>
+  <polygon points="388,203 456,164 456,206 388,245" fill="url(#roadRight)"/>
+
+  <!-- Middle Segment (Up-Right) -->
+  <polygon points="154,234 388,99 456,138 222,273" fill="url(#roadTop)" stroke="#68729c" stroke-width="1.5"/>
+  <polygon points="154,234 222,273 222,320 154,281" fill="url(#roadLeft)"/>
+  <polygon points="222,273 456,138 456,185 222,320" fill="url(#roadRight)"/>
+
+  <!-- Front Segment (Up-Left entering corner) -->
+  <polygon points="362,354 222,273 154,312 294,393" fill="url(#roadTop)" stroke="#68729c" stroke-width="1.5"/>
+  <polygon points="154,312 294,393 294,435 154,354" fill="url(#roadLeft)"/>
+  <polygon points="294,393 362,354 362,396 294,435" fill="url(#roadRight)"/>
+
+  <!-- Road Center Dashes & Corner Curbs -->
+  <g stroke="#ffd166" stroke-width="3.5" stroke-dasharray="14 14" stroke-linecap="round" opacity="0.82">
+    <line x1="210" y1="241" x2="412" y2="124"/>
+    <line x1="205" y1="305" x2="318" y2="370"/>
+  </g>
+  <!-- Red/White Apex Curbs -->
+  <polyline points="154,234 222,195" stroke="#ff5a4e" stroke-width="5" stroke-dasharray="10 10"/>
+  <polyline points="388,99 456,138" stroke="#ff5a4e" stroke-width="5" stroke-dasharray="10 10"/>
+
+  <!-- Tire Skidmarks on the Corner -->
+  <path d="M 278 338 Q 222 302 224 252 Q 226 226 266 202" fill="none" stroke="#11131f" stroke-width="6" stroke-linecap="round" opacity="0.62"/>
+  <path d="M 294 328 Q 242 296 244 254 Q 246 234 282 212" fill="none" stroke="#11131f" stroke-width="6" stroke-linecap="round" opacity="0.62"/>
+
+  <!-- Drift Tire Smoke Puffs -->
+  <g fill="#f5f7ff" opacity="0.78">
+    <circle cx="242" cy="282" r="14"/>
+    <circle cx="228" cy="272" r="11"/>
+    <circle cx="256" cy="292" r="9"/>
+    <circle cx="218" cy="262" r="7"/>
+  </g>
+
+  <!-- Spinning Gold Coins Ahead -->
+  <g filter="url(#glow)">
+    <ellipse cx="348" cy="158" rx="11" ry="14" fill="url(#coinGrad)" stroke="#fff4b8" stroke-width="2"/>
+    <ellipse cx="348" cy="158" rx="4" ry="8" fill="#ffe680"/>
+    <ellipse cx="390" cy="134" rx="10" ry="13" fill="url(#coinGrad)" stroke="#fff4b8" stroke-width="2"/>
+    <ellipse cx="390" cy="134" rx="3.5" ry="7" fill="#ffe680"/>
+  </g>
+
+  <!-- Stylized Isometric Drift Coupe (Mid-Drift) -->
+  <g transform="translate(262, 224) rotate(-24)">
+    <!-- Drop Shadow -->
+    <ellipse cx="4" cy="20" rx="42" ry="18" fill="#0d101c" opacity="0.58"/>
+    <!-- Wheels -->
+    <rect x="-32" y="-15" width="16" height="8" rx="3" fill="#141724"/>
+    <rect x="16" y="-15" width="16" height="8" rx="3" fill="#141724"/>
+    <rect x="-32" y="10" width="16" height="9" rx="3" fill="#141724"/>
+    <rect x="16" y="10" width="16" height="9" rx="3" fill="#141724"/>
+    <!-- Car Lower Chassis -->
+    <rect x="-40" y="-13" width="80" height="27" rx="9" fill="url(#carRed)" stroke="#ff8d85" stroke-width="1.5"/>
+    <!-- Racing Stripes -->
+    <rect x="-38" y="-3" width="76" height="6" fill="#fff5e6" opacity="0.88"/>
+    <!-- Cabin & Windshield -->
+    <rect x="-18" y="-10" width="38" height="20" rx="6" fill="#1c243b"/>
+    <polygon points="8,-8 19,-7 19,7 8,8" fill="#7be0ff" opacity="0.88"/>
+    <polygon points="-16,-8 -9,-8 -9,8 -16,8" fill="#52b8e8" opacity="0.65"/>
+    <!-- Roof Highlight -->
+    <rect x="-9" y="-7" width="17" height="14" rx="3" fill="#ff6659"/>
+    <!-- Headlights & Taillights -->
+    <rect x="35" y="-10" width="5" height="6" rx="2" fill="#fff7b2" filter="url(#glow)"/>
+    <rect x="35" y="4" width="5" height="6" rx="2" fill="#fff7b2" filter="url(#glow)"/>
+    <rect x="-41" y="-10" width="4" height="6" rx="1.5" fill="#ff2a2a"/>
+    <rect x="-41" y="4" width="4" height="6" rx="1.5" fill="#ff2a2a"/>
+  </g>
+
+  <!-- Title Badge (Bottom-Left) -->
+  <g transform="translate(34, 344)">
+    <rect x="0" y="0" width="218" height="48" rx="12" fill="#14172b" opacity="0.82" stroke="#ffd166" stroke-width="2"/>
+    <text x="109" y="32" text-anchor="middle" font-family="'Segoe UI', system-ui, sans-serif" font-weight="900" font-size="24" letter-spacing="2" fill="#ffffff">DRIFT <tspan fill="#ffd166">BOSS</tspan></text>
+  </g>
+</svg>
