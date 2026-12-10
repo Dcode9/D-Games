@@ -16,7 +16,7 @@
     {
       id: "snakes",
       title: "Snakes",
-      category: "arcade",
+      category: "classic",
       genre: "Classic",
       tag: "Mini",
       desc: "Swipe to steer, eat berries, outgrow your own tail. Speeds up as you go.",
@@ -159,14 +159,14 @@
     {
       id: "imposter",
       title: "Imposter",
-      category: "classic",
+      category: "party",
       genre: "Party",
       tag: "Social",
       desc: "Pass the phone, trade clues, and catch the one player who doesn't know the secret word.",
       img: "/assets/covers/imposter.svg",
       url: "/imposter/",
       players: "party",
-      time: "5–12 min",
+      time: "2–5 min",
     },
     {
       id: "kite-run",
@@ -182,7 +182,7 @@
     {
       id: "letter-loom",
       title: "Letter Loom",
-      category: "classic",
+      category: "puzzle",
       genre: "Typing",
       tag: "Words",
       desc: "Weave each target word before the thread snaps; longer words arrive as your streak grows.",
@@ -204,7 +204,7 @@
     {
       id: "pulse-memory",
       title: "Pulse Memory",
-      category: "classic",
+      category: "puzzle",
       genre: "Memory",
       tag: "Recall",
       desc: "Watch the pulse, then repeat the pattern as the grid grows and your streak gets longer.",
@@ -314,8 +314,8 @@
     {
       id: "ripple-reaction",
       title: "Ripple Reaction",
-      category: "puzzle",
-      genre: "Puzzle",
+      category: "arcade",
+      genre: "Arcade",
       tag: "Chain",
       desc: "Turn one ripple into a full-field cascade.",
       img: "/assets/covers/ripple-reaction.svg",
@@ -350,20 +350,42 @@
     {
       title: "One more round",
       category: "arcade",
+      players: "all",
       glyph: "↻",
       desc: "Quick reflexes. Big little wins.",
+      shortDesc: "Quick reflexes",
     },
     {
       title: "Find your focus",
       category: "puzzle",
+      players: "all",
       glyph: "✳",
       desc: "Slow down. Think it through.",
+      shortDesc: "Slow down",
     },
     {
       title: "Chase the rush",
       category: "action",
+      players: "all",
       glyph: "↗",
       desc: "Space battles & close calls.",
+      shortDesc: "Fast action",
+    },
+    {
+      title: "Timeless classics",
+      category: "classic",
+      players: "all",
+      glyph: "❖",
+      desc: "Old favourites, freshly painted.",
+      shortDesc: "Old favourites",
+    },
+    {
+      title: "Play with friends",
+      category: "all",
+      players: "multi",
+      glyph: "☺",
+      desc: "Pass the phone or gather the table.",
+      shortDesc: "Pass & play",
     },
   ];
   const UPCOMING = [
@@ -588,6 +610,7 @@
     $("#result-count").textContent = list.length + " " + (list.length === 1 ? "game" : "games");
     $("#plays-count").textContent = GAMES.length;
     $("#saved-count").textContent = state.favorites.length;
+    syncMoodStrip();
   }
   function renderFavorites() {
     const list = state.favorites.map(gameById).filter(Boolean);
@@ -641,27 +664,85 @@
     renderGames();
     if (state.view !== "plays") setView("plays");
   }
+  function albumMatches(game, album) {
+    const categoryOk =
+      album.category === "all" || game.category === album.category;
+    const targetPlayers = album.players || "all";
+    const playersOk =
+      targetPlayers === "all" ||
+      (targetPlayers === "1" ? playersOf(game) === "1" : playersOf(game) !== "1");
+    return categoryOk && playersOk;
+  }
+  function syncMoodStrip() {
+    $$("#plays-moods [data-collection]").forEach((button) => {
+      const cat = button.dataset.collection || "all";
+      const players = button.dataset.collectionPlayers || "all";
+      const active =
+        !state.search && state.category === cat && state.players === players;
+      button.classList.toggle("is-active", active);
+      button.setAttribute("aria-pressed", String(active));
+    });
+  }
+  function applyCollection(category, players) {
+    clearSearch();
+    const targetPlayers = players || "all";
+    state.players = targetPlayers;
+    $$("[data-players]").forEach((b) =>
+      b.classList.toggle("is-active", b.dataset.players === targetPlayers),
+    );
+    setCategory(category || "all");
+  }
   function renderAlbums() {
-    $("#albums-grid").innerHTML = ALBUMS.map(
-      (album) =>
+    $("#albums-grid").innerHTML = ALBUMS.map((album) => {
+      const count = GAMES.filter((g) => albumMatches(g, album)).length;
+      return (
         '<button type="button" class="dg-album" data-collection="' +
-        album.category +
+        esc(album.category) +
+        '" data-collection-players="' +
+        esc(album.players || "all") +
         '"><div class="dg-album-icon" aria-hidden="true">' +
         album.glyph +
         "</div><h3>" +
         esc(album.title) +
         "</h3><span>" +
-        GAMES.filter((g) => g.category === album.category).length +
-        " games · " +
+        count +
+        " " +
+        (count === 1 ? "game" : "games") +
+        " · " +
         esc(album.desc) +
-        "</span></button>",
-    ).join("");
+        "</span></button>"
+      );
+    }).join("");
+    const playsMoods = $("#plays-moods");
+    if (playsMoods) {
+      playsMoods.innerHTML = ALBUMS.map((album) => {
+        const count = GAMES.filter((g) => albumMatches(g, album)).length;
+        return (
+          '<button type="button" class="dg-mood-pill" data-collection="' +
+          esc(album.category) +
+          '" data-collection-players="' +
+          esc(album.players || "all") +
+          '" aria-pressed="false"><strong>' +
+          esc(album.title) +
+          "</strong><span>" +
+          count +
+          " " +
+          (count === 1 ? "game" : "games") +
+          " · " +
+          esc(album.shortDesc || album.desc) +
+          "</span></button>"
+        );
+      }).join("");
+    }
     $$("[data-collection]").forEach((button) =>
       button.addEventListener("click", () => {
-        clearSearch();
-        setCategory(button.dataset.collection);
+        applyCollection(
+          button.dataset.collection,
+          button.dataset.collectionPlayers,
+        );
       }),
     );
+    syncMoodStrip();
   }
   function clearSearch() {
     state.search = "";
