@@ -1,5 +1,6 @@
 ARCADE.define("snakes", (ctx) => {
-  const N = 15; let level = ctx.level, snake, prev, dir, queue, food, foodT, score, alive, started, last = 0, raf, stepMs, px = 300, flash = 0, shake = 0, parts = [], tongue = 0, paused = false, best = ctx.store.get("best", 0);
+  const N = 15; let level = ctx.level, snake, prev, dir, queue, food, foodT, score, alive, started, last = 0, raf, stepMs, px = 300, flash = 0, shake = 0, parts = [], tongue = 0, paused = false, best = ctx.store.get("best", 0), timers = [], destroyed = false;
+  function clearTimers() { timers.forEach(clearTimeout); timers = []; }
   const wrap = document.createElement("div"); wrap.style.cssText = "position:relative;display:grid;place-items:center;width:100%;height:100%";
   const cv = document.createElement("canvas"); cv.style.cssText = "background:#eef5dc;border:3px solid #cfd9b4;border-radius:22px;touch-action:none;box-shadow:0 6px 0 #cfd9b4;transition:transform .1s"; wrap.appendChild(cv); ctx.board.appendChild(wrap);
   const g = cv.getContext("2d"); let dpr = 1;
@@ -16,7 +17,7 @@ ARCADE.define("snakes", (ctx) => {
   cv.addEventListener("pointerdown", () => { if (paused) { paused = false; last = performance.now(); } });
   const spd = () => Math.max(78, 200 - level * 14);
   function spawn() { do { food = { x: (Math.random() * N) | 0, y: (Math.random() * N) | 0 }; } while (snake.some((s) => s.x === food.x && s.y === food.y)); foodT = performance.now(); }
-  function reset() { snake = [{ x: 6, y: 7 }, { x: 5, y: 7 }, { x: 4, y: 7 }]; prev = snake.map((s) => ({ ...s })); dir = { x: 1, y: 0 }; queue = []; score = 0; alive = true; started = false; paused = false; parts = []; stepMs = spd(); spawn(); ctx.setScore(0); ctx.dock.innerHTML = ""; ctx.dock.appendChild(pad); last = performance.now(); }
+  function reset() { clearTimers(); cv.style.transform = ""; snake = [{ x: 6, y: 7 }, { x: 5, y: 7 }, { x: 4, y: 7 }]; prev = snake.map((s) => ({ ...s })); dir = { x: 1, y: 0 }; queue = []; score = 0; alive = true; started = false; paused = false; parts = []; stepMs = spd(); spawn(); ctx.setScore(0); ctx.dock.innerHTML = ""; ctx.dock.appendChild(pad); last = performance.now(); }
   function tick() {
     if (queue.length) dir = queue.shift(); prev = snake.map((s) => ({ ...s })); const h = { x: snake[0].x + dir.x, y: snake[0].y + dir.y };
     if (h.x < 0 || h.y < 0 || h.x >= N || h.y >= N || snake.slice(0, -1).some((s) => s.x === h.x && s.y === h.y)) return die(h);
@@ -25,9 +26,9 @@ ARCADE.define("snakes", (ctx) => {
       if (score % 5 === 0) { level++; ctx.setLevel(level); stepMs = spd(); flash = 1; ctx.fx.floatText("Level " + level, cv.getBoundingClientRect().left + px / 2, cv.getBoundingClientRect().top + px / 2, "#3f6b2a"); ctx.sfx("good"); } }
     else snake.pop();
   }
-  function die(h) { alive = false; ctx.hx("error"); ctx.sfx("die"); shake = 1; cv.style.transform = "translateX(-7px)"; setTimeout(() => (cv.style.transform = "translateX(6px)"), 70); setTimeout(() => (cv.style.transform = ""), 140);
+  function die(h) { clearTimers(); alive = false; ctx.hx("error"); ctx.sfx("die"); shake = 1; cv.style.transform = "translateX(-7px)"; timers.push(setTimeout(() => (cv.style.transform = "translateX(6px)"), 70)); timers.push(setTimeout(() => (cv.style.transform = ""), 140));
     const nb = score > best; if (nb) { best = score; ctx.store.set("best", score); }
-    setTimeout(() => ctx.actions(nb && score > 0 ? "New best: " + score + " berries!" : "Crash! " + score + " berries.", "Best: " + best, [{ label: "Play again", fn: () => { reset(); } }]), 520); }
+    timers.push(setTimeout(() => { if (destroyed) return; ctx.actions(nb && score > 0 ? "New best: " + score + " berries!" : "Crash! " + score + " berries.", "Best: " + best, [{ label: "Play again", fn: () => { reset(); } }]); }, 520)); }
   function lerp(a, b, t) { return a + (b - a) * t; }
   function frame(now) { raf = requestAnimationFrame(frame);
     if (alive && started && !paused) { while (now - last >= stepMs && alive) { last += stepMs; tick(); } }
@@ -50,5 +51,5 @@ ARCADE.define("snakes", (ctx) => {
     if (paused) { g.fillStyle = "rgba(246,243,236,.7)"; g.fillRect(0, 0, px, px); g.fillStyle = "#282d26"; g.font = `800 ${k * 0.9}px system-ui`; g.textAlign = "center"; g.fillText("Paused - tap to resume", px / 2, px / 2); }
   }
   reset(); raf = requestAnimationFrame(frame);
-  return { destroy() { cancelAnimationFrame(raf); removeEventListener("keydown", keys); removeEventListener("resize", size); document.removeEventListener("visibilitychange", vis); } };
+  return { destroy() { destroyed = true; clearTimers(); cancelAnimationFrame(raf); removeEventListener("keydown", keys); removeEventListener("resize", size); document.removeEventListener("visibilitychange", vis); } };
 });

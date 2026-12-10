@@ -84,10 +84,11 @@
     });
   }
 
-  let cur = null, curDef = null, token = 0;
+  let cur = null, curDef = null, token = 0, setupTimer = null;
+  function clearSetupTimer() { if (setupTimer) { clearTimeout(setupTimer); setupTimer = null; } }
   const board = $("#board"), dock = $("#dock");
   function show(which) { $("#lobby").classList.toggle("is-active", which === "lobby"); $("#play").classList.toggle("is-active", which === "play"); }
-  function stop() { if (curDef && curDef.destroy) { try { curDef.destroy(); } catch (e) {} } curDef = null; board.innerHTML = ""; dock.innerHTML = ""; }
+  function stop() { clearSetupTimer(); if (curDef && curDef.destroy) { try { curDef.destroy(); } catch (e) {} } curDef = null; board.innerHTML = ""; dock.innerHTML = ""; }
   function progress(p) { const lb = $("#loadbar"); lb.hidden = p >= 1; lb.firstElementChild.style.width = p * 100 + "%"; }
   function loadScript(file) {
     return new Promise((res, rej) => {
@@ -95,16 +96,18 @@
       document.head.appendChild(s);
     });
   }
-  function ctxFor(g) {
+  function ctxFor(g, my) {
+    const stale = () => my !== token;
     const ctx = {
       id: g.id, board, dock, hx, fx: FX, sfx: (n) => { const f = SFX[n]; f && f(); },
       level: get(g.id, "level", 1),
-      setLevel(n) { ctx.level = n; set(g.id, "level", n); if (n > get(g.id, "max", 1)) set(g.id, "max", n); $("#g-level").textContent = "Lv " + n; },
+      setLevel(n) { if (stale()) return; ctx.level = n; set(g.id, "level", n); if (n > get(g.id, "max", 1)) set(g.id, "max", n); $("#g-level").textContent = "Lv " + n; },
       jump(d) { const n = Math.max(1, Math.min(MAXL, get(g.id, "level", 1) + d)); set(g.id, "level", n); if (n > get(g.id, "max", 1)) set(g.id, "max", n); hx("tap"); start(g); },
-      setScore(t) { $("#g-score").textContent = t; },
+      setScore(t) { if (stale()) return; $("#g-score").textContent = t; },
       store: { get: (k, d) => get(g.id, k, d), set: (k, v) => set(g.id, k, v) },
-      say(msg, sub) { dock.innerHTML = `<div class="msg">${msg}</div>${sub ? `<div class="sub">${sub}</div>` : ""}`; },
+      say(msg, sub) { if (stale()) return; dock.innerHTML = `<div class="msg">${msg}</div>${sub ? `<div class="sub">${sub}</div>` : ""}`; },
       actions(msg, sub, btns) {
+        if (stale()) return;
         ctx.say(msg, sub);
         const row = document.createElement("div"); row.className = "lvlrow";
         [["\u25BC Easier", -1], ["\u25B2 Harder", 1]].forEach(([t, d]) => { const e = document.createElement("button"); e.type = "button"; e.className = "btn alt small"; e.textContent = t; e.setAttribute("aria-label", d > 0 ? "Skip to a harder level" : "Go to an easier level"); e.onclick = () => ctx.jump(d); row.appendChild(e); });
@@ -127,9 +130,10 @@
       progress(0.7);
       await new Promise((r) => requestAnimationFrame(r));
       if (my !== token) return;
-      curDef = reg[g.id](ctxFor(g)) || {};
+      curDef = reg[g.id](ctxFor(g, my)) || {};
       progress(1);
     } catch (e) {
+      if (my !== token) return;
       progress(1); dock.innerHTML = '<div class="msg">Could not load this game.</div>';
       const b = document.createElement("button"); b.className = "btn"; b.textContent = "Try again"; b.onclick = () => start(g); dock.appendChild(b);
     }
@@ -143,6 +147,7 @@
   }
   const DIFFS = [["Easy", 1], ["Medium", 3], ["Hard", 6], ["Expert", 9]];
   function setup(g, then) {
+    clearSetupTimer();
     const el = $("#setup"), cur = get(g.id, "level", 1), max = get(g.id, "max", 1); let pick = cur;
     const draw = () => {
       el.innerHTML = `<div class="intro-card"><h3>${g.title}</h3>` +
@@ -154,20 +159,21 @@
       el.querySelectorAll(".seg button").forEach((b) => (b.onclick = () => { pick = +b.dataset.l; hx("select"); draw(); }));
       $("#su-m").onclick = () => { pick = Math.max(1, pick - 1); hx("tap"); draw(); };
       $("#su-p").onclick = () => { pick = Math.min(MAXL, pick + 1); hx("tap"); draw(); };
-      const go = (l) => { set(g.id, "level", l); if (l > get(g.id, "max", 1)) set(g.id, "max", l); el.hidden = true; hx("tap"); then(); };
+      const go = (l) => { clearSetupTimer(); set(g.id, "level", l); if (l > get(g.id, "max", 1)) set(g.id, "max", l); el.hidden = true; hx("tap"); then(); };
       $("#su-go").onclick = () => go(pick);
       if ($("#su-cont")) $("#su-cont").onclick = () => go(cur);
       $("#su-snd").onclick = () => { try { localStorage.setItem("dg1p:sound", soundOn() ? "off" : "on"); } catch (e) {} hx("tap"); SFX.tap(); draw(); };
       $("#su-exp").onclick = () => { const o = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith("dg1p:")) o[k] = localStorage.getItem(k); } const code = btoa(unescape(encodeURIComponent(JSON.stringify(o)))); $("#su-code").value = code; try { navigator.clipboard.writeText(code); $("#su-msg").textContent = "Copied. Keep it somewhere safe."; } catch (e) { $("#su-msg").textContent = "Select and copy the code above."; } };
-      $("#su-imp").onclick = () => { try { const o = JSON.parse(decodeURIComponent(escape(atob($("#su-code").value.trim())))); Object.keys(o).filter((k) => k.startsWith("dg1p:")).forEach((k) => localStorage.setItem(k, o[k])); $("#su-msg").textContent = "Restored."; setTimeout(() => { setup(g, then); }, 500); } catch (e) { $("#su-msg").textContent = "That code did not work."; } };
+      $("#su-imp").onclick = () => { try { const o = JSON.parse(decodeURIComponent(escape(atob($("#su-code").value.trim())))); Object.keys(o).filter((k) => k.startsWith("dg1p:")).forEach((k) => localStorage.setItem(k, o[k])); $("#su-msg").textContent = "Restored."; clearSetupTimer(); setupTimer = setTimeout(() => { setupTimer = null; setup(g, then); }, 500); } catch (e) { $("#su-msg").textContent = "That code did not work."; } };
     };
     el.hidden = false; draw();
   }
   function route() {
+    clearSetupTimer();
     const id = location.hash.slice(1), g = CATALOG.find((x) => x.id === id);
     $("#intro").hidden = true; $("#setup").hidden = true;
     if (!g) { if (EMBED) { parent.postMessage({ type: "dgames:home" }, location.origin); return; } token++; stop(); cur = null; show("lobby"); renderLobby(); return; }
-    cur = g; show("play"); stop();
+    cur = g; show("play"); token++; stop();
     $("#g-title").textContent = g.title;
     const go = () => setup(g, () => start(g));
     if (!get(g.id, "seen", false)) { set(g.id, "seen", true); intro(g, go); } else go();

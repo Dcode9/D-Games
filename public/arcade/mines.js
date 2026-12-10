@@ -16,7 +16,7 @@ ARCADE.define("mines", (ctx) => {
   .mnhud .flagbtn.on{background:var(--sun);border-color:var(--sun-d)}`; document.head.appendChild(s); }
   const CFG = (l) => l <= 2 ? { n: 6, m: 6 } : l <= 4 ? { n: 7, m: 9 } : l <= 6 ? { n: 8, m: 12 } : l <= 8 ? { n: 9, m: 16 } : l <= 10 ? { n: 10, m: 22 } : l === 11 ? { n: 11, m: 28 } : { n: 12, m: 35 };
   let level = ctx.level, cfg = CFG(level), N = cfg.n, M = cfg.m;
-  let mine, open, flag, count, over, first, flagMode = false, t0, timerIv, timers = [];
+  let mine, open, flag, count, over, first, flagMode = false, t0, timerIv, timers = [], lpTimers = new Set();
   let best = ctx.store.get("clear" + N, 0);
   const wrap = document.createElement("div");
   wrap.innerHTML = `<div class="mnhud"><span><b id="mnm"></b> mines</span><span>Time <b id="mnt">0:00</b></span><button class="flagbtn" id="mnf" type="button" aria-label="Toggle flag mode">Flag: Off</button></div><div class="mn" id="mnb"></div>`;
@@ -42,10 +42,12 @@ ARCADE.define("mines", (ctx) => {
     for (let i = 0; i < N * N; i++) {
       const c = document.createElement("div"); c.className = "cl"; c.dataset.i = i;
       c.style.fontSize = `clamp(11px, ${(38 / N) * 10}px, 22px)`;
-      let lp;
-      c.addEventListener("pointerdown", (e) => { e.preventDefault(); lp = setTimeout(() => { lp = null; toggleFlag(i); }, 380); });
-      c.addEventListener("pointerup", () => { if (lp) { clearTimeout(lp); lp = null; flagMode ? toggleFlag(i) : reveal(i); } });
-      c.addEventListener("pointerleave", () => { if (lp) { clearTimeout(lp); lp = null; } });
+      let lp = null;
+      const cancelLp = () => { if (lp) { clearTimeout(lp); lpTimers.delete(lp); lp = null; } };
+      c.addEventListener("pointerdown", (e) => { e.preventDefault(); cancelLp(); lp = setTimeout(() => { lpTimers.delete(lp); lp = null; toggleFlag(i); }, 380); lpTimers.add(lp); });
+      c.addEventListener("pointerup", () => { if (lp) { cancelLp(); flagMode ? toggleFlag(i) : reveal(i); } });
+      c.addEventListener("pointerleave", cancelLp);
+      c.addEventListener("pointercancel", cancelLp);
       bEl.appendChild(c);
     }
   }
@@ -108,5 +110,5 @@ ARCADE.define("mines", (ctx) => {
   open = Array(N * N).fill(false); flag = Array(N * N).fill(false); over = false; first = true;
   build(); minesLeft();
   ctx.say("Clear every safe tile", "Tap to reveal. Long-press or Flag mode to mark mines. First tap is always safe.");
-  return { destroy() { clearInterval(timerIv); timers.forEach(clearTimeout); } };
+  return { destroy() { over = true; clearInterval(timerIv); timers.forEach(clearTimeout); timers = []; lpTimers.forEach(clearTimeout); lpTimers.clear(); } };
 });
