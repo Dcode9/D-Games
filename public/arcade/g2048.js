@@ -43,8 +43,9 @@ ARCADE.define("2048", (ctx) => {
   function tiles() { const out = []; grid.forEach((v, i) => { if (v) out.push({ id: v.id, i, v: v.v, merged: v.merged, fresh: v.fresh }); }); return out; }
   function draw() { tiles().forEach(renderTile); grid.forEach((v) => { if (v) { v.merged = false; v.fresh = false; } });
     wrap.querySelector("#g48m").textContent = moves; }
+  const rand = ctx.rng || Math.random;
   function spawn() { const free = grid.map((v, i) => (v ? -1 : i)).filter((i) => i >= 0); if (!free.length) return;
-    const i = free[(Math.random() * free.length) | 0]; grid[i] = { id: ++uid, v: Math.random() < 0.9 ? 2 : 4, fresh: true }; }
+    const i = free[(rand() * free.length) | 0]; grid[i] = { id: ++uid, v: rand() < 0.9 ? 2 : 4, fresh: true }; }
   function snapshot() { return { g: grid.map((v) => (v ? { id: v.id, v: v.v } : null)), score, moves }; }
   function restore(s) { grid = s.g.map((v) => (v ? { id: v.id, v: v.v } : null)); score = s.score; moves = s.moves; ctx.setScore(score); holder.querySelectorAll(".tl").forEach((e) => e.remove()); draw(); }
   function canMove() { for (let i = 0; i < N * N; i++) { if (!grid[i]) return true; const v = grid[i].v, x = i % N, y = (i / N) | 0;
@@ -85,11 +86,11 @@ ARCADE.define("2048", (ctx) => {
         const nl = Math.min(12, level + 1);
         ctx.actions("You made " + target + "!", level >= 12 ? "Top level cleared. Incredible." : "Level " + nl + " next: make " + (TARGETS[nl - 1]),
           [{ label: level >= 12 ? "Play again" : "Next level", fn: () => { if (level < 12) ctx.setLevel(level + 1); ctx.restart(); } },
-           { label: "Keep merging", alt: true, fn: () => { over = false; dockPlay(); } }]); }, 400));
+           { label: "Keep merging", alt: true, fn: () => { over = false; dockPlay(); } }], { mode: "1p", level, seed: ctx.seed, target: score, unit: "pts" }); }, 400));
     } else if (!canMove()) { over = true;
       timers.push(setTimeout(() => { ctx.sfx("die"); ctx.hx("error"); holder.classList.add("shake"); timers.push(setTimeout(() => holder.classList.remove("shake"), 300));
-        ctx.actions("Board is full!", "You reached " + Math.max(...grid.map((v) => (v ? v.v : 0))) + ". Level " + level + " again?",
-          [{ label: "Try again", fn: () => ctx.restart() }]); }, 400)); }
+        ctx.actions("Board is full!", "You reached " + Math.max(...grid.map((v) => (v ? v.v : 0))) + ". Score: " + score,
+          [{ label: "Try again", fn: () => ctx.restart() }], { mode: "1p", level, seed: ctx.seed, target: score, unit: "pts" }); }, 400)); }
   }
   function dockPlay() {
     ctx.dock.innerHTML = "";

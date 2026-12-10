@@ -66,6 +66,12 @@ body{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-hig
 .c.guide .cap{outline:3px solid #fff;outline-offset:1px;animation:ring .9s ease-in-out infinite}
 .c.guide::before{content:"PRESS";position:absolute;left:50%;top:-12px;transform:translateX(-50%);padding:2px 5px;border-radius:5px;background:#242a2a;color:#fff;font:900 7px/1 ui-monospace,monospace;letter-spacing:.1em;z-index:2}
 .c.last .cap{box-shadow:inset 0 0 0 2px #242a2a99}
+.seats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:14px auto 0}
+#seatPicker .seat-btn{padding:8px 6px;border:2px solid #242a2a55!important;border-radius:10px;background:#e4ddcb!important;color:#242a2a!important;font:900 9px/1.25 ui-monospace,monospace;cursor:pointer;display:grid;gap:3px;text-align:center;box-shadow:0 3px 0 #242a2a28!important}
+#seatPicker .seat-btn span{font-size:8px;letter-spacing:.08em;color:#6f746e!important}
+#seatPicker .seat-btn.is-bot{background:#242a2a!important;color:#eee8d9!important;border-color:#242a2a!important}
+#seatPicker .seat-btn.is-bot span{color:#c1ee81!important}
+.reset-link{margin-top:8px;background:none;border:0;color:var(--muted);font:800 9px/1 ui-monospace,monospace;letter-spacing:.08em;text-decoration:underline;cursor:pointer}
 </style>
 </head>
 <body class="dg-retro-skin" data-game="3xo">
@@ -78,7 +84,7 @@ body{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-hig
 </div>
 <div class="row"><div id="hint" class="hint">Press Play to start</div>
 <div class="tools" id="tools">
-<button id="guideBtn" class="mini" type="button" aria-pressed="true">GUIDE ON</button>
+<button id="guideBtn" class="mini" type="button" aria-pressed="false">GUIDE OFF</button>
 <button id="soundBtn" class="mini" type="button" aria-pressed="true">SND ON</button>
 <button id="helpBtn" class="mini" type="button">HOW TO</button>
 </div></div>
@@ -92,12 +98,14 @@ body{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-hig
 <section class="panel" role="dialog" aria-labelledby="headline">
 <div class="eyebrow">D'GAMES &#183; STRATEGY TABLE</div>
 <h1 id="headline">3XO</h1>
-<p id="message">Three players share one board. Be first to line up four. New here? The tutorial walks through it.</p>
+<p id="message">Three players share one board. Be first to line up four. Assign any seat to Human or Bot.</p>
+<div id="seatPicker" class="seats" role="group" aria-label="Player seats"></div>
 <div id="statsBox" class="stats" hidden></div>
 <div class="btns">
 <button id="start" class="big" type="button">Play</button>
 <button id="tutBtn" class="big alt" type="button">Tutorial</button>
 </div>
+<button id="resetScoresBtn" class="reset-link" type="button" hidden>Reset series scores</button>
 <ul class="rules" id="rules">
 <li>Pass the device. Turns go olive triangle, blue X, brick O.</li>
 <li>Tap a free square to place your mark.</li>
@@ -114,9 +122,27 @@ body{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-hig
 const $=id=>document.getElementById(id);
 const N=5,WIN=4;
 const PL=[{s:'\u25B3',n:'Olive',h:96,sat:42},{s:'X',n:'Blue',h:205,sat:48},{s:'O',n:'Brick',h:12,sat:52}];
-const boardEl=$('board'),overlay=$('overlay'),start=$('start'),tutBtn=$('tutBtn'),head=$('headline'),msg=$('message'),hintEl=$('hint'),statsBox=$('statsBox'),rules=$('rules');
+const boardEl=$('board'),overlay=$('overlay'),start=$('start'),tutBtn=$('tutBtn'),head=$('headline'),msg=$('message'),hintEl=$('hint'),statsBox=$('statsBox'),rules=$('rules'),seatPicker=$('seatPicker'),resetScoresBtn=$('resetScoresBtn');
 const guideBtn=$('guideBtn'),soundBtn=$('soundBtn'),helpBtn=$('helpBtn'),kU=$('kU'),kN=$('kN');
-let board=Array(25).fill(null),hist=[],turn=0,active=false,paused=false,wins=[0,0,0],win=[],guideOn=true,guideTouched=false,sound=true,tut=null,matches=0,overlayMode='menu';
+const STORE_KEY='dg-3xo-state-v1';
+function loadState(){try{const s=JSON.parse(localStorage.getItem(STORE_KEY)||'null');if(s&&typeof s==='object'){const w=Array.isArray(s.wins)&&s.wins.length===3?s.wins.map(x=>Math.max(0,Number(x)||0)):[0,0,0];const m=Math.max(0,Number(s.matches)||0);const st=Array.isArray(s.seats)&&s.seats.length===3?s.seats.map(x=>x==='bot'?'bot':'human'):['human','human','human'];if(!st.includes('human'))st[0]='human';return {wins:w,matches:m,seats:st}}}catch{}return {wins:[0,0,0],matches:0,seats:['human','human','human']}}
+const saved=loadState();
+let board=Array(25).fill(null),hist=[],turn=saved.matches%3,active=false,paused=false,wins=saved.wins,win=[],guideOn=false,guideTouched=false,sound=true,tut=null,matches=saved.matches,seats=saved.seats,overlayMode='menu',botTimer=null;
+function saveState(){try{localStorage.setItem(STORE_KEY,JSON.stringify({wins,matches,seats}))}catch{}}
+function clearBot(){if(botTimer){clearTimeout(botTimer);botTimer=null}}
+function isBotTurn(){return tut?turn!==0:seats[turn]==='bot'}
+function renderSeats(){
+  seatPicker.innerHTML=PL.map((p,i)=>'<button type="button" class="seat-btn '+(seats[i]==='bot'?'is-bot':'')+'" data-seat="'+i+'" aria-pressed="'+(seats[i]==='bot')+'"><strong>'+p.s+' '+p.n+'</strong><span>'+(seats[i]==='bot'?'BOT':'HUMAN')+'</span></button>').join('');
+  resetScoresBtn.hidden=!wins.some(w=>w>0);
+}
+seatPicker.addEventListener('click',e=>{
+  const btn=e.target.closest('[data-seat]');if(!btn)return;
+  const idx=Number(btn.dataset.seat);
+  const next=seats[idx]==='bot'?'human':'bot';
+  if(next==='bot'&&seats.filter((s,i)=>i!==idx&&s==='human').length===0){setHint('Keep at least one Human seat.');return}
+  seats[idx]=next;saveState();renderSeats();render();
+});
+resetScoresBtn.addEventListener('click',()=>{wins=[0,0,0];matches=0;saveState();renderSeats();render();statsBox.hidden=true;});
 let ac=null;
 function tone(f,d,type,g){if(!sound)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();const o=ac.createOscillator(),v=ac.createGain();o.type=type||'triangle';o.frequency.value=f;v.gain.setValueAtTime(g||.05,ac.currentTime);v.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.connect(v);v.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
 function buzz(p){try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
@@ -126,7 +152,7 @@ function layout(){const st=$('stage');const s=Math.max(120,Math.min(st.clientHei
 addEventListener('resize',layout);
 function build(){boardEl.innerHTML='';for(let i=0;i<N*N;i++){const b=document.createElement('button');b.className='c';b.type='button';b.setAttribute('role','gridcell');b.setAttribute('aria-label','Row '+(Math.floor(i/N)+1)+' column '+(i%N+1));b.innerHTML='<div class="cap"></div>';b.addEventListener('click',()=>play(i));boardEl.appendChild(b)}}
 function setHint(h){hintEl.innerHTML=h}
-function defHint(){if(tut)return;if(!active){setHint('Press Play to start');return}const p=PL[turn];setHint(p.s+' <em>'+p.n+'</em> to move.'+(guideOn?' Lit square is a good move.':''))}
+function defHint(){if(tut)return;if(!active){setHint('Press Play to start');return}const p=PL[turn];if(seats[turn]==='bot'){setHint(p.s+' <em>'+p.n+' (Bot)</em> is thinking...');return}setHint(p.s+' <em>'+p.n+'</em> to move.'+(guideOn?' Lit square is a good move.':''))}
 function setGuide(on,user){guideOn=on;if(user)guideTouched=true;guideBtn.textContent='GUIDE '+(on?'ON':'OFF');guideBtn.setAttribute('aria-pressed',String(on));render();defHint()}
 function setSound(on){sound=on;soundBtn.textContent='SND '+(on?'ON':'OFF');soundBtn.setAttribute('aria-pressed',String(on))}
 function lines(i){const r=Math.floor(i/N),c=i%N;return [[0,1],[1,0],[1,1],[1,-1]].map(([dr,dc])=>{const l=[];for(let k=-3;k<=3;k++){const rr=r+k*dr,cc=c+k*dc;if(rr>=0&&rr<N&&cc>=0&&cc<N)l.push(rr*N+cc)}return l})}
@@ -140,17 +166,17 @@ for(const i of emp)if(winFor(i,nn))return {i,kind:'block'};
 for(const i of emp){const s=score(i,p)*2+score(i,nxt)+score(i,nn)*.5+(6-Math.abs(i%N-2)-Math.abs(Math.floor(i/N)-2))*.3+Math.random()*.01;if(s>bs){bs=s;best=i}}
 return best<0?null:{i:best,kind:'build'}}
 function render(){
-const cells=boardEl.children;const g=(guideOn&&active&&!paused)?bestMove(turn):null;
+const cells=boardEl.children;const g=(guideOn&&active&&!paused&&!isBotTurn())?bestMove(turn):null;
 for(let i=0;i<N*N;i++){const b=cells[i],cap=b.firstChild,v=board[i];
 if(v===null){cap.textContent='';cap.style.setProperty('--cb','#e4ddcb');cap.style.setProperty('--fg','#242a2a')}
 else{cap.textContent=PL[v].s;cap.style.setProperty('--cb',col(v,true));cap.style.setProperty('--fg',col(v,false))}
-b.disabled=!active||paused||v!==null;
+b.disabled=!active||paused||v!==null||isBotTurn();
 b.classList.toggle('win',win.includes(i));b.classList.toggle('guide',!!g&&g.i===i);
 b.classList.toggle('last',hist.length>0&&hist[hist.length-1]===i)}
-for(let p=0;p<3;p++){$('st'+p).classList.toggle('turn',active&&turn===p);$('w'+p).textContent=wins[p]}
+for(let p=0;p<3;p++){const st=$('st'+p);st.classList.toggle('turn',active&&turn===p);st.querySelector('small').textContent=PL[p].s+' '+PL[p].n.toUpperCase()+(seats[p]==='bot'&&!tut?' · BOT':'');$('w'+p).textContent=wins[p]}
 $('mv').textContent=hist.length}
-function play(i){if(!active||paused||board[i]!==null)return;
-if(tut&&turn!==0)return;
+function scheduleBot(){clearBot();if(!active||paused||!isBotTurn())return;botTimer=setTimeout(botMove,450)}
+function play(i){if(!active||paused||board[i]!==null||isBotTurn())return;
 board[i]=turn;hist.push(i);tone(300+turn*120,.07,'triangle',.07);buzz(10);
 const w=winFor(i,turn);
 if(w&&w.every(x=>board[x]===turn)&&w.length>=WIN){win=w;finish(turn);return}
@@ -158,23 +184,30 @@ if(board.every(v=>v!==null)){finish(-1);return}
 turn=(turn+1)%3;
 if(tut)tutAfter();
 render();defHint();
-if(tut&&turn!==0)setTimeout(botMove,550)}
-function botMove(){if(!tut||!active||paused||turn===0)return;const b=bestMove(turn);const emp=[];for(let i=0;i<N*N;i++)if(board[i]===null)emp.push(i);
-let i=b&&b.kind==='win'?b.i:emp[Math.floor(Math.random()*emp.length)];
-if(tut.step<3&&winFor(i,turn))i=emp.find(x=>!winFor(x,turn));
-board[i]=turn;hist.push(i);tone(300+turn*120,.07);const w=winFor(i,turn);if(w){win=w;finish(turn);return}turn=(turn+1)%3;render();defHint();tutAfter();if(turn!==0)setTimeout(botMove,550)}
-function finish(v){active=false;if(v>=0){wins[v]++;tone(660,.25,'triangle',.08);buzz([30,20,50])}render();
-if(tut){const t=tut;tut=null;showMenu(v===0?'Tutorial done':'Tutorial over',v===0?'Four in a row. That is the whole game.':'That one went to another player. Try again to line up four as olive.');return}
-showMenu(v>=0?PL[v].n+' wins':'Draw',v>=0?PL[v].s+' lined up four.':'The board is full.','<div><span>Olive</span><b>'+wins[0]+'</b></div><div><span>Blue</span><b>'+wins[1]+'</b></div><div><span>Brick</span><b>'+wins[2]+'</b></div>')}
-function showMenu(title,text,stats){overlayMode='menu';head.textContent=title;msg.textContent=text;rules.hidden=!!stats;if(stats){statsBox.hidden=false;statsBox.innerHTML=stats}else statsBox.hidden=true;start.textContent=stats?'Next match':'Play';overlay.hidden=false;defHint()}
-function newBoard(){board=Array(N*N).fill(null);hist=[];turn=0;win=[];active=true;paused=false;render()}
-function begin(isTut){overlay.hidden=true;if(!isTut||true)matches+=0;newBoard();if(isTut){tut={step:0};wins=[0,0,0];setGuide(true,true);tutSet()}else{tut=null;if(!guideTouched)setGuide(true,false);defHint()}render();tone(440,.1)}
+if(isBotTurn())scheduleBot()}
+function botMove(){botTimer=null;if(!active||paused||!isBotTurn())return;const b=bestMove(turn);const emp=[];for(let i=0;i<N*N;i++)if(board[i]===null)emp.push(i);
+if(!emp.length){finish(-1);return}
+let i;
+if(tut){i=b&&b.kind==='win'?b.i:emp[Math.floor(Math.random()*emp.length)];if(tut.step<3&&winFor(i,turn))i=emp.find(x=>!winFor(x,turn))??i;}
+else{i=b?b.i:emp[Math.floor(Math.random()*emp.length)];}
+board[i]=turn;hist.push(i);tone(300+turn*120,.07);const w=winFor(i,turn);if(w){win=w;finish(turn);return}
+if(board.every(v=>v!==null)){finish(-1);return}
+turn=(turn+1)%3;render();defHint();if(tut)tutAfter();if(isBotTurn())scheduleBot()}
+function finish(v){clearBot();active=false;if(v>=0&&!tut){wins[v]++;tone(660,.25,'triangle',.08);buzz([30,20,50])}else if(v>=0){tone(660,.25,'triangle',.08);buzz([30,20,50])}
+if(!tut){matches++;saveState()}
+render();renderSeats();
+if(tut){tut=null;showMenu(v===0?'Tutorial done':'Tutorial over',v===0?'Four in a row. That is the whole game.':'That one went to another player. Try again to line up four as olive.');return}
+const nextStarter=PL[matches%3];
+showMenu(v>=0?PL[v].n+' wins':'Draw',(v>=0?PL[v].s+' lined up four. ':'The board is full. ')+'Next match starts on '+nextStarter.s+' '+nextStarter.n+'.','<div><span>Olive'+(seats[0]==='bot'?' (Bot)':'')+'</span><b>'+wins[0]+'</b></div><div><span>Blue'+(seats[1]==='bot'?' (Bot)':'')+'</span><b>'+wins[1]+'</b></div><div><span>Brick'+(seats[2]==='bot'?' (Bot)':'')+'</span><b>'+wins[2]+'</b></div>')}
+function showMenu(title,text,stats){overlayMode='menu';head.textContent=title;msg.textContent=text;rules.hidden=!!stats;seatPicker.hidden=false;renderSeats();if(stats){statsBox.hidden=false;statsBox.innerHTML=stats}else statsBox.hidden=true;start.textContent=stats?'Next match':'Play';overlay.hidden=false;defHint()}
+function newBoard(isTut){clearBot();board=Array(N*N).fill(null);hist=[];turn=isTut?0:(matches%3);win=[];active=true;paused=false;render();if(!isTut&&isBotTurn())scheduleBot()}
+function begin(isTut){overlay.hidden=true;if(isTut){tut={step:0};newBoard(true);setGuide(true,false);tutSet()}else{tut=null;newBoard(false);if(!guideTouched)setGuide(false,false);defHint()}render();tone(440,.1)}
 function tutSet(){const s=['<em>1/3</em> You are olive. Press the lit square to place a mark.','<em>2/3</em> Blue and brick play on their own here. Keep building a line.','<em>3/3</em> Line up four in a row, across, down or diagonal. Use the lit squares.'];if(tut&&tut.step<3)setHint(s[tut.step])}
 function tutAfter(){if(!tut)return;if(tut.step===0&&hist.length>=1){tut.step=1;tutSet()}else if(tut.step===1&&hist.length>=4){tut.step=2;tutSet()}}
-function undo(){if(!active||paused||tut||!hist.length)return;const i=hist.pop();board[i]=null;turn=(turn+2)%3;win=[];render();defHint();tone(220,.06)}
-function newMatch(){if(tut)return;matches++;if(overlayMode==='help'&&active){}newBoard();overlay.hidden=true;defHint();tone(440,.08)}
-function pauseTo(on){if(!active)return;paused=on;render();if(paused)setHint('Paused. Press P to resume.');else{defHint();if(tut)tutSet()}}
-start.addEventListener('click',()=>{if(overlayMode==='help'&&active){overlay.hidden=true;pauseTo(false);return}if(hist.length&&!active&&!tut){matches++}begin(false)});
+function undo(){if(!active||paused||tut||!hist.length)return;clearBot();do{const i=hist.pop();board[i]=null;turn=(turn+2)%3;}while(hist.length&&seats[turn]==='bot');win=[];render();defHint();tone(220,.06);if(isBotTurn())scheduleBot()}
+function newMatch(){if(tut)return;matches++;saveState();newBoard(false);overlay.hidden=true;defHint();tone(440,.08)}
+function pauseTo(on){if(!active)return;paused=on;if(paused)clearBot();render();if(paused)setHint('Paused. Press P to resume.');else{defHint();if(tut)tutSet();if(isBotTurn())scheduleBot()}}
+start.addEventListener('click',()=>{if(overlayMode==='help'&&active){overlay.hidden=true;pauseTo(false);return}begin(false)});
 tutBtn.addEventListener('click',()=>begin(true));
 helpBtn.addEventListener('click',()=>{if(active)pauseTo(true);showMenu('How to play','Three players, one board, four in a row.');rules.hidden=false;start.textContent=active?'Resume':'Play';overlayMode='help'});
 guideBtn.addEventListener('click',()=>setGuide(!guideOn,true));
@@ -183,8 +216,8 @@ function wire(el,fn){el.addEventListener('pointerdown',e=>{e.preventDefault();el
 wire(kU,undo);wire(kN,newMatch);
 addEventListener('keydown',e=>{if(!overlay.hidden&&e.key!=='p'&&e.key!=='P')return;if(e.key==='z'||e.key==='Z')undo();else if(e.key==='n'||e.key==='N')newMatch();else if(e.key==='p'||e.key==='P')pauseTo(!paused)});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&active)pauseTo(true)});
-window.__t={s:()=>({active,turn,moves:hist.length,tut:tut?tut.step:null,wins:wins.join(',')}),g:()=>bestMove(turn),play:i=>play(i),cells:()=>[...boardEl.children].filter(b=>b.classList.contains('guide')).length};
-build();setSound(true);setGuide(true,false);layout();render();
+window.__t={s:()=>({active,turn,moves:hist.length,tut:tut?tut.step:null,wins:wins.join(','),matches,guideOn,seats:seats.slice()}),g:()=>bestMove(turn),play:i=>play(i),cells:()=>[...boardEl.children].filter(b=>b.classList.contains('guide')).length};
+build();setSound(true);setGuide(false,false);renderSeats();layout();render();
 })();
 </script>
 <script src="/haptics.js" defer></script></body>

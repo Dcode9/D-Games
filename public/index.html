@@ -125,6 +125,13 @@
           <button type="button" class="dg-filter-chip" data-players="1">1 Player</button>
           <button type="button" class="dg-filter-chip" data-players="multi">Multiplayer &amp; party</button>
         </div>
+        <section id="share-strip" class="dg-share-strip" aria-label="Shareable challenge links" hidden>
+          <div class="dg-share-strip-copy">
+            <h2>Shareable challenge links</h2>
+            <p>Send a link so friends play the exact same board or jump straight into a match.</p>
+          </div>
+          <button id="copy-party-link" class="dg-share-strip-btn" type="button">Copy party link</button>
+        </section>
         <div id="all-games-sections"></div>
         <div id="all-games-grid" class="dg-game-grid"></div>
       </section>
@@ -159,10 +166,12 @@
       <div class="dg-modal-heading"><strong id="modal-title">Game</strong><span id="modal-genre">Instant play</span></div>
     </div>
     <div class="dg-modal-actions">
+      <button id="modal-share" class="dg-modal-share" type="button" aria-label="Share link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg><span>Share link</span></button>
       <button id="modal-reload" class="dg-modal-icon" type="button" aria-label="Restart game"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 11a8 8 0 1 0 1 4"/><path d="M20 5v6h-6"/></svg></button>
       <button id="modal-fullscreen" class="dg-modal-icon" type="button" aria-label="Enter fullscreen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 4H4v4M16 4h4v4M20 16v4h-4M4 16v4h4"/></svg></button>
     </div>
   </div>
+  <div id="modal-challenge" class="dg-modal-challenge" role="status" hidden></div>
   <div class="dg-modal-stage"><div id="player-status" class="dg-player-status" role="status" hidden>Loading your game...</div><iframe id="game-iframe" title="D'Games player" allow="autoplay; fullscreen; gamepad" allowfullscreen></iframe></div>
 </div>
 <div id="toast" class="dg-toast" role="status" aria-live="polite"></div>

@@ -890,3 +890,32 @@ a {
 .dg-featured-copy.is-swap{opacity:0;transform:translateX(8px)}
 @keyframes dg-rise{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.dg-game-card,.dg-featured-art,.dg-featured-copy{animation:none;transition:none}}
+
+/* shareable challenge links & multiplayer polish */
+.dg-share-strip{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:-6px 0 24px;padding:15px 20px;border:1px solid #e3dfd2;border-radius:16px;background:#f4f0e6}
+.dg-share-strip[hidden]{display:none}
+.dg-share-strip-copy h2{margin:0;font-size:14px;font-weight:750;letter-spacing:-.01em;color:var(--text)}
+.dg-share-strip-copy p{margin:3px 0 0;font-size:12px;color:var(--muted)}
+.dg-share-strip-btn{flex-shrink:0;padding:10px 18px;border-radius:999px;background:var(--text);color:#fffdf8;font-size:12px;font-weight:700;transition:background .15s,transform .12s}
+.dg-share-strip-btn:hover{background:#3a4237}
+.dg-share-strip-btn:active{transform:translateY(1px)}
+.dg-game-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 2px;margin-top:2px}
+.dg-game-foot .dg-game-meta{flex:1;min-width:0}
+.dg-game-foot-right{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.dg-game-foot .dg-game-tag{margin-left:0}
+.dg-card-share{background:none;padding:2px 4px;border-radius:6px;font-size:11px;font-weight:700;color:#5c5e58;transition:color .15s,background .15s}
+.dg-card-share:hover{color:var(--text);background:#eae7df}
+.dg-modal-share{display:inline-flex;align-items:center;gap:7px;height:42px;padding:0 14px;border-radius:10px;background:var(--accent);color:var(--text);font-size:12px;font-weight:750;transition:background .15s}
+.dg-modal-share:hover{background:#b5e572}
+.dg-modal-share svg{width:16px;height:16px}
+.dg-modal-challenge{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;padding:8px 16px;background:#242a24;color:#f6f3ec;border-bottom:1px solid rgba(255,255,255,.1);font-size:12px;font-weight:650;letter-spacing:.01em}
+.dg-modal-challenge[hidden]{display:none}
+.dg-modal-challenge .dg-ch-pill{padding:2px 8px;border-radius:999px;background:var(--accent);color:var(--text);font-size:11px;font-weight:800}
+@media(max-width:760px){
+  .dg-share-strip{flex-direction:column;align-items:flex-start;padding:14px 16px}
+  .dg-share-strip-btn{width:100%;text-align:center}
+  .dg-modal-share{padding:0 10px;height:40px}
+  .dg-modal-share span{display:none}
+  .dg-card-share{font-size:10px}
+}
+

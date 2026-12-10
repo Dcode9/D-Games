@@ -5,25 +5,25 @@
   const hx = (n) => { try { window.haptic && window.haptic(n); } catch (e) {} };
   const S = (inner) => `<svg viewBox="0 0 120 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${inner}</svg>`;
   const CATALOG = [
-    { id: "tic-tac-toe", title: "Tic Tac Toe", c: "#dfd3fc", d: "#a794dd", file: "ttt.js",
-      steps: ["Tap a square to place your X.", "Get three in a row before the computer does.", "Each win makes the computer smarter."],
+    { id: "tic-tac-toe", title: "Tic Tac Toe", c: "#dfd3fc", d: "#a794dd", file: "ttt.js", supports2p: true, challengeable: true,
+      steps: ["Tap a square to place your X.", "Get three in a row before the computer (or Player 2) does.", "Play 1P vs CPU or switch to 2P Local on one device."],
       art: S('<g stroke="#fffdf8" stroke-width="5" stroke-linecap="round"><path d="M45 25v85M80 25v85M15 52h90M15 82h90"/></g><g stroke="#4a3b86" stroke-width="9" stroke-linecap="round" fill="none"><path d="M20 28l16 16M36 28L20 44"/><path d="M52 58l16 16M68 58L52 74"/></g><circle cx="92" cy="36" r="9" fill="none" stroke="#d4755d" stroke-width="8"/><circle cx="26" cy="96" r="9" fill="none" stroke="#d4755d" stroke-width="8"/>') },
     { id: "snakes", title: "Snakes", c: "#c1ee81", d: "#8fc24a", file: "snakes.js",
       steps: ["Swipe on the board, or use the big arrows below.", "Eat the berries to grow.", "Do not hit the walls or yourself. Speed builds each level."],
       art: S('<path d="M15 120c30 10 50-20 40-40s-30-20-30-40 30-20 50-5" fill="none" stroke="#3f6b2a" stroke-width="20" stroke-linecap="round"/><circle cx="92" cy="40" r="14" fill="#3f6b2a"/><circle cx="88" cy="36" r="4" fill="#fffdf8"/><circle cx="98" cy="36" r="4" fill="#fffdf8"/><circle cx="96" cy="125" r="10" fill="#d4755d"/>') },
-    { id: "memory", title: "Memory", c: "#bfe3f2", d: "#7fb7d1", file: "memory.js",
-      steps: ["Tap two cards to flip them.", "Matching pairs stay open.", "Clear the board with fewest moves. Boards grow each level."],
+    { id: "memory", title: "Memory", c: "#bfe3f2", d: "#7fb7d1", file: "memory.js", supports2p: true, challengeable: true,
+      steps: ["Tap two cards to flip them.", "Matching pairs stay open.", "Play solo, 2P Local, or share a seeded challenge link."],
       art: S('<g stroke="#2f6f8f" stroke-width="3"><rect x="14" y="22" width="40" height="52" rx="9" fill="#fffdf8"/><rect x="66" y="22" width="40" height="52" rx="9" fill="#2f6f8f"/><rect x="14" y="86" width="40" height="52" rx="9" fill="#2f6f8f"/><rect x="66" y="86" width="40" height="52" rx="9" fill="#fffdf8"/></g><circle cx="34" cy="48" r="11" fill="#d4755d"/><path d="M86 100l12 24H74z" fill="#8fc24a"/>') },
     { id: "whack", title: "Whack-a-Mole", c: "#f7de8a", d: "#d8b948", file: "whack.js",
       steps: ["Moles pop up from the holes. Tap them fast.", "Do not tap the bombs.", "Hit the target score before time runs out."],
       art: S('<ellipse cx="60" cy="118" rx="42" ry="14" fill="#6b4b2a"/><path d="M30 118c0-40 12-62 30-62s30 22 30 62z" fill="#a6784a"/><circle cx="48" cy="82" r="5" fill="#282d26"/><circle cx="72" cy="82" r="5" fill="#282d26"/><ellipse cx="60" cy="96" rx="9" ry="6" fill="#f2a38f"/><path d="M24 30l12 10M96 24L84 36M60 14v14" stroke="#fffdf8" stroke-width="5" stroke-linecap="round"/>') },
-    { id: "math", title: "Math Quiz", c: "#f2a38f", d: "#d4755d", file: "math.js",
+    { id: "math", title: "Math Quiz", c: "#f2a38f", d: "#d4755d", file: "math.js", challengeable: true,
       steps: ["Solve the sum, tap the right answer.", "The timer bar drains, so be quick.", "Three misses end the round. Sums get harder each level."],
       art: S('<g fill="#fffdf8" font-family="ui-sans-serif,system-ui" font-weight="900" font-size="34" text-anchor="middle"><text x="22" y="50">7</text><text x="52" y="50">×</text><text x="86" y="50">6</text><text x="40" y="100" font-size="40">=</text><text x="80" y="100" font-size="44" fill="#7a2f1d">?</text></g>') },
-    { id: "dots-boxes", title: "Dots and Boxes", c: "#d9ecb8", d: "#9cc05a", file: "dots.js",
-      steps: ["Tap a gap between two dots to draw a line.", "Close the fourth side of a box to claim it and go again.", "Own more boxes than the computer to win."],
+    { id: "dots-boxes", title: "Dots and Boxes", c: "#d9ecb8", d: "#9cc05a", file: "dots.js", supports2p: true, challengeable: true,
+      steps: ["Tap a gap between two dots to draw a line.", "Close the fourth side of a box to claim it and go again.", "Play 1P vs CPU or 2P Local to own the most boxes."],
       art: S('<g fill="#3f6b2a"><circle cx="25" cy="40" r="7"/><circle cx="60" cy="40" r="7"/><circle cx="95" cy="40" r="7"/><circle cx="25" cy="80" r="7"/><circle cx="60" cy="80" r="7"/><circle cx="95" cy="80" r="7"/><circle cx="25" cy="120" r="7"/><circle cx="60" cy="120" r="7"/><circle cx="95" cy="120" r="7"/></g><path d="M25 40h35v40H25z" fill="#d4755d" opacity=".85"/><path d="M60 80h35M60 40h35M95 40v40" stroke="#3f6b2a" stroke-width="5" stroke-linecap="round"/>') },
-    { id: "2048", title: "2048", c: "#dfd3fc", d: "#a794dd", file: "g2048.js",
+    { id: "2048", title: "2048", c: "#dfd3fc", d: "#a794dd", file: "g2048.js", challengeable: true,
       steps: ["Swipe to slide every tile that way.", "Matching numbers merge into one.", "Make the target tile to level up."],
       art: S('<g font-family="ui-sans-serif,system-ui" font-weight="900" text-anchor="middle"><rect x="14" y="20" width="44" height="44" rx="10" fill="#fffdf8"/><text x="36" y="51" font-size="24" fill="#4a3b86">2</text><rect x="62" y="20" width="44" height="44" rx="10" fill="#f7de8a"/><text x="84" y="51" font-size="24" fill="#7a5b1d">4</text><rect x="14" y="70" width="44" height="44" rx="10" fill="#f2a38f"/><text x="36" y="101" font-size="24" fill="#7a2f1d">8</text><rect x="62" y="70" width="44" height="44" rx="10" fill="#a794dd"/><text x="84" y="101" font-size="20" fill="#fffdf8">16</text><rect x="38" y="120" width="44" height="30" rx="9" fill="#fffdf8" opacity=".55"/></g>') },
     { id: "reaction", title: "Reaction Time", c: "#f7cbbd", d: "#d4755d", file: "reaction.js",
@@ -69,6 +69,57 @@
   const K = (id, k) => `dg1p:${id}:${k}`;
   const get = (id, k, d) => { try { const v = localStorage.getItem(K(id, k)); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
   const set = (id, k, v) => { try { localStorage.setItem(K(id, k), JSON.stringify(v)); } catch (e) {} };
+  const modeByGame = {};
+  function randomSeed() { return Math.floor(Math.random() * 0x7fffffff).toString(36).slice(0, 6); }
+  function seededRng(seedStr) {
+    let h = 1779033703 ^ seedStr.length;
+    for (let i = 0; i < seedStr.length; i++) { h = Math.imul(h ^ seedStr.charCodeAt(i), 3432918353); h = (h << 13) | (h >>> 19); }
+    h = Math.imul(h ^ (h >>> 16), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909); let a = (h ^ (h >>> 16)) >>> 0;
+    return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  }
+  function encodeChallenge(obj) {
+    const clean = {};
+    if (obj.g) clean.g = String(obj.g).slice(0, 24);
+    if (obj.m === "1p" || obj.m === "2p") clean.m = obj.m;
+    if (Number.isInteger(obj.l) && obj.l >= 1 && obj.l <= 12) clean.l = obj.l;
+    if (obj.s) clean.s = String(obj.s).replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 10);
+    if (typeof obj.t === "number" && Number.isFinite(obj.t) && obj.t >= 0) clean.t = Math.round(obj.t);
+    if (obj.u) clean.u = String(obj.u).replace(/[^a-zA-Z0-9%]/g, "").slice(0, 8);
+    if (obj.n) clean.n = String(obj.n).trim().slice(0, 12);
+    const enc = (o) => btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    let code = enc(clean);
+    if (code.length >= 120 && clean.n) { delete clean.n; code = enc(clean); }
+    return code.slice(0, 119);
+  }
+  function parseChallengeFromUrl() {
+    const sp = new URLSearchParams(location.search);
+    const raw = sp.get("c");
+    if (raw && raw.length <= 120) {
+      try {
+        const b64 = raw.replace(/-/g, "+").replace(/_/g, "/");
+        const padded = b64 + "===".slice((b64.length + 3) % 4);
+        const data = JSON.parse(decodeURIComponent(escape(atob(padded))));
+        if (data && typeof data === "object") return data;
+      } catch (e) {}
+    }
+    const out = {};
+    if (sp.get("mode") === "1p" || sp.get("mode") === "2p") out.m = sp.get("mode");
+    const lv = parseInt(sp.get("level"), 10); if (lv >= 1 && lv <= 12) out.l = lv;
+    if (sp.get("seed")) out.s = sp.get("seed").replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 10);
+    const tg = Number(sp.get("target")); if (sp.get("target") !== null && Number.isFinite(tg) && tg >= 0) out.t = Math.round(tg);
+    if (sp.get("unit")) out.u = sp.get("unit").replace(/[^a-zA-Z0-9%]/g, "").slice(0, 8);
+    return Object.keys(out).length ? out : null;
+  }
+  const URL_CHALLENGE = parseChallengeFromUrl();
+  function copyChallengeUrl(url) {
+    if (EMBED) { try { parent.postMessage({ type: "dgames:copy", url }, location.origin); } catch (e) {} }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).catch(() => fallbackCopy(url));
+    } else { fallbackCopy(url); }
+  }
+  function fallbackCopy(text) {
+    try { const ta = document.createElement("textarea"); ta.value = text; ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;left:-9999px;opacity:0"; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); } catch (e) {}
+  }
 
   const grid = $("#grid");
   function renderLobby() {
@@ -96,30 +147,74 @@
     });
   }
   function ctxFor(g) {
+    const mode = g.supports2p ? (modeByGame[g.id] || "1p") : "1p";
+    const ch = URL_CHALLENGE && (!URL_CHALLENGE.g || URL_CHALLENGE.g === g.id) ? URL_CHALLENGE : null;
+    const roundSeed = (ch && ch.s) ? ch.s : randomSeed();
+    const rng = seededRng(roundSeed);
+    const roundLevel = (ch && ch.l && mode === "1p") ? ch.l : get(g.id, "level", 1);
     const ctx = {
       id: g.id, board, dock, hx, fx: FX, sfx: (n) => { const f = SFX[n]; f && f(); },
-      level: get(g.id, "level", 1),
-      setLevel(n) { ctx.level = n; set(g.id, "level", n); if (n > get(g.id, "max", 1)) set(g.id, "max", n); $("#g-level").textContent = "Lv " + n; },
+      mode, seed: roundSeed, rng, challenge: ch,
+      level: roundLevel,
+      setLevel(n) { ctx.level = n; if (mode === "1p" && !(ch && ch.s)) { set(g.id, "level", n); if (n > get(g.id, "max", 1)) set(g.id, "max", n); } $("#g-level").textContent = mode === "2p" ? "2P · Lv " + n : "Lv " + n; },
       jump(d) { const n = Math.max(1, Math.min(MAXL, get(g.id, "level", 1) + d)); set(g.id, "level", n); if (n > get(g.id, "max", 1)) set(g.id, "max", n); hx("tap"); start(g); },
       setScore(t) { $("#g-score").textContent = t; },
       store: { get: (k, d) => get(g.id, k, d), set: (k, v) => set(g.id, k, v) },
+      buildChallengeUrl(opts) {
+        const o = opts || {};
+        const payload = { g: g.id, m: o.mode || mode };
+        if (o.level || ctx.level) payload.l = o.level || ctx.level;
+        if (o.seed || roundSeed) payload.s = o.seed || roundSeed;
+        if (typeof o.target === "number" && Number.isFinite(o.target)) payload.t = Math.round(o.target);
+        if (o.unit) payload.u = o.unit;
+        return location.origin + "/?c=" + encodeChallenge(payload);
+      },
       say(msg, sub) { dock.innerHTML = `<div class="msg">${msg}</div>${sub ? `<div class="sub">${sub}</div>` : ""}`; },
-      actions(msg, sub, btns) {
+      actions(msg, sub, btns, shareOpts) {
         ctx.say(msg, sub);
         const row = document.createElement("div"); row.className = "lvlrow";
-        [["\u25BC Easier", -1], ["\u25B2 Harder", 1]].forEach(([t, d]) => { const e = document.createElement("button"); e.type = "button"; e.className = "btn alt small"; e.textContent = t; e.setAttribute("aria-label", d > 0 ? "Skip to a harder level" : "Go to an easier level"); e.onclick = () => ctx.jump(d); row.appendChild(e); });
+        if (mode === "1p") {
+          [["\u25BC Easier", -1], ["\u25B2 Harder", 1]].forEach(([t, d]) => { const e = document.createElement("button"); e.type = "button"; e.className = "btn alt small"; e.textContent = t; e.setAttribute("aria-label", d > 0 ? "Skip to a harder level" : "Go to an easier level"); e.onclick = () => ctx.jump(d); row.appendChild(e); });
+        }
         btns.forEach((b) => { const e = document.createElement("button"); e.type = "button"; e.className = "btn" + (b.alt ? " alt" : ""); e.textContent = b.label; e.onclick = () => { hx("tap"); b.fn(); }; dock.appendChild(e); });
-        dock.appendChild(row);
+        if (g.challengeable || shareOpts) {
+          const sb = document.createElement("button"); sb.type = "button"; sb.className = "btn share small";
+          const defaultLabel = shareOpts && shareOpts.label ? shareOpts.label : (mode === "2p" ? "Share link" : "Challenge a friend");
+          sb.textContent = defaultLabel;
+          sb.onclick = () => {
+            hx("tap");
+            const url = ctx.buildChallengeUrl(shareOpts || {});
+            copyChallengeUrl(url);
+            sb.textContent = "Link copied!";
+            setTimeout(() => { sb.textContent = defaultLabel; }, 1600);
+          };
+          dock.appendChild(sb);
+        }
+        if (row.children.length) dock.appendChild(row);
       },
       restart: () => start(g, false),
     };
     return ctx;
   }
+  function renderChallengeBar(g) {
+    const bar = $("#challenge-bar");
+    if (!bar) return;
+    if (EMBED) { bar.hidden = true; bar.innerHTML = ""; return; }
+    const ch = URL_CHALLENGE && (!URL_CHALLENGE.g || URL_CHALLENGE.g === g.id) ? URL_CHALLENGE : null;
+    if (!ch || (!ch.s && ch.t == null)) { bar.hidden = true; bar.innerHTML = ""; return; }
+    const bits = [];
+    if (ch.s) bits.push(`<span class="ch-tag">Seed #${String(ch.s).toUpperCase()}</span>`);
+    if (ch.t != null) bits.push(`<span>Target to beat: <strong>${ch.t}${ch.u ? " " + ch.u : ""}</strong></span>`);
+    bar.innerHTML = bits.join("");
+    bar.hidden = false;
+  }
   async function start(g, firstTime) {
     const my = ++token;
     stop();
+    const mode = g.supports2p ? (modeByGame[g.id] || "1p") : "1p";
     $("#g-title").textContent = g.title; $("#g-score").textContent = "0";
-    $("#g-level").textContent = "Lv " + get(g.id, "level", 1);
+    $("#g-level").textContent = mode === "2p" ? (g.id === "tic-tac-toe" ? "2P Local" : "2P · Lv " + get(g.id, "level", 1)) : "Lv " + get(g.id, "level", 1);
+    renderChallengeBar(g);
     progress(0.15);
     try {
       if (!reg[g.id]) await loadScript(g.file);
@@ -144,17 +239,25 @@
   const DIFFS = [["Easy", 1], ["Medium", 3], ["Hard", 6], ["Expert", 9]];
   function setup(g, then) {
     const el = $("#setup"), cur = get(g.id, "level", 1), max = get(g.id, "max", 1); let pick = cur;
+    let mode = g.supports2p ? (modeByGame[g.id] || (URL_CHALLENGE && URL_CHALLENGE.m === "2p" ? "2p" : "1p")) : "1p";
     const draw = () => {
+      const modeHtml = g.supports2p
+        ? `<p class="lab">Choose mode</p><div class="seg two" role="group" aria-label="Game mode"><button type="button" class="${mode === "1p" ? "on" : ""}" data-m="1p">1P vs CPU</button><button type="button" class="${mode === "2p" ? "on" : ""}" data-m="2p">2P Local</button></div>`
+        : "";
+      const showDiff = !(mode === "2p" && g.id === "tic-tac-toe");
+      const diffLabel = mode === "2p" ? "Board size / level" : "Choose difficulty";
       el.innerHTML = `<div class="intro-card"><h3>${g.title}</h3>` +
-        (max > 1 ? `<button class="btn big" id="su-cont" type="button">Continue &middot; Level ${cur}</button><p class="muted">Your best so far: Level ${max}</p>` : "") +
-        `<p class="lab">Choose difficulty</p><div class="seg" role="group" aria-label="Difficulty">${DIFFS.map(([n, l]) => `<button type="button" class="${pick === l ? "on" : ""}" data-l="${l}">${n}</button>`).join("")}</div>` +
-        `<p class="lab">Or start at any level</p><div class="step"><button type="button" id="su-m" aria-label="Lower level">&minus;</button><b>Level ${pick}</b><button type="button" id="su-p" aria-label="Higher level">+</button></div>` +
-        `<button class="btn ${max > 1 ? "alt" : ""} big" id="su-go" type="button">${max > 1 ? "Start at Level " + pick : "Play"}</button>` +
+        modeHtml +
+        (max > 1 && mode === "1p" ? `<button class="btn big" id="su-cont" type="button">Continue &middot; Level ${cur}</button><p class="muted">Your best so far: Level ${max}</p>` : "") +
+        (showDiff ? `<p class="lab">${diffLabel}</p><div class="seg" role="group" aria-label="Difficulty">${DIFFS.map(([n, l]) => `<button type="button" class="${pick === l ? "on" : ""}" data-l="${l}">${n}</button>`).join("")}</div>` +
+        `<p class="lab">Or start at any level</p><div class="step"><button type="button" id="su-m" aria-label="Lower level">&minus;</button><b>Level ${pick}</b><button type="button" id="su-p" aria-label="Higher level">+</button></div>` : `<p class="muted" style="margin-top:10px">Pass &amp; play on one device. X goes first.</p>`) +
+        `<button class="btn ${max > 1 && mode === "1p" ? "alt" : ""} big" id="su-go" type="button">${mode === "2p" ? "Play 2P Local" : (max > 1 ? "Start at Level " + pick : "Play")}</button>` +
         `<button type="button" class="btn alt small" id="su-snd" style="margin-top:12px">Sound: ${soundOn() ? "On" : "Off"}</button><details class="save"><summary>Progress saved on this device</summary><p class="muted">Back up your levels as a code and restore them on another device.</p><textarea id="su-code" rows="3" aria-label="Backup code" placeholder="Paste a backup code here"></textarea><div class="two"><button type="button" class="btn alt small" id="su-exp">Copy my code</button><button type="button" class="btn alt small" id="su-imp">Restore code</button></div><p id="su-msg" class="muted"></p></details></div>`;
-      el.querySelectorAll(".seg button").forEach((b) => (b.onclick = () => { pick = +b.dataset.l; hx("select"); draw(); }));
-      $("#su-m").onclick = () => { pick = Math.max(1, pick - 1); hx("tap"); draw(); };
-      $("#su-p").onclick = () => { pick = Math.min(MAXL, pick + 1); hx("tap"); draw(); };
-      const go = (l) => { set(g.id, "level", l); if (l > get(g.id, "max", 1)) set(g.id, "max", l); el.hidden = true; hx("tap"); then(); };
+      el.querySelectorAll("[data-m]").forEach((b) => (b.onclick = () => { mode = b.dataset.m; modeByGame[g.id] = mode; hx("select"); draw(); }));
+      el.querySelectorAll("[data-l]").forEach((b) => (b.onclick = () => { pick = +b.dataset.l; hx("select"); draw(); }));
+      if ($("#su-m")) $("#su-m").onclick = () => { pick = Math.max(1, pick - 1); hx("tap"); draw(); };
+      if ($("#su-p")) $("#su-p").onclick = () => { pick = Math.min(MAXL, pick + 1); hx("tap"); draw(); };
+      const go = (l) => { if (g.supports2p) modeByGame[g.id] = mode; if (mode === "1p") { set(g.id, "level", l); if (l > get(g.id, "max", 1)) set(g.id, "max", l); } else { set(g.id, "level", l); } el.hidden = true; hx("tap"); then(); };
       $("#su-go").onclick = () => go(pick);
       if ($("#su-cont")) $("#su-cont").onclick = () => go(cur);
       $("#su-snd").onclick = () => { try { localStorage.setItem("dg1p:sound", soundOn() ? "off" : "on"); } catch (e) {} hx("tap"); SFX.tap(); draw(); };
@@ -169,8 +272,14 @@
     if (!g) { if (EMBED) { parent.postMessage({ type: "dgames:home" }, location.origin); return; } token++; stop(); cur = null; show("lobby"); renderLobby(); return; }
     cur = g; show("play"); stop();
     $("#g-title").textContent = g.title;
+    const ch = URL_CHALLENGE && (!URL_CHALLENGE.g || URL_CHALLENGE.g === g.id) ? URL_CHALLENGE : null;
+    if (ch && ch.m && g.supports2p) modeByGame[g.id] = ch.m;
+    if (ch && (ch.s || ch.t != null)) {
+      start(g);
+      return;
+    }
     const go = () => setup(g, () => start(g));
-    if (!get(g.id, "seen", false)) { set(g.id, "seen", true); intro(g, go); } else go();
+    if (!get(g.id, "seen", false) && !ch) { set(g.id, "seen", true); intro(g, go); } else go();
   }
   $("#back").onclick = () => { if (EMBED) parent.postMessage({ type: "dgames:home" }, location.origin); else location.href = "/?section=1p"; };
   $("#g-restart").onclick = () => cur && start(cur);

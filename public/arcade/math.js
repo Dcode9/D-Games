@@ -20,12 +20,14 @@ ARCADE.define("math", (ctx) => {
   wrap.innerHTML = '<div class="row"><span class="hr"></span><span class="fl"></span></div><div class="mbar"><i></i></div><div class="q">&nbsp;</div><div class="ans"></div><div class="dots"></div>';
   ctx.board.appendChild(wrap); const bar = wrap.querySelector(".mbar i"), Q = wrap.querySelector(".q"), A = wrap.querySelector(".ans"), HR = wrap.querySelector(".hr"), FL = wrap.querySelector(".fl"), DT = wrap.querySelector(".dots");
   const later = (f, ms) => { const t = setTimeout(f, ms); tm.push(t); };
-  const R = (a, b) => a + ((Math.random() * (b - a + 1)) | 0);
+  const rand = ctx.rng || Math.random;
+  const R = (a, b) => a + ((rand() * (b - a + 1)) | 0);
   function make() { const l = level; let a, b, op, v;
     const ops = l < 3 ? ["+"] : l < 5 ? ["+", "-"] : l < 8 ? ["+", "-", "\u00d7"] : ["+", "-", "\u00d7", "\u00d7"]; op = ops[R(0, ops.length - 1)]; const m = 6 + l * 4;
     if (op === "+") { a = R(2, m); b = R(2, m); v = a + b; } else if (op === "-") { a = R(m / 2 | 0, m + 5); b = R(1, a); v = a - b; } else { a = R(2, 4 + Math.min(l, 8)); b = R(2, 4 + Math.min(l, 8)); v = a * b; }
-    const set = new Set([v]); while (set.size < 4) { const d = R(1, 4 + (l >> 1)) * (Math.random() < .5 ? -1 : 1); const w = v + d; if (w >= 0) set.add(w); }
-    return { text: `${a} ${op} ${b}`, v, opts: [...set].sort(() => Math.random() - .5) }; }
+    const set = new Set([v]); while (set.size < 4) { const d = R(1, 4 + (l >> 1)) * (rand() < .5 ? -1 : 1); const w = v + d; if (w >= 0) set.add(w); }
+    const opts = [...set]; for (let i = opts.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [opts[i], opts[j]] = [opts[j], opts[i]]; }
+    return { text: `${a} ${op} ${b}`, v, opts }; }
   const time = () => Math.max(3500, 9000 - level * 450);
   function dots() { DT.innerHTML = ""; for (let i = 0; i < 10; i++) { const d = document.createElement("i"); if (i < solved) d.className = "on"; DT.appendChild(d); } }
   function next() { locked = false; q = make(); Q.className = "q"; void Q.offsetWidth; Q.classList.add("in"); Q.textContent = q.text; A.innerHTML = "";
@@ -40,10 +42,11 @@ ARCADE.define("math", (ctx) => {
       if (solved >= 10) return later(win, 350); later(() => { Q.classList.remove("in"); Q.classList.add("out"); }, 200); later(next, 360); }
     else { b.classList.add("no"); b.disabled = true; miss(b); } }
   function miss(b) { streak = 0; streakUI(); if (!b) { locked = true; cancelAnimationFrame(raf); [...A.children].forEach((x) => x.textContent == q.v && x.classList.add("rv")); } lives--; hearts(); ctx.hx("error"); ctx.sfx("bad");
-    if (lives <= 0) { cancelAnimationFrame(raf); locked = true; return later(() => ctx.actions("Out of lives. " + solved + " of 10.", "Practice makes quick", [{ label: "Try again", fn: round }]), 350); }
+    if (lives <= 0) { cancelAnimationFrame(raf); locked = true; return later(() => ctx.actions("Out of lives. " + solved + " of 10.", "Practice makes quick", [{ label: "Try again", fn: round }], { mode: "1p", level, seed: ctx.seed, target: solved, unit: "solved" }), 350); }
     if (!b) later(next, 900); }
   function win() { ctx.hx("win"); ctx.sfx("win"); const r = wrap.getBoundingClientRect(); for (let i = 0; i < 5; i++) later(() => ctx.fx.burst(r.left + Math.random() * r.width, r.top + 60 + Math.random() * 120, ["#c1ee81", "#8fc24a", "#d8b948", "#f2a38f", "#7fb7d1"], 16, 90), i * 90);
-    level++; ctx.setLevel(level); ctx.actions("Level cleared! 10 of 10.", "Harder sums ahead", [{ label: "Next level", fn: round }]); }
+    const playedLevel = level;
+    level++; ctx.setLevel(level); ctx.actions("Level cleared! 10 of 10.", "Harder sums ahead", [{ label: "Next level", fn: round }], { mode: "1p", level: playedLevel, seed: ctx.seed, target: 10, unit: "solved" }); }
   function round() { tm.forEach(clearTimeout); lives = 3; solved = 0; streak = 0; ctx.setScore("0/10"); ctx.setLevel(level); hearts(); streakUI(); dots(); ctx.say("Pick the right answer", "Quick, the bar is draining"); next(); }
   round();
   return { destroy() { cancelAnimationFrame(raf); tm.forEach(clearTimeout); } };

@@ -70,3 +70,10 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 .save summary{cursor:pointer;font-weight:700;color:var(--muted);text-align:center}
 .save textarea{width:100%;border:2px solid var(--line);border-radius:14px;padding:8px;font:12px ui-monospace,monospace;background:var(--surface);user-select:text}
 .save .two{display:flex;gap:8px;margin-top:8px}.save .two .btn{flex:1}
+.seg.two{grid-template-columns:repeat(2,1fr)}
+.challenge-bar{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;padding:6px 12px;background:#282d26;color:#fffdf8;font-size:13px;font-weight:700}
+.challenge-bar[hidden]{display:none}
+.challenge-bar .ch-tag{background:var(--lime);color:var(--ink);border-radius:999px;padding:2px 8px;font-size:11px;font-weight:900}
+.btn.share{background:var(--sun);border-color:var(--sun-d);box-shadow:0 5px 0 var(--sun-d)}
+.btn.share:active{box-shadow:0 1px 0 var(--sun-d)}
+
