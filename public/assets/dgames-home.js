@@ -191,6 +191,17 @@
       time: "2–5 min",
     },
     {
+      id: "number-forge",
+      title: "Number Forge",
+      category: "puzzle",
+      genre: "Math",
+      tag: "Mental",
+      desc: "Build the exact target from number and operator tiles before the timer burns out.",
+      img: "/assets/covers/number-forge.svg",
+      url: "/number-forge/",
+      time: "2–5 min",
+    },
+    {
       id: "flockkeeper",
       title: "Flockkeeper",
       category: "arcade",
