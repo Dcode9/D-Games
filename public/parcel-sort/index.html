@@ -254,17 +254,35 @@ body{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-hig
     newParcel();setHud();
   }
 
+  let paused=false,pausedAt=0;
   function begin(){
     overlay.style.display='none';
-    running=true;
+    running=true;paused=false;
     last=performance.now();
-    cancelAnimationFrame(raf);
-    raf=requestAnimationFrame(loop);
+    anim.start();
   }
-  function startGame(){tut=null;reset();begin();tone(660,.08,'triangle',.06)}
+  function pauseGame(){
+    if(!running||paused)return;
+    paused=true;pausedAt=performance.now();
+    anim.stop();clearTimeout(attemptTimer);attemptTimer=0;heldMask=0;attemptMask=0;
+    bins.forEach((_,i)=>release(i));
+    message.textContent='Belt paused. Tap Resume or press P to continue.';
+    start.textContent='Resume';
+    overlay.style.display='grid';
+  }
+  function resumeGame(){
+    if(!running||!paused)return;
+    paused=false;
+    if(pausedAt&&parcel){parcel.born+=Math.max(0,performance.now()-pausedAt)}
+    pausedAt=0;
+    overlay.style.display='none';
+    last=performance.now();
+    anim.start();
+  }
+  function startGame(){if(paused){resumeGame();return}tut=null;reset();begin();tone(660,.08,'triangle',.06)}
 
   function startTutorial(){
-    tut={i:0,step:TUT[0],miss:0};
+    paused=false;tut={i:0,step:TUT[0],miss:0};
     score=0;round=1;stage=1;lastStage=1;combo=1;lives=3;particles=[];heldMask=0;attemptMask=0;
     clearTimeout(attemptTimer);
     begin();
@@ -290,7 +308,7 @@ body{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-hig
   }
 
   function endGame(){
-    running=false;
+    running=false;paused=false;anim.stop();
     clearTimeout(attemptTimer);
     heldMask=0;attemptMask=0;
     best=Math.max(best,score);
@@ -338,7 +356,7 @@ body{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-hig
         tone(880,.12,'triangle',.07);buzz([10,30,10]);
         tut.i++;
         if(tut.i>=TUT.length){
-          running=false;tut=null;stage=1;
+          running=false;paused=false;anim.stop();tut=null;stage=1;
           message.textContent='Tutorial complete. You know every variation. Ready for a real run?';
           start.textContent='Play';overlay.style.display='grid';updateGuide();showRef();
           setHud();
@@ -373,7 +391,7 @@ body{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-hig
   function release(i){bins[i].classList.remove('is-down')}
 
   function registerPress(i){
-    if(!running||!parcel)return;
+    if(!running||paused||!parcel)return;
     const bit=1<<i;
     if(heldMask&bit)return;
     heldMask|=bit;
@@ -405,13 +423,17 @@ body{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-hig
   const KEYMAP={a:0,'1':0,arrowleft:0,s:1,'2':1,arrowdown:1,d:2,'3':2,arrowright:2};
   addEventListener('keydown',e=>{
     const k=e.key.toLowerCase();
+    if(k==='p'||k==='escape'){
+      if(running){e.preventDefault();if(paused)resumeGame();else pauseGame()}
+      return;
+    }
     if(k==='enter'||k===' '){
       if(overlay.style.display!=='none'&&document.activeElement&&document.activeElement.tagName==='BUTTON')return;
-      e.preventDefault();if(!running)startGame();return;
+      e.preventDefault();if(!running||paused)startGame();return;
     }
     if(k in KEYMAP){
       e.preventDefault();
-      if(running&&!e.repeat){press(KEYMAP[k]);registerPress(KEYMAP[k])}
+      if(running&&!paused&&!e.repeat){press(KEYMAP[k]);registerPress(KEYMAP[k])}
     }
   },{passive:false});
   addEventListener('keyup',e=>{
@@ -423,9 +445,9 @@ body{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-hig
   tutBtn.addEventListener('click',startTutorial);
   guideBtn.addEventListener('click',()=>setGuide(!guideOn,true));
   helpBtn.addEventListener('click',()=>{
-    if(running){running=false;cancelAnimationFrame(raf)}
+    if(running&&!paused){pauseGame()}
     message.textContent='Every variation. Press the colored buttons together for mixes.';
-    start.textContent=tut?'Restart tutorial':'Play';
+    start.textContent=running?'Resume':(tut?'Restart tutorial':'Play');
     overlay.style.display='grid';showRef();
   });
 
@@ -497,7 +519,7 @@ body{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-hig
   }
 
   function loop(now){
-    if(!running)return;
+    if(!running||paused)return;
     const dt=Math.min(.032,Math.max(0,(now-last)/1000));
     last=now;
     if(parcel&&!tut){
@@ -519,8 +541,9 @@ body{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-hig
       ctx.fillStyle='#eee8d9';ctx.font='900 10px ui-monospace,monospace';ctx.textAlign='center';
       ctx.fillText(flash,W/2,H*.3+81);
     }
-    raf=requestAnimationFrame(loop);
   }
+  const anim=window.DGamesLifecycle.createLoop(loop);
+  window.DGamesLifecycle.register({isActive:()=>running&&!paused,onPause:()=>pauseGame()});
 
   // test hook for automated checks
   window.__ps={state:()=>({running,score,stage,lives,target:parcel&&parcel.target,tut:tut&&tut.i}),press:i=>{registerPress(i);setTimeout(()=>releasePress(i),30)}};

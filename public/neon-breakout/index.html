@@ -338,13 +338,13 @@ kF.classList.toggle('guide',!!need);
 }
 }
 function loop(){
-raf=requestAnimationFrame(loop);
 if(running&&!paused)update();
 draw();updFire();
 }
+const anim=window.DGamesLifecycle.createLoop(loop);
 function clearGuides(){document.querySelectorAll('.k').forEach(k=>k.classList.remove('guide'))}
 function gameOver(win){
-running=false;holdL=holdR=false;
+running=false;paused=false;holdL=holdR=false;anim.stop();draw();updFire();
 overlayMode='over';
 head.textContent=win?'Victory':'Game over';
 msg.textContent=win?'All five sectors cleared.':'Out of lives.';
@@ -363,7 +363,7 @@ const STEPS=[
 ['Catch the falling <em>capsule</em>. M multiball, W wide, Z lasers (LAUNCH fires), S shield.','kL,kR']
 ];
 function startTutorial(){
-reset(true);tut={step:0};running=true;paused=false;overlay.hidden=true;setGuide(true,false);stepInit();
+reset(true);tut={step:0};running=true;paused=false;overlay.hidden=true;setGuide(true,false);stepInit();anim.start();
 }
 function stepInit(){
 clearGuides();
@@ -384,15 +384,15 @@ if(tut.step>=STEPS.length){endTutorial();return}
 stepInit();
 }
 function endTutorial(){
-tut=null;running=false;holdL=holdR=false;clearGuides();
+tut=null;running=false;paused=false;holdL=holdR=false;anim.stop();clearGuides();
 overlayMode='menu';head.textContent='Tutorial done';
 msg.textContent='That is every button. Tip: aim with the paddle edge.';
 statsBox.hidden=true;rules.hidden=false;start.textContent='Play';overlay.hidden=false;
-reset(false);running=false;
+reset(false);running=false;draw();updFire();
 }
 function startGame(){
 tut=null;clearGuides();reset(false);running=true;paused=false;if(!guideTouched)setGuide(true,false);
-overlay.hidden=true;statsBox.hidden=true;defHint();tone(660,.08,'triangle',.06);
+overlay.hidden=true;statsBox.hidden=true;defHint();anim.start();tone(660,.08,'triangle',.06);
 }
 function bindKey(el,down,up){
 const dn=e=>{e.preventDefault();try{el.setPointerCapture(e.pointerId)}catch(_){}
@@ -411,7 +411,7 @@ const k=e.key;
 if(k==='ArrowLeft'||k==='a'||k==='A'){holdL=canAct();kL.classList.add('is-down');e.preventDefault()}
 else if(k==='ArrowRight'||k==='d'||k==='D'){holdR=canAct();kR.classList.add('is-down');e.preventDefault()}
 else if(k===' '||k==='ArrowUp'){e.preventDefault();if(!e.repeat&&canAct()){pressVis(kF);if(!launch())fire()}else if(canAct())fire()}
-else if(k==='p'||k==='P'){togglePause()}
+else if(k==='p'||k==='P'||k==='Escape'){togglePause()}
 });
 window.addEventListener('keyup',e=>{
 const k=e.key;
@@ -428,11 +428,11 @@ cv.addEventListener('pointerdown',e=>{dragTo(e.clientX);if(canAct()&&stuck&&!tut
 function togglePause(){
 if(!running)return;
 if(overlay.hidden){
-paused=true;holdL=holdR=false;overlayMode='pause';head.textContent='Paused';msg.textContent='Take a breath.';statsBox.hidden=true;rules.hidden=false;start.textContent='Resume';tutBtn.hidden=true;overlay.hidden=false;
+paused=true;holdL=holdR=false;anim.stop();draw();updFire();overlayMode='pause';head.textContent='Paused';msg.textContent='Take a breath.';statsBox.hidden=true;rules.hidden=false;start.textContent='Resume';tutBtn.hidden=true;overlay.hidden=false;
 }else if(overlayMode==='pause'||overlayMode==='help'){resume()}
 }
-function resume(){paused=false;overlay.hidden=true;defHint()}
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&running&&!paused&&overlay.hidden)togglePause()});
+function resume(){paused=false;overlay.hidden=true;defHint();anim.start()}
+window.DGamesLifecycle.register({isActive:()=>running&&!paused&&overlay.hidden,onPause:()=>togglePause()});
 start.addEventListener('click',()=>{
 if(overlayMode==='pause'||overlayMode==='help'){resume();return}
 tutBtn.hidden=false;startGame();
@@ -441,7 +441,7 @@ tutBtn.addEventListener('click',()=>{tutBtn.hidden=false;startTutorial()});
 guideBtn.addEventListener('click',()=>setGuide(!guideOn,true));
 soundBtn.addEventListener('click',()=>setSound(!sound));
 helpBtn.addEventListener('click',()=>{
-if(running&&!paused){paused=true;holdL=holdR=false}
+if(running&&!paused){paused=true;holdL=holdR=false;anim.stop();draw();updFire()}
 overlayMode=running?'help':'menu';
 head.textContent='How to play';
 msg.textContent='Clear every brick. Do not let the last ball fall.';
@@ -453,7 +453,7 @@ ballTo:()=>{const b=balls[0];if(b){paddle.x=Math.max(0,Math.min(W-paddle.w,b.x-p
 capX:()=>caps[0]?caps[0].x:null};
 reset(false);running=false;
 $('hud-best').textContent=best;
-layout();loop();
+layout();draw();updFire();
 })();
 </script>
 <script src="/haptics.js" defer></script></body>

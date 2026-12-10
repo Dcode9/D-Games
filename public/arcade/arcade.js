@@ -44,8 +44,14 @@
   ];
   const MAXL = 12, reg = {};
   // ---- shared craft: sound, particles, floating text
-  let AC = null; const soundOn = () => { try { return localStorage.getItem("dg1p:sound") !== "off"; } catch (e) { return true; } };
-  function tone(f, d, type, v, when, slide) { if (!soundOn()) return; try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === "suspended") AC.resume(); const t = AC.currentTime + (when || 0), o = AC.createOscillator(), g = AC.createGain(); o.type = type || "sine"; o.frequency.setValueAtTime(f, t); if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + d); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v || 0.12, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + d + 0.02); } catch (e) {} }
+  let AC = null, acSuspendedByHide = false; const soundOn = () => { try { return localStorage.getItem("dg1p:sound") !== "off"; } catch (e) { return true; } };
+  function tone(f, d, type, v, when, slide) { if (!soundOn() || document.hidden) return; try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === "suspended") { AC.resume().catch(() => {}); acSuspendedByHide = false; } const t = AC.currentTime + (when || 0), o = AC.createOscillator(), g = AC.createGain(); o.type = type || "sine"; o.frequency.setValueAtTime(f, t); if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + d); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v || 0.12, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + d + 0.02); } catch (e) {} }
+  const resumeAudio = () => { if (!document.hidden && acSuspendedByHide && AC && AC.state === "suspended") { acSuspendedByHide = false; AC.resume().catch(() => {}); } };
+  window.addEventListener("pointerdown", resumeAudio, { passive: true });
+  window.addEventListener("keydown", resumeAudio, { passive: true });
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden && AC && AC.state === "running") { acSuspendedByHide = true; AC.suspend().catch(() => {}); }
+  });
   const SFX = {
     tap: () => tone(520, 0.07, "triangle", 0.09), place: () => tone(330, 0.1, "triangle", 0.12, 0, 260), cpu: () => tone(247, 0.12, "triangle", 0.1, 0, 200),
     good: () => { tone(660, 0.1, "sine", 0.1); tone(880, 0.14, "sine", 0.1, 0.07); }, bad: () => tone(180, 0.22, "sawtooth", 0.07, 0, 110),
@@ -84,10 +90,132 @@
     });
   }
 
-  let cur = null, curDef = null, token = 0;
+  let cur = null, curDef = null, curLifecycle = null, token = 0;
   const board = $("#board"), dock = $("#dock");
   function show(which) { $("#lobby").classList.toggle("is-active", which === "lobby"); $("#play").classList.toggle("is-active", which === "play"); }
-  function stop() { if (curDef && curDef.destroy) { try { curDef.destroy(); } catch (e) {} } curDef = null; board.innerHTML = ""; dock.innerHTML = ""; }
+  function stop() {
+    if (curLifecycle) { try { curLifecycle.destroy(); } catch (e) {} curLifecycle = null; }
+    if (curDef && curDef.destroy) { try { curDef.destroy(); } catch (e) {} }
+    curDef = null; board.innerHTML = ""; dock.innerHTML = "";
+  }
+  function createArcadeLifecycle() {
+    let destroyed = false, nextId = 1, hiddenAt = document.hidden ? performance.now() : 0;
+    const timeouts = new Map(), intervals = new Map(), loops = new Set(), visHandlers = new Set();
+    const startTimeout = (id, entry) => {
+      entry.startedAt = performance.now();
+      entry.nativeId = window.setTimeout(() => {
+        timeouts.delete(id);
+        if (!destroyed) entry.fn();
+      }, Math.max(0, entry.remaining));
+    };
+    const startInterval = (id, entry) => {
+      entry.startedAt = performance.now();
+      entry.nativeId = window.setTimeout(() => {
+        if (destroyed || !intervals.has(id)) return;
+        entry.remaining = entry.ms;
+        entry.nativeId = 0;
+        entry.fn();
+        if (!destroyed && intervals.has(id) && !document.hidden) startInterval(id, entry);
+      }, Math.max(0, entry.remaining));
+    };
+    const onVis = () => {
+      if (destroyed) return;
+      const now = performance.now();
+      if (document.hidden) {
+        hiddenAt = now;
+        loops.forEach((l) => l._onHide());
+        timeouts.forEach((entry) => {
+          if (entry.nativeId) {
+            window.clearTimeout(entry.nativeId);
+            entry.nativeId = 0;
+            entry.remaining = Math.max(0, entry.remaining - (now - entry.startedAt));
+          }
+        });
+        intervals.forEach((entry) => {
+          if (entry.nativeId) {
+            window.clearTimeout(entry.nativeId);
+            entry.nativeId = 0;
+            entry.remaining = Math.max(0, entry.remaining - (now - entry.startedAt));
+          }
+        });
+        visHandlers.forEach((h) => { try { h.onHide && h.onHide(); } catch (e) {} });
+      } else {
+        const hiddenMs = hiddenAt ? Math.max(0, now - hiddenAt) : 0;
+        hiddenAt = 0;
+        visHandlers.forEach((h) => { try { h.onShow && h.onShow(hiddenMs); } catch (e) {} });
+        timeouts.forEach((entry, id) => { if (!entry.nativeId) startTimeout(id, entry); });
+        intervals.forEach((entry, id) => { if (!entry.nativeId) startInterval(id, entry); });
+        loops.forEach((l) => l._onShow());
+      }
+    };
+    document.addEventListener("visibilitychange", onVis);
+    return {
+      setTimeout(fn, ms) {
+        if (destroyed) return 0;
+        const id = nextId++;
+        const entry = { fn, remaining: Math.max(0, Number(ms) || 0), startedAt: performance.now(), nativeId: 0 };
+        timeouts.set(id, entry);
+        if (!document.hidden) startTimeout(id, entry);
+        return id;
+      },
+      clearTimeout(id) {
+        const entry = timeouts.get(id);
+        if (!entry) return;
+        if (entry.nativeId) window.clearTimeout(entry.nativeId);
+        timeouts.delete(id);
+      },
+      setInterval(fn, ms) {
+        if (destroyed) return 0;
+        const id = nextId++;
+        const period = Math.max(1, Number(ms) || 1);
+        const entry = { fn, ms: period, remaining: period, startedAt: performance.now(), nativeId: 0 };
+        intervals.set(id, entry);
+        if (!document.hidden) startInterval(id, entry);
+        return id;
+      },
+      clearInterval(id) {
+        const entry = intervals.get(id);
+        if (!entry) return;
+        if (entry.nativeId) window.clearTimeout(entry.nativeId);
+        intervals.delete(id);
+      },
+      createLoop(fn) {
+        let rafId = 0, wanted = false;
+        const tick = (ts) => {
+          rafId = 0;
+          if (destroyed || !wanted || document.hidden) return;
+          fn(ts);
+          if (!destroyed && wanted && !document.hidden && !rafId) rafId = window.requestAnimationFrame(tick);
+        };
+        const api = {
+          start() { wanted = true; if (!destroyed && !document.hidden && !rafId) rafId = window.requestAnimationFrame(tick); },
+          stop() { wanted = false; if (rafId) { window.cancelAnimationFrame(rafId); rafId = 0; } },
+          isRunning() { return !destroyed && wanted && !document.hidden; },
+          _onHide() { if (rafId) { window.cancelAnimationFrame(rafId); rafId = 0; } },
+          _onShow() { if (!destroyed && wanted && !document.hidden && !rafId) rafId = window.requestAnimationFrame(tick); },
+        };
+        loops.add(api);
+        return api;
+      },
+      onVisibility(handler) {
+        if (destroyed || !handler) return () => {};
+        visHandlers.add(handler);
+        return () => visHandlers.delete(handler);
+      },
+      destroy() {
+        if (destroyed) return;
+        destroyed = true;
+        document.removeEventListener("visibilitychange", onVis);
+        timeouts.forEach((e) => e.nativeId && window.clearTimeout(e.nativeId));
+        timeouts.clear();
+        intervals.forEach((e) => e.nativeId && window.clearTimeout(e.nativeId));
+        intervals.clear();
+        loops.forEach((l) => l.stop());
+        loops.clear();
+        visHandlers.clear();
+      },
+    };
+  }
   function progress(p) { const lb = $("#loadbar"); lb.hidden = p >= 1; lb.firstElementChild.style.width = p * 100 + "%"; }
   function loadScript(file) {
     return new Promise((res, rej) => {
@@ -96,8 +224,11 @@
     });
   }
   function ctxFor(g) {
+    const lifecycle = createArcadeLifecycle();
+    curLifecycle = lifecycle;
     const ctx = {
       id: g.id, board, dock, hx, fx: FX, sfx: (n) => { const f = SFX[n]; f && f(); },
+      lifecycle,
       level: get(g.id, "level", 1),
       setLevel(n) { ctx.level = n; set(g.id, "level", n); if (n > get(g.id, "max", 1)) set(g.id, "max", n); $("#g-level").textContent = "Lv " + n; },
       jump(d) { const n = Math.max(1, Math.min(MAXL, get(g.id, "level", 1) + d)); set(g.id, "level", n); if (n > get(g.id, "max", 1)) set(g.id, "max", n); hx("tap"); start(g); },

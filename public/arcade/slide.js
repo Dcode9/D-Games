@@ -59,7 +59,7 @@ ARCADE.define("slide", (ctx) => {
     if (tiles.every((x, idx) => x === (idx + 1) % (N * N))) win();
   }
   function win() {
-    over = true; clearInterval(timerIv);
+    over = true; ctx.lifecycle.clearInterval(timerIv);
     const sc = moves <= par ? 3 : moves <= par * 1.5 ? 2 : 1;
     if (!best || moves < best) { best = moves; ctx.store.set("best" + N, best); }
     ctx.sfx("win"); ctx.hx("success");
@@ -67,15 +67,16 @@ ARCADE.define("slide", (ctx) => {
     const r = ctx.fx.rectOf(boardEl); ctx.fx.burst(r.x, r.y, null, 26, 130);
     const nl = Math.min(12, level + 1);
     const ncfg = CFG(nl);
-    timers.push(setTimeout(() => {
+    timers.push(ctx.lifecycle.setTimeout(() => {
       ctx.actions("Solved in " + moves + " moves - " + "★".repeat(sc) + "☆".repeat(3 - sc),
         level >= 12 ? "Top level cleared!" : "Level " + nl + ": " + ncfg.n + "x" + ncfg.n + ", shuffled deeper",
         [{ label: level >= 12 ? "Play again" : "Next level", fn: () => { if (level < 12) ctx.setLevel(level + 1); ctx.restart(); } }]);
     }, 650));
   }
-  function tick() { const s = Math.round((Date.now() - t0) / 1000); wrap.querySelector("#slt").textContent = (s / 60 | 0) + ":" + String(s % 60).padStart(2, "0"); }
+  function tick() { const s = Math.max(0, Math.round((Date.now() - t0) / 1000)); wrap.querySelector("#slt").textContent = (s / 60 | 0) + ":" + String(s % 60).padStart(2, "0"); }
+  ctx.lifecycle.onVisibility({ onShow(hiddenMs) { if (!over && t0) t0 += hiddenMs; } });
   shuffle(); moves = 0; over = false; build();
   ctx.say("Slide tiles into order, 1 to " + (N * N - 1), "Tap a tile next to the gap. Par: " + par + " moves");
-  t0 = Date.now(); timerIv = setInterval(tick, 1000);
-  return { destroy() { clearInterval(timerIv); timers.forEach(clearTimeout); } };
+  t0 = Date.now(); timerIv = ctx.lifecycle.setInterval(tick, 1000);
+  return { destroy() { ctx.lifecycle.clearInterval(timerIv); timers.forEach((t) => ctx.lifecycle.clearTimeout(t)); } };
 });

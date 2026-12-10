@@ -127,11 +127,179 @@
     root.querySelector("[data-sub]").textContent =
       "TOUCH / KEYBOARD · SIGNAL GOOD";
     root.querySelector(".dg-led").style.background = "var(--dg-olive)";
+    resumeSuspendedAudio();
   };
   const setStandby = () => {
     root.querySelector("[data-status]").textContent = "STANDBY";
     root.querySelector("[data-sub]").textContent =
       "WINDOW UNFOCUSED · RESUME INPUT";
+  };
+
+  // Shared visibility lifecycle runtime for standalone games.
+  const trackedAudio = new Set();
+  const suspendedByHide = new Set();
+  const registerAudioContext = (ac) => {
+    if (ac && typeof ac.suspend === "function") trackedAudio.add(ac);
+    return ac;
+  };
+  const suspendActiveAudio = () => {
+    trackedAudio.forEach((ac) => {
+      if (ac.state === "running") {
+        suspendedByHide.add(ac);
+        ac.suspend().catch(() => {});
+      }
+    });
+  };
+  const resumeSuspendedAudio = () => {
+    if (document.hidden || !suspendedByHide.size) return;
+    suspendedByHide.forEach((ac) => {
+      if (ac.state === "suspended") ac.resume().catch(() => {});
+    });
+    suspendedByHide.clear();
+  };
+
+  const wrapAudioCtor = (key) => {
+    const Orig = window[key];
+    if (!Orig || Orig.__dgTracked) return;
+    try {
+      class TrackedAudioContext extends Orig {
+        constructor(...args) {
+          super(...args);
+          registerAudioContext(this);
+        }
+      }
+      TrackedAudioContext.__dgTracked = true;
+      window[key] = TrackedAudioContext;
+    } catch (_) {}
+  };
+  wrapAudioCtor("AudioContext");
+  wrapAudioCtor("webkitAudioContext");
+
+  const loops = new Set();
+  const timers = new Set();
+  const handlers = new Set();
+  let hiddenAt = document.hidden ? performance.now() : 0;
+
+  const createLoop = (fn) => {
+    let rafId = 0;
+    let wanted = false;
+    const tick = (ts) => {
+      rafId = 0;
+      if (!wanted || document.hidden) return;
+      fn(ts);
+      if (wanted && !document.hidden && !rafId) {
+        rafId = window.requestAnimationFrame(tick);
+      }
+    };
+    const api = {
+      start() {
+        wanted = true;
+        if (!document.hidden && !rafId) {
+          rafId = window.requestAnimationFrame(tick);
+        }
+      },
+      stop() {
+        wanted = false;
+        if (rafId) {
+          window.cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+      },
+      isRunning() {
+        return wanted && !document.hidden;
+      },
+      _onHide() {
+        if (rafId) {
+          window.cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+      },
+      _onShow() {
+        if (wanted && !document.hidden && !rafId) {
+          rafId = window.requestAnimationFrame(tick);
+        }
+      },
+    };
+    loops.add(api);
+    return api;
+  };
+
+  const createTimer = () => {
+    let nextId = 1;
+    let paused = !!document.hidden;
+    const pending = new Map();
+    const schedule = (id, entry) => {
+      entry.startedAt = performance.now();
+      entry.nativeId = window.setTimeout(() => {
+        pending.delete(id);
+        entry.fn();
+      }, Math.max(0, entry.remaining));
+    };
+    const api = {
+      setTimeout(fn, ms) {
+        const id = nextId++;
+        const entry = {
+          fn,
+          remaining: Math.max(0, Number(ms) || 0),
+          startedAt: performance.now(),
+          nativeId: 0,
+        };
+        pending.set(id, entry);
+        if (!paused && !document.hidden) schedule(id, entry);
+        return id;
+      },
+      clearTimeout(id) {
+        const entry = pending.get(id);
+        if (!entry) return;
+        if (entry.nativeId) window.clearTimeout(entry.nativeId);
+        pending.delete(id);
+      },
+      sleep(ms) {
+        return new Promise((resolve) => {
+          api.setTimeout(() => resolve(true), ms);
+        });
+      },
+      pause() {
+        if (paused) return;
+        paused = true;
+        const now = performance.now();
+        pending.forEach((entry) => {
+          if (entry.nativeId) {
+            window.clearTimeout(entry.nativeId);
+            entry.nativeId = 0;
+            entry.remaining = Math.max(0, entry.remaining - (now - entry.startedAt));
+          }
+        });
+      },
+      resume() {
+        if (!paused || document.hidden) return;
+        paused = false;
+        pending.forEach((entry, id) => {
+          if (!entry.nativeId) schedule(id, entry);
+        });
+      },
+      clearAll() {
+        pending.forEach((entry) => {
+          if (entry.nativeId) window.clearTimeout(entry.nativeId);
+        });
+        pending.clear();
+      },
+    };
+    timers.add(api);
+    return api;
+  };
+
+  const register = (opts) => {
+    const entry = opts || {};
+    handlers.add(entry);
+    return () => handlers.delete(entry);
+  };
+
+  window.DGamesLifecycle = {
+    createLoop,
+    createTimer,
+    register,
+    registerAudioContext,
   };
 
   updateMeter();
@@ -141,14 +309,40 @@
   window.addEventListener("keydown", setReady, { passive: true });
   window.addEventListener("blur", setStandby);
   document.addEventListener("visibilitychange", () => {
-    if (document.hidden) setStandby();
-    else {
+    if (document.hidden) {
+      hiddenAt = performance.now();
+      setStandby();
+      suspendActiveAudio();
+      loops.forEach((l) => l._onHide());
+      timers.forEach((t) => t.pause());
+      handlers.forEach((h) => {
+        try {
+          if (!h.isActive || h.isActive()) h.onPause?.({ reason: "hidden" });
+        } catch (_) {}
+      });
+    } else {
+      const hiddenMs = hiddenAt ? Math.max(0, performance.now() - hiddenAt) : 0;
+      hiddenAt = 0;
       setReady();
       updateMeter();
+      timers.forEach((t) => t.resume());
+      handlers.forEach((h) => {
+        try {
+          h.onResume?.({ reason: "visible", hiddenMs });
+        } catch (_) {}
+      });
+      loops.forEach((l) => l._onShow());
     }
   });
 
-  window.addEventListener("pagehide", () => window.clearInterval(meterTimer), {
-    once: true,
-  });
+  window.addEventListener(
+    "pagehide",
+    () => {
+      window.clearInterval(meterTimer);
+      loops.forEach((l) => l.stop());
+      timers.forEach((t) => t.clearAll());
+      handlers.clear();
+    },
+    { once: true },
+  );
 })();

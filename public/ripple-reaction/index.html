@@ -170,15 +170,16 @@ else if(t.step===1&&t.got>=3){t.step=2;tone(660,.1);tutSet()}
 else if(t.step===2&&t.auto){t.step=3;t.t=0;tone(780,.15);tutSet()}
 else if(t.step===3){t.t+=1/60;if(t.t>2.2)endTut()}}
 function guideTick(){target=bestSpot();if(tut&&tut.step===2){kA.classList.add('guide')}else if(!tut){const on=guideOn&&running;kA.classList.toggle('guide',false)}}
-function endTut(){tut=null;kA.classList.remove('guide');running=false;syncPauseButton();showMenu('Tutorial done','You know the controls. Hit Play for a real run.')}
-function frame(ts){raf=requestAnimationFrame(frame);if(!last)last=ts;const dt=Math.min(3,(ts-last)/16.67);last=ts;
+function endTut(){tut=null;kA.classList.remove('guide');running=false;paused=false;anim.stop();syncPauseButton();draw();showMenu('Tutorial done','You know the controls. Hit Play for a real run.')}
+function frame(ts){if(!last)last=ts;const dt=Math.min(3,Math.max(0,(ts-last)/16.67));last=ts;
 if(running&&!paused){step(dt);if(tut)tutTick();guideTick();
 if(!tut&&!guideTouched&&guideOn&&level()>=3)setGuide(false,false)}
 draw()}
+const anim=window.DGamesLifecycle.createLoop(frame);
 function showMenu(title,text,stats){overlayMode='menu';head.textContent=title;msg.textContent=text;rules.hidden=!!stats;if(stats){statsBox.hidden=false;statsBox.innerHTML=stats}else statsBox.hidden=true;start.textContent=stats?'Play again':'Play';overlay.hidden=false;defHint()}
-function gameOver(){running=false;syncPauseButton();kA.classList.remove('guide');if(score>best){best=score;localStorage.setItem('ripple-reaction-best',best)}hud();tone(90,.5,'sawtooth',.08);showMenu('Reaction lost','The field collapsed.','<div><span>Score</span><b>'+score+'</b></div><div><span>Best chain</span><b>x'+bestChain+'</b></div><div><span>Best</span><b>'+best+'</b></div>')}
-function begin(isTut){overlay.hidden=true;paused=false;if(isTut){tut={step:0,placed:false,got:0,auto:false,t:0};reset(12,3);setGuide(true,true)}else{tut=null;reset(26,6);if(!guideTouched)setGuide(true,false)}running=true;syncPauseButton();last=0;layout();if(tut)tutSet();else defHint();tone(440,.1)}
-function pause(on){if(!running)return;if(on===paused)return;paused=on;syncPauseButton();if(paused){setHint('Paused. Tap RESUME or press P.')}else{defHint();if(tut)tutSet()}}
+function gameOver(){running=false;paused=false;anim.stop();syncPauseButton();kA.classList.remove('guide');if(score>best){best=score;localStorage.setItem('ripple-reaction-best',best)}hud();draw();tone(90,.5,'sawtooth',.08);showMenu('Reaction lost','The field collapsed.','<div><span>Score</span><b>'+score+'</b></div><div><span>Best chain</span><b>x'+bestChain+'</b></div><div><span>Best</span><b>'+best+'</b></div>')}
+function begin(isTut){overlay.hidden=true;paused=false;if(isTut){tut={step:0,placed:false,got:0,auto:false,t:0};reset(12,3);setGuide(true,true)}else{tut=null;reset(26,6);if(!guideTouched)setGuide(true,false)}running=true;syncPauseButton();last=0;layout();if(tut)tutSet();else defHint();draw();anim.start();tone(440,.1)}
+function pause(on){if(!running)return;if(on===paused)return;paused=on;syncPauseButton();if(paused){anim.stop();setHint('Paused. Tap RESUME or press P.');draw()}else{last=0;defHint();if(tut)tutSet();anim.start()}}
 start.addEventListener('click',()=>begin(false));
 tutBtn.addEventListener('click',()=>begin(true));
 helpBtn.addEventListener('click',()=>{if(running)pause(true);showMenu('How to play','Drop ripples, catch teal, dodge red.');rules.hidden=false;start.textContent=running?'Resume':'Play';overlayMode='help'});
@@ -190,11 +191,11 @@ function press(el){el.classList.add('is-down')}function release(el){el.classList
 kA.addEventListener('pointerdown',e=>{e.preventDefault();press(kA);autoDrop()});
 ['pointerup','pointercancel','pointerleave'].forEach(n=>kA.addEventListener(n,()=>release(kA)));
 cv.addEventListener('pointerdown',e=>{e.preventDefault();const r=cv.getBoundingClientRect();place((e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H)});
-addEventListener('keydown',e=>{if(e.key===' '||e.code==='Space'){if(!overlay.hidden){return}e.preventDefault();if(!e.repeat){press(kA);autoDrop()}}else if(e.key==='p'||e.key==='P'){pause(!paused)}});
+addEventListener('keydown',e=>{if(e.key===' '||e.code==='Space'){if(!overlay.hidden){return}e.preventDefault();if(!e.repeat){press(kA);autoDrop()}}else if(e.key==='p'||e.key==='P'||e.key==='Escape'){pause(!paused)}});
 addEventListener('keyup',e=>{if(e.key===' ')release(kA)});
-document.addEventListener('visibilitychange',()=>{if(document.hidden)pause(true)});
+window.DGamesLifecycle.register({isActive:()=>running&&!paused,onPause:()=>pause(true)});
 window.__t={s:()=>({tut:tut?tut.step:null,running,score,lives,combo,placed,level:level(),guide:guideOn}),spot:()=>bestSpot(),tap:(x,y)=>place(x,y)};
-setSound(true);setGuide(true,false);hud();layout();reset(26,6);running=false;syncPauseButton();raf=requestAnimationFrame(frame);
+setSound(true);setGuide(true,false);hud();layout();reset(26,6);running=false;syncPauseButton();draw();
 })();
 </script>
 <script src="/haptics.js" defer></script></body>

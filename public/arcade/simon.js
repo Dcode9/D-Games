@@ -29,7 +29,7 @@ ARCADE.define("simon", (ctx) => {
   ctx.board.appendChild(wrap);
   const pads = [...wrap.querySelectorAll(".pad")];
   ctx.setScore("Best " + best);
-  const later = (fn, ms) => timers.push(setTimeout(() => { if (alive) fn(); }, ms));
+  const later = (fn, ms) => timers.push(ctx.lifecycle.setTimeout(() => { if (alive) fn(); }, ms));
   function lit(p, dur) {
     const e = pads[p]; e.classList.add("lit");
     ctx.fx.tone(FREQ[p], Math.max(0.14, (dur || 300) / 1000 - 0.05), "triangle", 0.13);
@@ -81,5 +81,5 @@ ARCADE.define("simon", (ctx) => {
   seq = [(Math.random() * 4) | 0, (Math.random() * 4) | 0];
   pos = 0; accepting = false;
   playback();
-  return { destroy() { alive = false; timers.forEach(clearTimeout); } };
+  return { destroy() { alive = false; timers.forEach((t) => ctx.lifecycle.clearTimeout(t)); } };
 });

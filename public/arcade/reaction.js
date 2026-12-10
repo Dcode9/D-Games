@@ -33,15 +33,15 @@ ARCADE.define("reaction", (ctx) => {
     const delay = 900 + Math.random() * 2600;
     const fakes = level >= 5 ? (Math.random() < Math.min(0.75, 0.2 + level * 0.05) ? 1 : 0) : 0;
     let at = delay * 0.45;
-    t1 = setTimeout(function step() {
+    t1 = ctx.lifecycle.setTimeout(function step() {
       if (dead) return;
       if (fakes && at < delay) {
         state = "fake"; orb.className = "orb fake"; label.textContent = "...";
         ctx.sfx("tap");
-        t2 = setTimeout(() => { if (dead) return; state = "wait"; orb.className = "orb wait"; label.textContent = "Wait for lime..."; }, 260);
+        t2 = ctx.lifecycle.setTimeout(() => { if (dead) return; state = "wait"; orb.className = "orb wait"; label.textContent = "Wait for lime..."; }, 260);
       }
     }, at);
-    t2 = setTimeout(() => { if (dead) return; state = "go"; goAt = performance.now(); orb.className = "orb go"; label.textContent = "TAP!"; ctx.sfx("pop"); }, fakes ? delay + 420 : delay);
+    t2 = ctx.lifecycle.setTimeout(() => { if (dead) return; state = "go"; goAt = performance.now(); orb.className = "orb go"; label.textContent = "TAP!"; ctx.sfx("pop"); }, fakes ? delay + 420 : delay);
   }
   function tap() {
     if (dead) return;
@@ -55,16 +55,18 @@ ARCADE.define("reaction", (ctx) => {
       drawDots(); drawHist();
       if (times.length >= 5) return finish();
       label.textContent = GRADE(ms); orb.className = "orb";
-      t1 = setTimeout(arm, 850);
+      t1 = ctx.lifecycle.setTimeout(arm, 850);
     } else if (state === "wait" || state === "fake") {
-      clearTimeout(t1); clearTimeout(t2);
+      ctx.lifecycle.clearTimeout(t1); ctx.lifecycle.clearTimeout(t2);
+      const wasFake = state === "fake";
       falseStarts++; state = "idle";
       ctx.sfx("bad"); ctx.hx("error");
-      orb.className = "orb early"; label.textContent = state === "fake" ? "Not that one!" : "Too soon!";
-      t1 = setTimeout(arm, 1100);
+      orb.className = "orb early"; label.textContent = wasFake ? "Not that one!" : "Too soon!";
+      t1 = ctx.lifecycle.setTimeout(arm, 1100);
     }
   }
   orb.addEventListener("pointerdown", (e) => { e.preventDefault(); tap(); });
+  ctx.lifecycle.onVisibility({ onShow(hiddenMs) { if (state === "go" && goAt) goAt += hiddenMs; } });
   function finish() {
     const avg = Math.round(times.reduce((a, b) => a + b, 0) / times.length);
     const pass = avg <= target;
@@ -85,5 +87,5 @@ ARCADE.define("reaction", (ctx) => {
   drawDots(); drawHist();
   ctx.say("5 taps, average " + target + "ms or better", (best ? "Your best ever: " + best + "ms. " : "") + (level >= 5 ? "Watch out for fake flashes!" : "Tap the moment the orb turns lime"));
   arm();
-  return { destroy() { dead = true; clearTimeout(t1); clearTimeout(t2); } };
+  return { destroy() { dead = true; ctx.lifecycle.clearTimeout(t1); ctx.lifecycle.clearTimeout(t2); } };
 });
