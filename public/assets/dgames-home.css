@@ -879,9 +879,32 @@ a {
 .dg-group-desc{margin:2px 0 0;color:var(--muted);font-size:14px}
 #all-games-sections[hidden],#all-games-grid[hidden],#recent-section[hidden]{display:none}
 .dg-player-chips{margin-top:-4px}
-.dg-lv,.dg-players{position:absolute;top:9px;padding:3px 9px;border-radius:10px;background:rgba(255,253,248,.94);font-size:12px;font-weight:800;letter-spacing:.02em;box-shadow:0 2px 0 rgba(40,45,38,.12)}
-.dg-players{left:9px}
-.dg-lv{right:9px;background:var(--accent)}
+.dg-lv,.dg-players{display:inline-flex;align-items:center;padding:3px 9px;border-radius:999px;background:rgba(255,253,248,.94);color:var(--text);font-size:11px;font-weight:800;letter-spacing:.01em;line-height:1.25;white-space:nowrap;box-shadow:0 2px 6px rgba(40,45,38,.12)}
+.dg-card-badges{position:absolute;top:10px;left:10px;right:52px;display:flex;align-items:center;gap:6px;flex-wrap:nowrap;overflow:hidden;pointer-events:none}
+.dg-lv{background:var(--text);color:#fffdf8;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.dg-featured-actions{flex-wrap:wrap}
+.dg-featured-tag{transform:none}
+.dg-sidebar-footer{display:grid;gap:10px;padding-top:16px}
+.dg-backup-trigger{display:inline-flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;background:none;color:var(--muted);font-size:12px;font-weight:650;text-align:left;transition:background .15s,color .15s}
+.dg-backup-trigger:hover{background:#e4e5d9;color:var(--text)}
+.dg-backup-trigger .dg-icon{width:16px;height:16px;flex-shrink:0}
+.dg-backup-trigger svg{width:16px;height:16px}
+.dg-backup-card{margin-top:28px;border:1px solid var(--line);border-radius:20px;background:var(--surface);overflow:hidden}
+.dg-backup-summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:22px 24px;cursor:pointer}
+.dg-backup-summary::-webkit-details-marker{display:none}
+.dg-backup-summary h2{margin:6px 0 6px;font-size:19px;letter-spacing:-.4px}
+.dg-backup-summary p{margin:0;color:var(--muted);font-size:13px;max-width:580px}
+.dg-backup-chevron{font-size:18px;color:var(--muted);transition:transform .2s;flex-shrink:0}
+.dg-backup-card[open] .dg-backup-chevron{transform:rotate(180deg)}
+.dg-backup-body{padding:0 24px 24px;border-top:1px solid var(--line);display:grid;gap:12px}
+.dg-backup-label{margin-top:16px;font-size:11px;font-weight:750;text-transform:uppercase;letter-spacing:1.2px;color:var(--muted)}
+.dg-backup-textarea{width:100%;min-height:84px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--text);font:500 12px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace;resize:vertical}
+.dg-backup-textarea:focus-visible{outline:3px solid #7253b1;outline-offset:2px}
+.dg-backup-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.dg-backup-status{margin:0;min-height:18px;font-size:12px;font-weight:600;color:var(--muted)}
+.dg-backup-status.is-error{color:#b43d2d}
+.dg-backup-status.is-ok{color:#3c6620}
+@media (max-width:760px){.dg-card-badges{top:7px;left:7px;right:44px;gap:4px}.dg-lv,.dg-players{font-size:10px;padding:2px 7px}.dg-backup-summary{padding:18px}.dg-backup-body{padding:0 18px 18px}}
 .dg-game-card{animation:dg-rise .45s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*35ms);transition:transform .16s}
 .dg-game-card:hover{transform:translateY(-4px) rotate(-.4deg)}
 .dg-game-card:active{transform:translateY(1px) scale(.985)}

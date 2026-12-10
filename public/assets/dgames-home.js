@@ -167,6 +167,7 @@
       url: "/imposter/",
       players: "party",
       time: "5–12 min",
+      progress: { key: "dg-imposter-lineup-v1", type: "imposter-series", label: "pts" },
     },
     {
       id: "kite-run",
@@ -178,6 +179,7 @@
       img: "/assets/covers/kite-run.svg",
       url: "/kite-run/",
       time: "2–6 min",
+      progress: { key: "kite-run-best", type: "number", label: "Best", suffix: "m" },
     },
     {
       id: "letter-loom",
@@ -189,6 +191,7 @@
       img: "/assets/covers/letter-loom.svg",
       url: "/letter-loom/",
       time: "2–5 min",
+      progress: { key: "letter-loom-best", type: "number", label: "Best" },
     },
     {
       id: "flockkeeper",
@@ -200,6 +203,7 @@
       img: "/assets/covers/flockkeeper.svg",
       url: "/flockkeeper/",
       time: "3–7 min",
+      progress: { key: "flockkeeper-best", type: "number", label: "Best" },
     },
     {
       id: "pulse-memory",
@@ -211,6 +215,7 @@
       img: "/assets/covers/pulse-memory.svg",
       url: "/pulse-memory/",
       time: "2–6 min",
+      progress: { key: "pulse-memory-best", type: "number", label: "Best" },
     },
     {
       id: "circuit-stitch",
@@ -222,6 +227,7 @@
       img: "/assets/covers/circuit-stitch.svg",
       url: "/circuit-stitch/",
       time: "2–7 min",
+      progress: { key: "circuit-stitch-best", type: "number", label: "Best" },
     },
     {
       id: "parcel-sort",
@@ -233,6 +239,7 @@
       img: "/assets/covers/parcel-sort.svg",
       url: "/parcel-sort/",
       time: "2–6 min",
+      progress: { key: "parcel-sort-best", type: "number", label: "Best" },
     },
     {
       id: "echo-drift",
@@ -244,6 +251,7 @@
       img: "/assets/covers/echo-drift.svg",
       url: "/echo-drift/",
       time: "2–5 min",
+      progress: { key: "echo-drift-best", type: "number", label: "Best" },
     },
     {
       id: "neon-tetris",
@@ -255,6 +263,7 @@
       img: "/assets/covers/neon-tetris.svg",
       url: "/neon-tetris/",
       time: "3–10 min",
+      progress: { key: "neon-tetris-best", type: "number", label: "Best" },
     },
     {
       id: "neon-breakout",
@@ -266,6 +275,7 @@
       img: "/assets/covers/neon-breakout.svg",
       url: "/neon-breakout/",
       time: "2–6 min",
+      progress: { key: "neon-breakout-best", type: "number", label: "Best" },
     },
     {
       id: "cyber-road",
@@ -277,6 +287,7 @@
       img: "/assets/covers/cyber-road.svg",
       url: "/cyber-road/",
       time: "1–4 min",
+      progress: { key: "cyber-road-best", type: "number", label: "Best" },
     },
     {
       id: "neon-galaxy",
@@ -288,6 +299,7 @@
       img: "/assets/covers/neon-galaxy.svg",
       url: "/neon-galaxy/",
       time: "3–8 min",
+      progress: { key: "neon-galaxy-best", type: "number", label: "Best" },
     },
     {
       id: "tower-of-hue",
@@ -299,6 +311,7 @@
       img: "/assets/covers/tower-of-hue.svg",
       url: "/tower-of-hue/",
       time: "2–5 min",
+      progress: { key: "tower-best", type: "number", label: "Best" },
     },
     {
       id: "orbit-guard",
@@ -310,6 +323,7 @@
       img: "/assets/covers/orbit-guard.svg",
       url: "/orbit-guard/",
       time: "2–6 min",
+      progress: { key: "orbit-guard-best", type: "number", label: "Best" },
     },
     {
       id: "ripple-reaction",
@@ -321,6 +335,7 @@
       img: "/assets/covers/ripple-reaction.svg",
       url: "/ripple-reaction/",
       time: "1–4 min",
+      progress: { key: "ripple-reaction-best", type: "number", label: "Best" },
     },
     {
       id: "snake",
@@ -332,6 +347,7 @@
       img: "/assets/covers/neon-snake.svg",
       url: "/snake/",
       time: "2–7 min",
+      progress: { key: "neon-snake-best", type: "number", label: "Best" },
     },
     {
       id: "3xo",
@@ -344,6 +360,7 @@
       url: "/3xo.html",
       players: "3",
       time: "3–8 min",
+      progress: { key: "3xo-wins", type: "3xo-wins", label: "wins" },
     },
   ];
   const ALBUMS = [
@@ -402,14 +419,116 @@
   const playersOf = (g) => g.players || "1";
   const PLAYER_WORDS = (g) =>
     playersOf(g) === "1" ? "1 player solo single" : "multiplayer party friends " + playersOf(g) + " players";
-  function levelOf(g) {
-    if (!g.mini) return 0;
-    try {
-      return Number(JSON.parse(localStorage.getItem("dg1p:" + g.id + ":max")) || JSON.parse(localStorage.getItem("dg1p:" + g.id + ":level")) || 0);
-    } catch {
-      return 0;
-    }
+  function formatCount(n) {
+    return Number(n).toLocaleString("en-US");
   }
+  function progressOf(g) {
+    if (!g) return null;
+    if (g.mini) {
+      try {
+        const lv = Number(
+          JSON.parse(localStorage.getItem("dg1p:" + g.id + ":max")) ||
+            JSON.parse(localStorage.getItem("dg1p:" + g.id + ":level")) ||
+            0,
+        );
+        if (Number.isFinite(lv) && lv > 1) {
+          return { value: lv, badge: "Lv " + lv, shareText: "Level " + lv };
+        }
+      } catch {}
+      return null;
+    }
+    const spec = g.progress;
+    if (!spec) return null;
+    try {
+      const raw = localStorage.getItem(spec.key);
+      if (raw == null || raw === "") return null;
+      if (spec.type === "imposter-series") {
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed)) return null;
+        const top = parsed.reduce((max, p) => {
+          const s = Number(p && p.score);
+          return Number.isFinite(s) && s > max ? s : max;
+        }, 0);
+        if (top > 0) {
+          const badge = formatCount(top) + (top === 1 ? " pt" : " pts");
+          return { value: top, badge, shareText: badge };
+        }
+        return null;
+      }
+      if (spec.type === "3xo-wins") {
+        const parsed = JSON.parse(raw);
+        const total = Array.isArray(parsed)
+          ? parsed.reduce((sum, v) => sum + Math.max(0, Math.floor(Number(v) || 0)), 0)
+          : Math.max(0, Math.floor(Number(parsed) || 0));
+        if (total > 0) {
+          const badge = formatCount(total) + (total === 1 ? " win" : " wins");
+          return { value: total, badge, shareText: badge };
+        }
+        return null;
+      }
+      const num = Number(raw);
+      if (Number.isFinite(num) && num > 0) {
+        const formatted = formatCount(Math.floor(num)) + (spec.suffix || "");
+        const badge = (spec.label || "Best") + " " + formatted;
+        return { value: num, badge, shareText: badge };
+      }
+    } catch {}
+    return null;
+  }
+  function localDateKey(date = new Date()) {
+    const y = date.getFullYear();
+    const m = String(date.getMonth() + 1).padStart(2, "0");
+    const d = String(date.getDate()).padStart(2, "0");
+    return `${y}-${m}-${d}`;
+  }
+  function yesterdayDateKey() {
+    const d = new Date();
+    d.setDate(d.getDate() - 1);
+    return localDateKey(d);
+  }
+  function readStreakData() {
+    try {
+      const raw = JSON.parse(localStorage.getItem("dgames-streak") || "null");
+      if (raw && typeof raw === "object" && typeof raw.lastDate === "string") {
+        const count = Math.max(0, Math.floor(Number(raw.count) || 0));
+        return { count, lastDate: raw.lastDate };
+      }
+    } catch {}
+    return { count: 0, lastDate: "" };
+  }
+  function activeStreakCount() {
+    const data = readStreakData();
+    if (!data.count) return 0;
+    const today = localDateKey();
+    const yesterday = yesterdayDateKey();
+    return data.lastDate === today || data.lastDate === yesterday ? data.count : 0;
+  }
+  function recordPlayStreak() {
+    const today = localDateKey();
+    const yesterday = yesterdayDateKey();
+    const data = readStreakData();
+    if (data.lastDate === today) return data.count;
+    const nextCount = data.lastDate === yesterday ? data.count + 1 : 1;
+    try {
+      localStorage.setItem(
+        "dgames-streak",
+        JSON.stringify({ count: nextCount, lastDate: today }),
+      );
+    } catch {}
+    return nextCount;
+  }
+  const PORTAL_BACKUP_KEYS = ["dgames-favorites", "dgames-recent", "dgames-streak"];
+  const STANDALONE_BACKUP_KEYS = GAMES.filter((g) => g.progress).map((g) => g.progress.key);
+  const ALLOWED_BACKUP_KEYS = new Set([...STANDALONE_BACKUP_KEYS, ...PORTAL_BACKUP_KEYS]);
+  const JSON_BACKUP_KEYS = new Set([
+    "dg-imposter-lineup-v1",
+    "3xo-wins",
+    "dgames-favorites",
+    "dgames-recent",
+    "dgames-streak",
+  ]);
+  const isAllowedBackupKey = (k) =>
+    typeof k === "string" && (k.startsWith("dg1p:") || ALLOWED_BACKUP_KEYS.has(k));
   const ICONS = {
     star: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m12 4 2.6 5.3 5.9.9-4.3 4.2 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.2 5.9-.9L12 4Z"/></svg>',
     play: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="m9 6 9 6-9 6z"/></svg>',
@@ -421,12 +540,15 @@
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 4H4v4M16 4h4v4M20 16v4h-4M4 16v4h4"/></svg>',
   };
   const icon = (name) => ICONS[name] || "";
+  const initialDaily = dailyGame();
+  const initialDailyIndex = Math.max(0, GAMES.indexOf(initialDaily));
   const state = {
     view: "home",
     category: "all",
     players: "all",
     search: "",
-    featuredIndex: 0,
+    dailyIndex: initialDailyIndex,
+    featuredIndex: initialDailyIndex,
     recent: readRecent(),
     favorites: readFavorites(),
     modalGame: null,
@@ -492,7 +614,7 @@
     ["Multiplayer & party", "Pass the phone or gather the table.", (g) => playersOf(g) !== "1"],
   ];
   function createCard(game, i) {
-    const lv = levelOf(game);
+    const progress = progressOf(game);
     return (
       '<article class="dg-game-card" style="--i:' +
       ((i || 0) % 12) +
@@ -504,10 +626,11 @@
       '<div class="dg-game-art"><img src="' +
       esc(game.img) +
       '" alt="" width="640" height="420" loading="lazy" decoding="async">' +
-      (lv > 1 ? '<span class="dg-lv">Lv ' + lv + "</span>" : "") +
-      '<span class="dg-players">' +
+      '<div class="dg-card-badges"><span class="dg-players">' +
       (playersOf(game) === "1" ? "1P" : playersOf(game) === "party" ? "Party" : playersOf(game) + "P") +
       "</span>" +
+      (progress ? '<span class="dg-lv">' + esc(progress.badge) + "</span>" : "") +
+      "</div>" +
       '<div class="dg-game-hover" aria-hidden="true"><span>' +
       icon("play") +
       "</span></div></div>" +
@@ -602,17 +725,39 @@
     wireCards($("#favorites-grid"));
   }
   function renderFeatured() {
-    const game = GAMES[state.featuredIndex % GAMES.length];
+    const idx = state.featuredIndex % GAMES.length;
+    const game = GAMES[idx];
+    const isDaily = idx === state.dailyIndex;
+    const streak = activeStreakCount();
+    const progress = progressOf(game);
     const art = $(".dg-featured-art"), copy = $(".dg-featured-copy");
     const apply = () => {
       $("#featured-image").src = game.img;
       $("#featured-image").alt = game.title + " artwork";
+      const baseEyebrow = isDaily ? "Today's Pick" : "Featured";
+      $("#featured-eyebrow").textContent =
+        streak > 0 ? baseEyebrow + " · " + streak + "-day streak" : baseEyebrow;
       $("#featured-title").textContent = game.title;
       $("#featured-desc").textContent = game.desc;
       $("#featured-genre").textContent = game.genre + " \u2022 " + (playersOf(game) === "1" ? "1 player" : "Multiplayer");
       $("#featured-time").textContent = game.time;
-      $("#featured-tag").textContent = game.mini ? "Mini" : game.tag;
+      const progEl = $("#featured-progress"), sepEl = $("#featured-progress-sep");
+      if (progress) {
+        progEl.textContent = progress.badge;
+        progEl.hidden = false;
+        sepEl.hidden = false;
+      } else {
+        progEl.textContent = "";
+        progEl.hidden = true;
+        sepEl.hidden = true;
+      }
+      $("#featured-tag").textContent = isDaily ? "Daily" : game.mini ? "Mini" : game.tag;
       $("#featured-play").dataset.gameId = game.id;
+      const shareBtn = $("#featured-share");
+      if (shareBtn) {
+        shareBtn.dataset.gameId = game.id;
+        shareBtn.textContent = progress ? "Share best" : "Share";
+      }
       art.classList.remove("is-swap");
       copy.classList.remove("is-swap");
     };
@@ -733,6 +878,7 @@
   function openGame(id) {
     const game = gameById(id);
     if (!game) return;
+    recordPlayStreak();
     state.recent = [id, ...state.recent.filter((v) => v !== id)].slice(0, 6);
     try {
       localStorage.setItem("dgames-recent", JSON.stringify(state.recent));
@@ -768,7 +914,133 @@
       state.lastFocus.focus({ preventScroll: true });
     state.lastFocus = null;
     state.modalGame = null;
+    renderFeatured();
     renderGames();
+    renderFavorites();
+  }
+  async function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.cssText = "position:fixed;left:-9999px;top:0";
+    document.body.appendChild(ta);
+    ta.select();
+    const ok = document.execCommand && document.execCommand("copy");
+    ta.remove();
+    return !!ok;
+  }
+  async function shareGame(game) {
+    if (!game) return;
+    const progress = progressOf(game);
+    const shareUrl = location.origin + "/";
+    const text = progress
+      ? `I hit ${progress.badge} in ${game.title} on D'Games! Play at ${shareUrl}`
+      : `Playing ${game.title} on D'Games! ${shareUrl}`;
+    if (typeof navigator.share === "function") {
+      try {
+        await navigator.share({
+          title: game.title + " · D'Games",
+          text,
+          url: shareUrl,
+        });
+        toast("Shared!");
+        return;
+      } catch (err) {
+        if (err && err.name === "AbortError") return;
+      }
+    }
+    try {
+      await copyText(text);
+      toast("Score copied to clipboard");
+    } catch {
+      toast("Could not copy score");
+    }
+  }
+  function setBackupStatus(message, kind) {
+    const el = $("#backup-status");
+    if (!el) return;
+    el.textContent = message;
+    el.classList.remove("is-ok", "is-error");
+    if (kind === "ok") el.classList.add("is-ok");
+    if (kind === "error") el.classList.add("is-error");
+  }
+  async function exportBackup() {
+    const payload = {};
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (isAllowedBackupKey(k)) {
+          const val = localStorage.getItem(k);
+          if (typeof val === "string") payload[k] = val;
+        }
+      }
+    } catch {
+      setBackupStatus("Storage is unavailable in this browser.", "error");
+      return;
+    }
+    const code = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+    const box = $("#backup-code");
+    if (box) box.value = code;
+    const count = Object.keys(payload).length;
+    try {
+      await copyText(code);
+      setBackupStatus(
+        `Backup code copied (${count} saved ${count === 1 ? "entry" : "entries"}).`,
+        "ok",
+      );
+      toast("Backup code copied");
+    } catch {
+      setBackupStatus(
+        "Backup code generated. Select and copy the code above.",
+        "ok",
+      );
+    }
+  }
+  function importBackup() {
+    const box = $("#backup-code");
+    const raw = (box ? box.value : "").trim();
+    if (!raw) {
+      setBackupStatus("Paste a backup code first.", "error");
+      return;
+    }
+    try {
+      let decoded = raw;
+      if (!raw.startsWith("{")) decoded = decodeURIComponent(escape(atob(raw)));
+      const parsed = JSON.parse(decoded);
+      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+        throw new Error("invalid-structure");
+      }
+      const validKeys = Object.keys(parsed).filter(
+        (k) =>
+          Object.prototype.hasOwnProperty.call(parsed, k) &&
+          isAllowedBackupKey(k) &&
+          typeof parsed[k] === "string",
+      );
+      if (!validKeys.length) throw new Error("no-valid-keys");
+      for (const k of validKeys) {
+        if (JSON_BACKUP_KEYS.has(k)) JSON.parse(parsed[k]);
+      }
+      for (const k of validKeys) {
+        localStorage.setItem(k, parsed[k]);
+      }
+      state.favorites = readFavorites();
+      state.recent = readRecent();
+      renderFeatured();
+      renderGames();
+      renderFavorites();
+      setBackupStatus(
+        `Restored ${validKeys.length} saved ${validKeys.length === 1 ? "entry" : "entries"}.`,
+        "ok",
+      );
+      toast("Progress restored");
+    } catch {
+      setBackupStatus("That backup code is invalid or corrupted.", "error");
+      toast("Invalid backup code");
+    }
   }
   function reloadGame() {
     const frame = $("#game-iframe"),
@@ -835,6 +1107,23 @@
     );
     $("#featured-play").addEventListener("click", () =>
       openGame($("#featured-play").dataset.gameId),
+    );
+    $("#featured-share")?.addEventListener("click", () =>
+      shareGame(gameById($("#featured-share").dataset.gameId)),
+    );
+    $("#sidebar-backup-btn")?.addEventListener("click", () => {
+      setView("favorites");
+      const drawer = $("#backup-drawer");
+      if (drawer) {
+        drawer.open = true;
+        drawer.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        $("#backup-code")?.focus();
+      }
+    });
+    $("#backup-export")?.addEventListener("click", exportBackup);
+    $("#backup-import")?.addEventListener("click", importBackup);
+    $("#modal-share")?.addEventListener("click", () =>
+      shareGame(state.modalGame),
     );
     $("#modal-close").addEventListener("click", closeGame);
     $("#modal-reload").addEventListener("click", reloadGame);

@@ -43,7 +43,13 @@
       </div>
     </div>
     <div class="dg-sidebar-spacer"></div>
-    <a class="dg-verse-link" href="https://d-verse.in" target="_blank" rel="noopener noreferrer">D'Verse</a>
+    <div class="dg-sidebar-footer">
+      <button id="sidebar-backup-btn" class="dg-backup-trigger" type="button" data-purpose="backup-restore-btn">
+        <span class="dg-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 16v1a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-1"/><path d="m8 8 4-4 4 4M12 4v12"/></svg></span>
+        <span>Backup &amp; restore</span>
+      </button>
+      <a class="dg-verse-link" href="https://d-verse.in" target="_blank" rel="noopener noreferrer">D'Verse</a>
+    </div>
   </aside>
 
   <main class="dg-main">
@@ -70,15 +76,17 @@
             <span id="featured-tag" class="dg-featured-tag">Featured</span>
           </div>
           <div class="dg-featured-copy">
-            <div class="dg-eyebrow">Your next little obsession</div>
+            <div id="featured-eyebrow" class="dg-eyebrow">Today's Pick</div>
             <h1 id="featured-title">Parcel Sort</h1>
             <p id="featured-desc"></p>
             <div class="dg-featured-meta">
-              <span id="featured-genre">Arcade</span><span aria-hidden="true">•</span><span id="featured-time">3–8 min</span>
+              <span id="featured-genre">Arcade</span><span aria-hidden="true">•</span><span id="featured-time">3–8 min</span><span id="featured-progress-sep" aria-hidden="true" hidden>•</span><span id="featured-progress" hidden></span>
             </div>
             <div class="dg-featured-actions">
               <button id="featured-play" class="dg-primary-btn" type="button">Let's play <span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 12h13M13 6l6 6-6 6"/></svg></span></button>
-            <button id="surprise-play" class="dg-shuffle" type="button">Surprise me <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="display:inline-block;vertical-align:-2px"><path d="M6 18 18 6M6 6h12v12"/></svg></button></div>
+              <button id="surprise-play" class="dg-shuffle" type="button">Surprise me <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="display:inline-block;vertical-align:-2px"><path d="M6 18 18 6M6 6h12v12"/></svg></button>
+              <button id="featured-share" class="dg-shuffle" type="button">Share best</button>
+            </div>
           </div>
         </article>
 
@@ -135,6 +143,25 @@
           <span id="favorites-count" class="dg-result-count">0 saved</span>
         </div>
         <div id="favorites-grid" class="dg-game-grid"></div>
+        <details id="backup-drawer" class="dg-backup-card">
+          <summary class="dg-backup-summary">
+            <div>
+              <span class="dg-eyebrow">Save &amp; transfer</span>
+              <h2>Backup &amp; restore all 29 games</h2>
+              <p>Copy one backup code to move standalone scores, mini-game levels, saved picks, recents, and your daily streak to another device.</p>
+            </div>
+            <span class="dg-backup-chevron" aria-hidden="true">▾</span>
+          </summary>
+          <div class="dg-backup-body">
+            <label class="dg-backup-label" for="backup-code">Backup code</label>
+            <textarea id="backup-code" class="dg-backup-textarea" rows="3" spellcheck="false" placeholder="Click Copy backup code to export, or paste a backup code here to restore"></textarea>
+            <div class="dg-backup-actions">
+              <button id="backup-export" class="dg-primary-btn" type="button">Copy backup code</button>
+              <button id="backup-import" class="dg-shuffle" type="button">Restore code</button>
+            </div>
+            <p id="backup-status" class="dg-backup-status" role="status" aria-live="polite"></p>
+          </div>
+        </details>
       </section>
 
       <section id="view-upcoming" class="dg-view" aria-labelledby="upcoming-heading">
@@ -159,6 +186,7 @@
       <div class="dg-modal-heading"><strong id="modal-title">Game</strong><span id="modal-genre">Instant play</span></div>
     </div>
     <div class="dg-modal-actions">
+      <button id="modal-share" class="dg-modal-icon" type="button" aria-label="Share score"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8.3 13.3 7.4 4.4M15.7 6.3 8.3 10.7"/></svg></button>
       <button id="modal-reload" class="dg-modal-icon" type="button" aria-label="Restart game"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 11a8 8 0 1 0 1 4"/><path d="M20 5v6h-6"/></svg></button>
       <button id="modal-fullscreen" class="dg-modal-icon" type="button" aria-label="Enter fullscreen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 4H4v4M16 4h4v4M20 16v4h-4M4 16v4h4"/></svg></button>
     </div>
