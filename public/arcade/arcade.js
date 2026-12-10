@@ -2,6 +2,22 @@
   const $ = (s) => document.querySelector(s);
   const EMBED = /[?&]embed=1/.test(location.search);
   if (!EMBED && !location.hash) { location.replace("/?section=1p"); return; }
+  if (EMBED) document.body.classList.add("is-embed");
+  let curLevel = 1, curScore = "0";
+  function postHost(msg) {
+    if (!EMBED || window.parent === window) return;
+    try { window.parent.postMessage(msg, location.origin); } catch (e) {}
+  }
+  function emitTelemetry() {
+    postHost({
+      type: "dgames:telemetry",
+      id: cur ? cur.id : null,
+      level: curLevel,
+      score: curScore,
+      supportsSetup: true,
+      supportsHelp: true,
+    });
+  }
   const hx = (n) => { try { window.haptic && window.haptic(n); } catch (e) {} };
   const S = (inner) => `<svg viewBox="0 0 120 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${inner}</svg>`;
   const CATALOG = [
@@ -99,9 +115,9 @@
     const ctx = {
       id: g.id, board, dock, hx, fx: FX, sfx: (n) => { const f = SFX[n]; f && f(); },
       level: get(g.id, "level", 1),
-      setLevel(n) { ctx.level = n; set(g.id, "level", n); if (n > get(g.id, "max", 1)) set(g.id, "max", n); $("#g-level").textContent = "Lv " + n; },
+      setLevel(n) { ctx.level = n; curLevel = n; set(g.id, "level", n); if (n > get(g.id, "max", 1)) set(g.id, "max", n); $("#g-level").textContent = "Lv " + n; emitTelemetry(); },
       jump(d) { const n = Math.max(1, Math.min(MAXL, get(g.id, "level", 1) + d)); set(g.id, "level", n); if (n > get(g.id, "max", 1)) set(g.id, "max", n); hx("tap"); start(g); },
-      setScore(t) { $("#g-score").textContent = t; },
+      setScore(t) { curScore = String(t); $("#g-score").textContent = t; emitTelemetry(); },
       store: { get: (k, d) => get(g.id, k, d), set: (k, v) => set(g.id, k, v) },
       say(msg, sub) { dock.innerHTML = `<div class="msg">${msg}</div>${sub ? `<div class="sub">${sub}</div>` : ""}`; },
       actions(msg, sub, btns) {
@@ -118,8 +134,11 @@
   async function start(g, firstTime) {
     const my = ++token;
     stop();
+    curLevel = get(g.id, "level", 1);
+    curScore = "0";
     $("#g-title").textContent = g.title; $("#g-score").textContent = "0";
-    $("#g-level").textContent = "Lv " + get(g.id, "level", 1);
+    $("#g-level").textContent = "Lv " + curLevel;
+    emitTelemetry();
     progress(0.15);
     try {
       if (!reg[g.id]) await loadScript(g.file);
@@ -129,9 +148,12 @@
       if (my !== token) return;
       curDef = reg[g.id](ctxFor(g)) || {};
       progress(1);
+      postHost({ type: "dgames:ready", id: g.id, title: g.title, supportsSetup: true, supportsHelp: true });
+      emitTelemetry();
     } catch (e) {
       progress(1); dock.innerHTML = '<div class="msg">Could not load this game.</div>';
       const b = document.createElement("button"); b.className = "btn"; b.textContent = "Try again"; b.onclick = () => start(g); dock.appendChild(b);
+      postHost({ type: "dgames:ready", id: g.id, title: g.title, supportsSetup: true, supportsHelp: true });
     }
   }
   function intro(g, then) {
@@ -169,8 +191,48 @@
     if (!g) { if (EMBED) { parent.postMessage({ type: "dgames:home" }, location.origin); return; } token++; stop(); cur = null; show("lobby"); renderLobby(); return; }
     cur = g; show("play"); stop();
     $("#g-title").textContent = g.title;
+    if (EMBED) {
+      start(g);
+      return;
+    }
     const go = () => setup(g, () => start(g));
     if (!get(g.id, "seen", false)) { set(g.id, "seen", true); intro(g, go); } else go();
+  }
+  if (EMBED) {
+    window.addEventListener("message", (event) => {
+      if (event.origin !== location.origin || event.source !== window.parent) return;
+      const data = event.data;
+      if (!data || data.type !== "dgames:command" || !cur) return;
+      const action = data.action;
+      if (action === "restart") {
+        $("#intro").hidden = true;
+        $("#setup").hidden = true;
+        start(cur);
+        postHost({ type: "dgames:ack", action });
+      } else if (action === "open-setup") {
+        if (!$("#setup").hidden) {
+          $("#setup").hidden = true;
+          start(cur);
+        } else {
+          $("#intro").hidden = true;
+          token++;
+          stop();
+          setup(cur, () => start(cur));
+        }
+        postHost({ type: "dgames:ack", action });
+      } else if (action === "open-help") {
+        if (!$("#intro").hidden) {
+          $("#intro").hidden = true;
+          start(cur);
+        } else {
+          $("#setup").hidden = true;
+          token++;
+          stop();
+          intro(cur, () => start(cur));
+        }
+        postHost({ type: "dgames:ack", action });
+      }
+    });
   }
   $("#back").onclick = () => { if (EMBED) parent.postMessage({ type: "dgames:home" }, location.origin); else location.href = "/?section=1p"; };
   $("#g-restart").onclick = () => cur && start(cur);

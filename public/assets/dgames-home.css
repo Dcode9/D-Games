@@ -566,39 +566,118 @@ a {
   flex-direction: column;
 }
 .dg-modal-bar {
-  height: 64px;
+  min-height: 60px;
   flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 10px 16px;
+  gap: 10px;
+  padding: max(8px, env(safe-area-inset-top)) 16px 10px;
   background: var(--surface);
   color: var(--text);
+  border-bottom: 1px solid var(--line);
 }
 .dg-modal-left,
 .dg-modal-actions {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
+}
+.dg-modal-left {
+  min-width: 0;
+}
+.dg-modal-actions {
+  flex-shrink: 0;
 }
 .dg-modal-heading {
   display: grid;
-  gap: 1px;
+  gap: 2px;
+  min-width: 0;
 }
 .dg-modal-heading strong {
-  font-size: 14px;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
-.dg-modal-heading span {
-  font-size: 10px;
+.dg-modal-heading > span {
+  font-size: 11px;
   color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dg-modal-bar.has-telemetry #modal-genre {
+  display: none;
+}
+.dg-modal-telemetry {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 1px;
+}
+.dg-modal-telemetry[hidden] {
+  display: none;
+}
+.dg-modal-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  padding: 3px 9px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.1;
+  white-space: nowrap;
+  color: var(--text);
+}
+.dg-modal-level {
+  background: #f2f0e8;
+  border: 1.5px solid #e0ddd1;
+  box-shadow: 0 1px 0 #d8d4c5;
+  min-width: 40px;
+  min-height: 24px;
+  transition: transform 0.1s ease, box-shadow 0.1s ease;
+}
+.dg-modal-level:active {
+  transform: translateY(1px);
+  box-shadow: none;
+}
+.dg-modal-score {
+  background: var(--accent);
+  border: 1.5px solid #8fc24a;
+  box-shadow: 0 1px 0 rgba(143, 194, 74, 0.35);
+  min-height: 24px;
 }
 .dg-modal-icon {
-  background: #eeece5;
-  border-radius: 10px;
+  background: #f2f0e8;
+  border: 1.5px solid #e0ddd1;
+  box-shadow: 0 2px 0 #d8d4c5;
+  border-radius: 12px;
   width: 42px;
   height: 42px;
+  flex: none;
   display: grid;
   place-items: center;
+  transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.12s ease;
+}
+.dg-modal-icon:active {
+  transform: translateY(1px);
+  box-shadow: 0 1px 0 #d8d4c5;
+}
+.dg-modal-icon[hidden] {
+  display: none;
+}
+.dg-modal-icon.is-on {
+  background: var(--accent);
+  border-color: #8fc24a;
+  box-shadow: 0 2px 0 rgba(143, 194, 74, 0.45);
+}
+.dg-modal-icon.is-on svg {
+  fill: currentColor;
 }
 .dg-modal-stage {
   flex: 1;
@@ -856,11 +935,28 @@ a {
     bottom: 90px;
   }
   .dg-modal-bar {
-    height: 60px;
-    padding: 8px;
+    min-height: 56px;
+    padding: max(8px, env(safe-area-inset-top)) 10px 8px;
+    gap: 8px;
+  }
+  .dg-modal-left {
+    gap: 8px;
   }
   .dg-modal-actions {
     gap: 6px;
+  }
+  .dg-modal-icon {
+    width: 40px;
+    height: 40px;
+  }
+  .dg-modal-icon svg {
+    width: 18px;
+    height: 18px;
+  }
+}
+@media (max-width: 480px) {
+  .dg-modal-bar.has-telemetry #modal-fullscreen {
+    display: none;
   }
 }
 @media (prefers-reduced-motion: reduce) {
