@@ -9,6 +9,7 @@
   --dg-olive: #7d916c;
   --dg-brick: #a45946;
   --dg-cream: #f7f3e8;
+  --dg-chrome-top: max(78px, calc(env(safe-area-inset-top) + 70px));
 }
 .dg-chrome, .dg-chrome * { box-sizing: border-box; }
 .dg-chrome {
@@ -234,6 +235,7 @@
   to { transform: translateX(100%); }
 }
 @media (max-width: 650px) {
+  :root { --dg-chrome-top: max(74px, calc(env(safe-area-inset-top) + 66px)); }
   .dg-chrome::before { inset: 5px; border-radius: 8px; }
   .dg-corner { width: 22px; height: 22px; }
   .dg-corner.a { top:7px; left:7px; }
@@ -260,7 +262,12 @@
   .dg-meter-fill::after { animation: none !important; }
 }
 
+@media (orientation: landscape) and (max-height: 560px) {
+  :root { --dg-chrome-top: 58px; }
+}
+
 /* The portal already supplies player navigation. Keep the game HUD clear. */
+body.dg-embedded { --dg-chrome-top: 12px; }
 body.dg-embedded .dg-chrome{display:none!important}
 .dg-btn:focus-visible{outline:3px solid #c1ee81;outline-offset:4px}
 @media(prefers-reduced-motion:reduce){.dg-chrome *{animation:none!important;transition:none!important}}

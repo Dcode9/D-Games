@@ -1,6 +1,7 @@
 (() => {
   const $ = (s) => document.querySelector(s);
   const EMBED = /[?&]embed=1/.test(location.search);
+  if (EMBED) document.body.classList.add("is-embedded");
   if (!EMBED && !location.hash) { location.replace("/?section=1p"); return; }
   const hx = (n) => { try { window.haptic && window.haptic(n); } catch (e) {} };
   const S = (inner) => `<svg viewBox="0 0 120 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${inner}</svg>`;

@@ -216,13 +216,13 @@ body.dg-retro-skin #overlay button:not(.action-btn) {
 /* Very short screens need their playfield back, not oversized chrome. */
 @media (max-height: 560px) and (orientation: landscape) {
   body.dg-retro-skin .ui {
-    padding-top: 50px !important;
+    padding-top: var(--dg-chrome-top, 50px) !important;
     padding-bottom: 50px !important;
   }
   body.dg-retro-skin .ui .top { margin-top: 0 !important; }
-  body.dg-retro-skin .hud { top: 50px !important; }
+  body.dg-retro-skin .hud { top: var(--dg-chrome-top, 50px) !important; }
   body.dg-retro-skin .hud + .hint,
-  body.dg-retro-skin .hud + .legend { top: 105px !important; }
+  body.dg-retro-skin .hud + .legend { top: calc(var(--dg-chrome-top, 50px) + 55px) !important; }
   body.dg-retro-skin .panel {
     max-height: calc(100dvh - 20px) !important;
     padding: 14px !important;

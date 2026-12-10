@@ -730,6 +730,20 @@
     )?.focus({ preventScroll: true });
     toast(isFavorite(id) ? "Saved" : "Removed");
   }
+  function beginIframeLoad(url) {
+    const status = $("#player-status");
+    status.textContent = "Loading your game...";
+    status.hidden = false;
+    clearTimeout(loadTimer);
+    loadTimer = setTimeout(() => {
+      if (state.modalGame) {
+        status.textContent =
+          "Still loading? Use Restart above to try again.";
+        status.hidden = false;
+      }
+    }, 15000);
+    if (url !== undefined) $("#game-iframe").src = url;
+  }
   function openGame(id) {
     const game = gameById(id);
     if (!game) return;
@@ -741,21 +755,12 @@
     state.lastFocus = document.activeElement;
     $("#modal-title").textContent = game.title;
     $("#modal-genre").textContent = game.genre + " · " + game.time;
-    $("#player-status").hidden = false;
     $("#game-iframe").title = game.title;
-    $("#game-iframe").src = game.url;
+    beginIframeLoad(game.url);
     $("#game-modal").classList.add("is-open");
     document.body.classList.add("modal-open");
     $(".dg-app").inert = true;
     $("#modal-close").focus();
-    clearTimeout(loadTimer);
-    loadTimer = setTimeout(() => {
-      if (state.modalGame) {
-        $("#player-status").textContent =
-          "Still loading? Use Restart above to try again.";
-        $("#player-status").hidden = false;
-      }
-    }, 15000);
   }
   function closeGame() {
     $(".dg-app").inert = false;
@@ -771,11 +776,14 @@
     renderGames();
   }
   function reloadGame() {
+    if (!state.modalGame) return;
     const frame = $("#game-iframe"),
-      current = frame.src;
-    frame.src = "about:blank";
+      current = frame.src,
+      target =
+        current && current !== "about:blank" ? current : state.modalGame.url;
+    beginIframeLoad("about:blank");
     requestAnimationFrame(() => {
-      if (state.modalGame) frame.src = current;
+      if (state.modalGame) beginIframeLoad(target);
     });
   }
   function toggleFullscreen() {
@@ -864,6 +872,12 @@
   const frame = $("#game-iframe");
   frame.addEventListener("load", () => {
     if (!state.modalGame) return;
+    let frameHref = frame.getAttribute("src") || frame.src;
+    try {
+      frameHref = frame.contentWindow?.location?.href || frameHref;
+    } catch {}
+    if (frameHref === "about:blank" || frame.getAttribute("src") === "about:blank")
+      return;
     clearTimeout(loadTimer);
     $("#player-status").hidden = true;
     frame.contentWindow?.focus();
