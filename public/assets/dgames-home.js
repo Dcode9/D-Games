@@ -213,6 +213,17 @@
       time: "2–6 min",
     },
     {
+      id: "drift-boss",
+      title: "Drift Boss",
+      category: "arcade",
+      genre: "Driving",
+      tag: "1-Button",
+      desc: "Hold to drift right, release to steer left across an endless elevated skyway with tight 90° corners.",
+      img: "/assets/covers/drift-boss.svg",
+      url: "/drift-boss/",
+      time: "1–5 min",
+    },
+    {
       id: "circuit-stitch",
       title: "Circuit Stitch",
       category: "puzzle",
