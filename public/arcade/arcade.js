@@ -4,13 +4,14 @@
   if (!EMBED && !location.hash) { location.replace("/?section=1p"); return; }
   const hx = (n) => { try { window.haptic && window.haptic(n); } catch (e) {} };
   const S = (inner) => `<svg viewBox="0 0 120 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${inner}</svg>`;
+  const LEGACY_ROUTES = {
+    snakes: "/snake/",
+    simon: "/pulse-memory/",
+  };
   const CATALOG = [
     { id: "tic-tac-toe", title: "Tic Tac Toe", c: "#dfd3fc", d: "#a794dd", file: "ttt.js",
       steps: ["Tap a square to place your X.", "Get three in a row before the computer does.", "Each win makes the computer smarter."],
       art: S('<g stroke="#fffdf8" stroke-width="5" stroke-linecap="round"><path d="M45 25v85M80 25v85M15 52h90M15 82h90"/></g><g stroke="#4a3b86" stroke-width="9" stroke-linecap="round" fill="none"><path d="M20 28l16 16M36 28L20 44"/><path d="M52 58l16 16M68 58L52 74"/></g><circle cx="92" cy="36" r="9" fill="none" stroke="#d4755d" stroke-width="8"/><circle cx="26" cy="96" r="9" fill="none" stroke="#d4755d" stroke-width="8"/>') },
-    { id: "snakes", title: "Snakes", c: "#c1ee81", d: "#8fc24a", file: "snakes.js",
-      steps: ["Swipe on the board, or use the big arrows below.", "Eat the berries to grow.", "Do not hit the walls or yourself. Speed builds each level."],
-      art: S('<path d="M15 120c30 10 50-20 40-40s-30-20-30-40 30-20 50-5" fill="none" stroke="#3f6b2a" stroke-width="20" stroke-linecap="round"/><circle cx="92" cy="40" r="14" fill="#3f6b2a"/><circle cx="88" cy="36" r="4" fill="#fffdf8"/><circle cx="98" cy="36" r="4" fill="#fffdf8"/><circle cx="96" cy="125" r="10" fill="#d4755d"/>') },
     { id: "memory", title: "Memory", c: "#bfe3f2", d: "#7fb7d1", file: "memory.js",
       steps: ["Tap two cards to flip them.", "Matching pairs stay open.", "Clear the board with fewest moves. Boards grow each level."],
       art: S('<g stroke="#2f6f8f" stroke-width="3"><rect x="14" y="22" width="40" height="52" rx="9" fill="#fffdf8"/><rect x="66" y="22" width="40" height="52" rx="9" fill="#2f6f8f"/><rect x="14" y="86" width="40" height="52" rx="9" fill="#2f6f8f"/><rect x="66" y="86" width="40" height="52" rx="9" fill="#fffdf8"/></g><circle cx="34" cy="48" r="11" fill="#d4755d"/><path d="M86 100l12 24H74z" fill="#8fc24a"/>') },
@@ -38,9 +39,6 @@
     { id: "mines", title: "Minesweeper", c: "#d3f29b", d: "#8fc24a", file: "mines.js",
       steps: ["Tap a tile to reveal it. Numbers count nearby mines.", "Long-press or use Flag mode to mark mines.", "Clear every safe tile to win. First tap is always safe."],
       art: S('<g><rect x="20" y="24" width="24" height="24" rx="5" fill="#fffdf8"/><rect x="48" y="24" width="24" height="24" rx="5" fill="#fffdf8"/><rect x="76" y="24" width="24" height="24" rx="5" fill="#6ba032"/><rect x="20" y="52" width="24" height="24" rx="5" fill="#fffdf8"/><rect x="48" y="52" width="24" height="24" rx="5" fill="#f7de8a"/><rect x="76" y="52" width="24" height="24" rx="5" fill="#fffdf8"/><rect x="20" y="80" width="24" height="24" rx="5" fill="#fffdf8"/><rect x="48" y="80" width="24" height="24" rx="5" fill="#fffdf8"/><rect x="76" y="80" width="24" height="24" rx="5" fill="#fffdf8"/></g><path d="M60 66V46l14 5-14 5" fill="#d4755d"/><circle cx="88" cy="36" r="8" fill="#282d26"/><path d="M88 24v-7M100 30l5-5M76 30l-5-5" stroke="#282d26" stroke-width="4" stroke-linecap="round"/>') },
-    { id: "simon", title: "Simon", c: "#d9d2f2", d: "#4a3b86", file: "simon.js",
-      steps: ["Watch the pads light up and listen.", "Repeat the chain in the same order.", "Chains grow longer and faster every level."],
-      art: S('<g stroke="#fffdf8" stroke-width="4"><path d="M60 70 m-36 0 a36 36 0 0 1 36 -36 v36z" fill="#8fc24a"/><path d="M60 70 m36 0 a36 36 0 0 0 -36 -36 v36z" fill="#d4755d"/><path d="M60 70 m-36 0 a36 36 0 0 0 36 36 v-36z" fill="#7fb7d1"/><path d="M60 70 m36 0 a36 36 0 0 1 -36 36 v-36z" fill="#d8b948"/></g><circle cx="60" cy="70" r="14" fill="#fffdf8" stroke="#282d26" stroke-width="4"/>') },
   ];
   const MAXL = 12, reg = {};
   // ---- shared craft: sound, particles, floating text
@@ -164,7 +162,12 @@
     el.hidden = false; draw();
   }
   function route() {
-    const id = location.hash.slice(1), g = CATALOG.find((x) => x.id === id);
+    const id = location.hash.slice(1);
+    if (LEGACY_ROUTES[id]) {
+      location.replace(LEGACY_ROUTES[id]);
+      return;
+    }
+    const g = CATALOG.find((x) => x.id === id);
     $("#intro").hidden = true; $("#setup").hidden = true;
     if (!g) { if (EMBED) { parent.postMessage({ type: "dgames:home" }, location.origin); return; } token++; stop(); cur = null; show("lobby"); renderLobby(); return; }
     cur = g; show("play"); stop();
