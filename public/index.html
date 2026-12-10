@@ -19,7 +19,7 @@
     </a>
     <nav class="dg-sidebar-nav">
       <button type="button" class="dg-nav-item is-active" data-view="home"><span class="dg-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m3 10 9-7 9 7"/><path d="M5 9.5V21h14V9.5"/><path d="M9 21v-7h6v7"/></svg></span><span>Home</span></button>
-      <button type="button" class="dg-nav-item" data-view="plays"><span class="dg-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></svg></span><span>Games</span><span class="dg-count" id="plays-count">11</span></button>
+      <button type="button" class="dg-nav-item" data-view="plays"><span class="dg-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></svg></span><span>Games</span><span class="dg-count" id="plays-count">29</span></button>
       <button type="button" class="dg-nav-item" data-view="upcoming"><span class="dg-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg></span><span>Upcoming</span></button>
       <button type="button" class="dg-nav-item" data-view="favorites"><span class="dg-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m12 4 2.6 5.3 5.9.9-4.3 4.2 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.2 5.9-.9L12 4Z"/></svg></span><span>Saved</span><span class="dg-count" id="saved-count">0</span></button>
     </nav>
@@ -40,6 +40,15 @@
         <button type="button" class="dg-filter is-active" data-players="all">Any</button>
         <button type="button" class="dg-filter" data-players="1">1 Player</button>
         <button type="button" class="dg-filter" data-players="multi">Multiplayer &amp; party</button>
+      </div>
+    </div>
+    <div class="dg-filter-block">
+      <p class="dg-sidebar-label">Session length</p>
+      <div class="dg-sidebar-filters">
+        <button type="button" class="dg-filter is-active" data-duration="all">Any length</button>
+        <button type="button" class="dg-filter" data-duration="under-3">Under 3 min</button>
+        <button type="button" class="dg-filter" data-duration="3-5">3–5 min</button>
+        <button type="button" class="dg-filter" data-duration="5-plus">5+ min</button>
       </div>
     </div>
     <div class="dg-sidebar-spacer"></div>
@@ -111,8 +120,9 @@
       <section id="view-plays" class="dg-view" aria-labelledby="games-heading">
         <div class="dg-page-heading">
           <div><span class="dg-eyebrow">Library</span><h1 id="games-heading">All games</h1></div>
-          <span id="result-count" class="dg-result-count">11 games</span>
+          <span id="result-count" class="dg-result-count">29 games</span>
         </div>
+        <div id="active-filters" class="dg-active-filters" aria-label="Active filters" hidden></div>
         <div class="dg-mobile-filters" aria-label="Game genres">
           <button type="button" class="dg-filter-chip is-active" data-category="all">All</button>
           <button type="button" class="dg-filter-chip" data-category="arcade">Arcade</button>
@@ -124,6 +134,12 @@
           <button type="button" class="dg-filter-chip is-active" data-players="all">Any players</button>
           <button type="button" class="dg-filter-chip" data-players="1">1 Player</button>
           <button type="button" class="dg-filter-chip" data-players="multi">Multiplayer &amp; party</button>
+        </div>
+        <div class="dg-mobile-filters dg-duration-chips" aria-label="Session length">
+          <button type="button" class="dg-filter-chip is-active" data-duration="all">Any length</button>
+          <button type="button" class="dg-filter-chip" data-duration="under-3">Under 3 min</button>
+          <button type="button" class="dg-filter-chip" data-duration="3-5">3–5 min</button>
+          <button type="button" class="dg-filter-chip" data-duration="5-plus">5+ min</button>
         </div>
         <div id="all-games-sections"></div>
         <div id="all-games-grid" class="dg-game-grid"></div>
