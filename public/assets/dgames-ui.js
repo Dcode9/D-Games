@@ -12,6 +12,12 @@
     document.head.appendChild(skinLink);
   }
 
+  const embedded = window.parent !== window;
+  if (embedded) {
+    document.body.classList.add("dg-embedded");
+    return;
+  }
+
   const rawTitle = document.title
     .replace(/\s*[—-]\s*D['’]Games.*$/i, "")
     .trim();
@@ -50,8 +56,6 @@
   root.querySelector("[data-title]").textContent = title;
   document.body.appendChild(root);
 
-  const embedded = window.parent !== window;
-  if (embedded) document.body.classList.add("dg-embedded");
   const home = () => {
     if (window.parent && window.parent !== window)
       window.parent.postMessage(
@@ -135,7 +139,7 @@
   };
 
   updateMeter();
-  const meterTimer = embedded ? null : window.setInterval(updateMeter, 900);
+  const meterTimer = window.setInterval(updateMeter, 900);
 
   window.addEventListener("pointerdown", setReady, { passive: true });
   window.addEventListener("keydown", setReady, { passive: true });
