@@ -335,9 +335,7 @@ tut=null;clearGuides();reset();running=true;paused=false;if(!guideTouched)setGui
 overlay.hidden=true;statsBox.hidden=true;defHint();tone(660,.08,'triangle',.06);
 }
 function bindKey(el,d){
-const dn=e=>{e.preventDefault();try{el.setPointerCapture(e.pointerId)}catch(_){}el.classList.add('is-down');tone(330,.04,'square',.03);buzz(8);if(running&&!paused)hold[d]=1};
-const up=()=>{el.classList.remove('is-down');hold[d]=0};
-el.addEventListener('pointerdown',dn);el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);el.addEventListener('lostpointercapture',up);
+DGamesInput.bindControlButton(el,{activeClass:'is-down',onPress:()=>{tone(330,.04,'square',.03);buzz(8);if(running&&!paused)hold[d]=1},onRelease:()=>{hold[d]=0}});
 }
 bindKey(kL,'L');bindKey(kR,'R');bindKey(kU,'U');bindKey(kD,'D');
 const KM={ArrowLeft:'L',a:'L',A:'L',ArrowRight:'R',d:'R',D:'R',ArrowUp:'U',w:'U',W:'U',ArrowDown:'D',s:'D',S:'D'};

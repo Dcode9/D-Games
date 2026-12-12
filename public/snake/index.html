@@ -183,7 +183,7 @@ tutBtn.addEventListener('click',()=>begin(true));
 helpBtn.addEventListener('click',()=>{if(running)pause(true);showMenu('How to play','Steer, eat, grow.');rules.hidden=false;start.textContent=running?'Resume':'Play';overlayMode='help'});
 guideBtn.addEventListener('click',()=>setGuide(!guideOn,true));
 soundBtn.addEventListener('click',()=>setSound(!sound));
-for(const n in keys){const el=keys[n];el.addEventListener('pointerdown',e=>{e.preventDefault();el.classList.add('is-down');turn(n)});['pointerup','pointercancel','pointerleave'].forEach(ev=>el.addEventListener(ev,()=>el.classList.remove('is-down')))}
+for(const n in keys){DGamesInput.bindControlButton(keys[n],{activeClass:'is-down',onPress:()=>turn(n)})}
 let sx=0,sy=0;
 cv.addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY});
 cv.addEventListener('pointerup',e=>{const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.hypot(dx,dy)>20)turn(Math.abs(dx)>Math.abs(dy)?(dx>0?'R':'L'):(dy>0?'D':'U'))});

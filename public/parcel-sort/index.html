@@ -390,23 +390,17 @@ body{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-hig
   function releasePress(i){heldMask&=~(1<<i)}
 
   bins.forEach((b,i)=>{
-    b.addEventListener('pointerdown',e=>{
-      e.preventDefault();
-      b.setPointerCapture?.(e.pointerId);
-      press(i);
-      registerPress(i);
+    DGamesInput.bindControlButton(b,{
+      onPress:()=>{press(i);registerPress(i)},
+      onRelease:()=>{release(i);releasePress(i)}
     });
-    const up=e=>{e.preventDefault();release(i);releasePress(i)};
-    b.addEventListener('pointerup',up);
-    b.addEventListener('pointercancel',()=>{release(i);releasePress(i)});
-    b.addEventListener('lostpointercapture',()=>{release(i);releasePress(i)});
   });
 
   const KEYMAP={a:0,'1':0,arrowleft:0,s:1,'2':1,arrowdown:1,d:2,'3':2,arrowright:2};
   addEventListener('keydown',e=>{
+    if(DGamesInput.shouldYieldToFocusedControl(e))return;
     const k=e.key.toLowerCase();
     if(k==='enter'||k===' '){
-      if(overlay.style.display!=='none'&&document.activeElement&&document.activeElement.tagName==='BUTTON')return;
       e.preventDefault();if(!running)startGame();return;
     }
     if(k in KEYMAP){

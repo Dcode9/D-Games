@@ -375,20 +375,17 @@ if(collide(piece,board)){board=Array.from({length:ROWS},()=>Array(COLS).fill(0))
 
 /* input */
 function bindKey(id,fn,repeat){
-const b=$(id);let t1=0,t2=0;
-const stop=()=>{clearTimeout(t1);clearInterval(t2);b.classList.remove('is-down')};
-b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);b.classList.add('is-down');buzz(10);fn();
-if(repeat){t1=setTimeout(()=>{t2=setInterval(fn,repeat)},200)}});
-['pointerup','pointercancel','lostpointercapture'].forEach(v=>b.addEventListener(v,stop));
+DGamesInput.bindControlButton($(id),{activeClass:'is-down',repeat:repeat||0,repeatDelay:200,onPress:(_,isRepeat)=>{if(!isRepeat)buzz(10);fn()}});
 }
 bindKey('kLeft',()=>moveX(-1),65);bindKey('kRight',()=>moveX(1),65);
 bindKey('kDown',softDrop,55);bindKey('kRot',rotate);bindKey('kDrop',hardDrop);bindKey('kHold',doHold);
 function press(id){const b=$(id);b.classList.add('is-down');setTimeout(()=>b.classList.remove('is-down'),90)}
 addEventListener('keydown',e=>{
+if(DGamesInput.shouldYieldToFocusedControl(e))return;
 const k=e.key;
 if(['ArrowLeft','ArrowRight','ArrowDown','ArrowUp',' '].includes(k))e.preventDefault();
 if(!running||paused){
-if((k==='Enter')&&!(document.activeElement&&document.activeElement.tagName==='BUTTON'))startGame();
+if(k==='Enter')startGame();
 if(k==='p'||k==='P')togglePause();return;
 }
 switch(k){

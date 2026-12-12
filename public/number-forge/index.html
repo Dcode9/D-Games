@@ -72,7 +72,7 @@ function forge(){let value=safeEval(tokensFromUsed());if(value!==target)return;l
 function fail(){streak=1;feedbackEl.textContent='MISSED';round++;if(round%5===1)roundMs=Math.max(9000,18000-(round-1)*450);makeRound()}
 function loop(now){if(!running)return;let left=Math.max(0,deadline-now),pct=left/roundMs;timerEl.style.transform='scaleX('+pct+')';if(left<=0){fail()}raf=requestAnimationFrame(loop)}
 function startGame(){overlay.style.display='none';running=true;score=0;round=1;streak=1;roundMs=18000;makeRound();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)}
-function key(e){if(!running)return;if((e.key>='0'&&e.key<='9')||ops.includes(e.key)){let wanted=e.key==='*'?'×':e.key==='-'?'−':e.key==='/ ' ? '÷':e.key;if(e.key==='/')wanted='÷';let i=tokens.findIndex((t,i)=>!used[i]&&t===wanted);if(i>=0){e.preventDefault();pick(i)}}else if(e.key==='Backspace'){e.preventDefault();undo()}else if(e.key==='Escape'){e.preventDefault();clearAll()}else if(e.key==='Enter'){e.preventDefault();forge()}}
+function key(e){if(DGamesInput.shouldYieldToFocusedControl(e))return;if(!running)return;if((e.key>='0'&&e.key<='9')||ops.includes(e.key)){let wanted=e.key==='*'?'×':e.key==='-'?'−':e.key==='/ ' ? '÷':e.key;if(e.key==='/')wanted='÷';let i=tokens.findIndex((t,i)=>!used[i]&&t===wanted);if(i>=0){e.preventDefault();pick(i)}}else if(e.key==='Backspace'){e.preventDefault();undo()}else if(e.key==='Escape'){e.preventDefault();clearAll()}else if(e.key==='Enter'){e.preventDefault();forge()}}
 start.addEventListener('click',startGame);$('#back').addEventListener('click',undo);$('#clear').addEventListener('click',clearAll);$('#forgeBtn').addEventListener('click',forge);addEventListener('keydown',key,{passive:false});render();
 })();
 </script>

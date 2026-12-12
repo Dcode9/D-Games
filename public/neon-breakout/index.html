@@ -395,11 +395,7 @@ tut=null;clearGuides();reset(false);running=true;paused=false;if(!guideTouched)s
 overlay.hidden=true;statsBox.hidden=true;defHint();tone(660,.08,'triangle',.06);
 }
 function bindKey(el,down,up){
-const dn=e=>{e.preventDefault();try{el.setPointerCapture(e.pointerId)}catch(_){}
-el.classList.add('is-down');tone(330,.04,'square',.03);buzz(8);down()};
-const upf=e=>{el.classList.remove('is-down');up&&up()};
-el.addEventListener('pointerdown',dn);
-el.addEventListener('pointerup',upf);el.addEventListener('pointercancel',upf);el.addEventListener('lostpointercapture',upf);
+DGamesInput.bindControlButton(el,{activeClass:'is-down',onPress:()=>{tone(330,.04,'square',.03);buzz(8);down()},onRelease:up||undefined});
 }
 function canAct(){return running&&!paused}
 bindKey(kL,()=>{if(canAct())holdL=true},()=>{holdL=false});
@@ -407,6 +403,7 @@ bindKey(kR,()=>{if(canAct())holdR=true},()=>{holdR=false});
 bindKey(kF,()=>{if(!canAct())return;if(!launch())fire()},null);
 function pressVis(el,ms){el.classList.add('is-down');setTimeout(()=>el.classList.remove('is-down'),ms||90)}
 window.addEventListener('keydown',e=>{
+if(DGamesInput.shouldYieldToFocusedControl(e))return;
 const k=e.key;
 if(k==='ArrowLeft'||k==='a'||k==='A'){holdL=canAct();kL.classList.add('is-down');e.preventDefault()}
 else if(k==='ArrowRight'||k==='d'||k==='D'){holdR=canAct();kR.classList.add('is-down');e.preventDefault()}

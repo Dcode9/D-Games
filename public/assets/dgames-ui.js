@@ -1,4 +1,284 @@
 (() => {
+  if (!window.DGamesInput) {
+    const INTERACTIVE_SELECTOR =
+      'button, a[href], input, select, textarea, [role="button"]';
+
+    const isActivationKey = (event) => {
+      if (!event || event.altKey || event.ctrlKey || event.metaKey)
+        return false;
+      return (
+        event.key === "Enter" ||
+        event.key === " " ||
+        event.key === "Spacebar" ||
+        event.code === "Space"
+      );
+    };
+
+    const isInteractiveElement = (node) =>
+      !!(
+        node &&
+        node.nodeType === 1 &&
+        typeof node.closest === "function" &&
+        node.closest(INTERACTIVE_SELECTOR)
+      );
+
+    const shouldYieldToFocusedControl = (event) => {
+      if (!isActivationKey(event)) return false;
+      return (
+        isInteractiveElement(document.activeElement) ||
+        isInteractiveElement(event.target)
+      );
+    };
+
+    const bindControlButton = (element, options = {}) => {
+      if (!element) return () => {};
+      const {
+        onPress,
+        onRelease,
+        repeat = 0,
+        repeatDelay = 200,
+        activeClass = "",
+        stopPropagation = false,
+        capture = true,
+      } = options;
+
+      const isHold = typeof onRelease === "function" || repeat > 0;
+      const isNativeButton = element.tagName === "BUTTON";
+      let pointerActive = false;
+      let keyActive = false;
+      let activePointerId = null;
+      let suppressNextClick = false;
+      let suppressTimer = 0;
+      let repeatTimeout = 0;
+      let repeatInterval = 0;
+      let flashTimer = 0;
+      let clickReleaseTimer = 0;
+
+      const clearTimers = () => {
+        if (repeatTimeout) {
+          window.clearTimeout(repeatTimeout);
+          repeatTimeout = 0;
+        }
+        if (repeatInterval) {
+          window.clearInterval(repeatInterval);
+          repeatInterval = 0;
+        }
+      };
+
+      const clearSuppressLater = () => {
+        if (suppressTimer) window.clearTimeout(suppressTimer);
+        suppressTimer = window.setTimeout(() => {
+          suppressNextClick = false;
+          suppressTimer = 0;
+        }, 80);
+      };
+
+      const setActiveVisual = (on) => {
+        if (!activeClass) return;
+        if (flashTimer) {
+          window.clearTimeout(flashTimer);
+          flashTimer = 0;
+        }
+        element.classList.toggle(activeClass, on);
+      };
+
+      const flashActiveVisual = () => {
+        if (!activeClass) return;
+        setActiveVisual(true);
+        flashTimer = window.setTimeout(() => {
+          element.classList.remove(activeClass);
+          flashTimer = 0;
+        }, 90);
+      };
+
+      const startRepeat = (event) => {
+        clearTimers();
+        if (repeat > 0 && typeof onPress === "function") {
+          repeatTimeout = window.setTimeout(() => {
+            repeatInterval = window.setInterval(() => {
+              onPress(event, true);
+            }, repeat);
+          }, repeatDelay);
+        }
+      };
+
+      const releaseHold = (event) => {
+        const wasActive = pointerActive || keyActive;
+        pointerActive = false;
+        keyActive = false;
+        activePointerId = null;
+        clearTimers();
+        if (clickReleaseTimer) {
+          window.clearTimeout(clickReleaseTimer);
+          clickReleaseTimer = 0;
+        }
+        setActiveVisual(false);
+        if (wasActive && typeof onRelease === "function") {
+          onRelease(event);
+        }
+      };
+
+      const onPointerDown = (event) => {
+        if (event.pointerType === "mouse" && event.button !== 0) return;
+        event.preventDefault();
+        if (stopPropagation) event.stopPropagation();
+        if (capture && typeof element.setPointerCapture === "function") {
+          try {
+            element.setPointerCapture(event.pointerId);
+          } catch (_) {}
+        }
+        suppressNextClick = true;
+        if (suppressTimer) {
+          window.clearTimeout(suppressTimer);
+          suppressTimer = 0;
+        }
+        setActiveVisual(true);
+        if (isHold) {
+          const alreadyActive = pointerActive || keyActive;
+          pointerActive = true;
+          activePointerId = event.pointerId;
+          if (!alreadyActive && typeof onPress === "function") {
+            onPress(event, false);
+          }
+          startRepeat(event);
+        } else if (typeof onPress === "function") {
+          onPress(event, false);
+        }
+      };
+
+      const onPointerEnd = (event) => {
+        if (
+          event.type === "pointerleave" &&
+          typeof event.buttons === "number" &&
+          event.buttons !== 0
+        ) {
+          return;
+        }
+        if (
+          activePointerId !== null &&
+          event.pointerId !== undefined &&
+          event.pointerId !== activePointerId &&
+          event.type !== "lostpointercapture"
+        ) {
+          return;
+        }
+        if (suppressNextClick) clearSuppressLater();
+        if (isHold) {
+          if (pointerActive) releaseHold(event);
+        } else {
+          setActiveVisual(false);
+        }
+      };
+
+      const onKeyDown = (event) => {
+        if (!isActivationKey(event)) return;
+        suppressNextClick = false;
+        if (suppressTimer) {
+          window.clearTimeout(suppressTimer);
+          suppressTimer = 0;
+        }
+        if (isHold) {
+          event.preventDefault();
+          event.stopPropagation();
+          if (event.repeat || keyActive) return;
+          const alreadyActive = pointerActive || keyActive;
+          keyActive = true;
+          setActiveVisual(true);
+          if (!alreadyActive && typeof onPress === "function") {
+            onPress(event, false);
+          }
+          startRepeat(event);
+        } else if (!isNativeButton) {
+          event.preventDefault();
+          event.stopPropagation();
+          if (event.repeat) return;
+          flashActiveVisual();
+          if (typeof onPress === "function") onPress(event, false);
+        }
+      };
+
+      const onKeyUp = (event) => {
+        if (!isHold || !keyActive || !isActivationKey(event)) return;
+        event.preventDefault();
+        event.stopPropagation();
+        releaseHold(event);
+      };
+
+      const onClick = (event) => {
+        if (suppressNextClick) {
+          suppressNextClick = false;
+          if (suppressTimer) {
+            window.clearTimeout(suppressTimer);
+            suppressTimer = 0;
+          }
+          return;
+        }
+        if (isHold) {
+          if (pointerActive || keyActive) return;
+          flashActiveVisual();
+          if (typeof onPress === "function") onPress(event, false);
+          if (typeof onRelease === "function") {
+            if (clickReleaseTimer) window.clearTimeout(clickReleaseTimer);
+            clickReleaseTimer = window.setTimeout(() => {
+              clickReleaseTimer = 0;
+              onRelease(event);
+            }, 90);
+          }
+        } else {
+          flashActiveVisual();
+          if (typeof onPress === "function") onPress(event, false);
+        }
+      };
+
+      const onBlur = (event) => {
+        if (isHold && (pointerActive || keyActive)) releaseHold(event);
+        else setActiveVisual(false);
+      };
+
+      const onVisibilityChange = (event) => {
+        if (document.hidden && isHold && (pointerActive || keyActive)) {
+          releaseHold(event);
+        }
+      };
+
+      element.addEventListener("pointerdown", onPointerDown);
+      element.addEventListener("pointerup", onPointerEnd);
+      element.addEventListener("pointercancel", onPointerEnd);
+      element.addEventListener("lostpointercapture", onPointerEnd);
+      element.addEventListener("pointerleave", onPointerEnd);
+      element.addEventListener("keydown", onKeyDown);
+      element.addEventListener("keyup", onKeyUp);
+      element.addEventListener("click", onClick);
+      element.addEventListener("blur", onBlur);
+      window.addEventListener("blur", onBlur);
+      document.addEventListener("visibilitychange", onVisibilityChange);
+
+      return () => {
+        releaseHold();
+        if (suppressTimer) window.clearTimeout(suppressTimer);
+        if (flashTimer) window.clearTimeout(flashTimer);
+        element.removeEventListener("pointerdown", onPointerDown);
+        element.removeEventListener("pointerup", onPointerEnd);
+        element.removeEventListener("pointercancel", onPointerEnd);
+        element.removeEventListener("lostpointercapture", onPointerEnd);
+        element.removeEventListener("pointerleave", onPointerEnd);
+        element.removeEventListener("keydown", onKeyDown);
+        element.removeEventListener("keyup", onKeyUp);
+        element.removeEventListener("click", onClick);
+        element.removeEventListener("blur", onBlur);
+        window.removeEventListener("blur", onBlur);
+        document.removeEventListener("visibilitychange", onVisibilityChange);
+      };
+    };
+
+    window.DGamesInput = Object.freeze({
+      isActivationKey,
+      isInteractiveElement,
+      shouldYieldToFocusedControl,
+      bindControlButton,
+    });
+  }
+
   if (window.__DGAMES_CHROME__) return;
   window.__DGAMES_CHROME__ = true;
 
