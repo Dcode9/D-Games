@@ -399,6 +399,19 @@
       return [];
     }
   }
+  function readContrastPreference() {
+    try {
+      const value = localStorage.getItem("dgames-contrast");
+      return value === "high" || value === "standard" ? value : null;
+    } catch {
+      return null;
+    }
+  }
+  function saveContrastPreference(value) {
+    try {
+      localStorage.setItem("dgames-contrast", value);
+    } catch {}
+  }
   const playersOf = (g) => g.players || "1";
   const PLAYER_WORDS = (g) =>
     playersOf(g) === "1" ? "1 player solo single" : "multiplayer party friends " + playersOf(g) + " players";
@@ -429,6 +442,7 @@
     featuredIndex: 0,
     recent: readRecent(),
     favorites: readFavorites(),
+    contrast: readContrastPreference(),
     modalGame: null,
     lastFocus: null,
   };
@@ -454,6 +468,32 @@
     } catch {
       toast("Saving is unavailable in this browser.");
     }
+  }
+  const contrastMedia = window.matchMedia?.("(prefers-contrast: more)");
+  function isHighContrastActive() {
+    if (state.contrast === "high") return true;
+    if (state.contrast === "standard") return false;
+    return Boolean(contrastMedia?.matches);
+  }
+  function applyContrast() {
+    const root = document.documentElement;
+    if (state.contrast === "high" || state.contrast === "standard") {
+      root.dataset.contrast = state.contrast;
+    } else {
+      delete root.dataset.contrast;
+    }
+    const active = isHighContrastActive();
+    const toggle = $("#contrast-toggle");
+    if (toggle) {
+      toggle.setAttribute("aria-pressed", String(active));
+      toggle.classList.toggle("is-active", active);
+    }
+  }
+  function toggleContrast() {
+    state.contrast = isHighContrastActive() ? "standard" : "high";
+    saveContrastPreference(state.contrast);
+    applyContrast();
+    toast(state.contrast === "high" ? "High contrast on" : "High contrast off");
   }
   function isFavorite(id) {
     return state.favorites.includes(id);
@@ -839,6 +879,10 @@
     $("#modal-close").addEventListener("click", closeGame);
     $("#modal-reload").addEventListener("click", reloadGame);
     $("#modal-fullscreen").addEventListener("click", toggleFullscreen);
+    $("#contrast-toggle")?.addEventListener("click", toggleContrast);
+    contrastMedia?.addEventListener?.("change", () => {
+      if (!state.contrast) applyContrast();
+    });
     $("#game-modal").addEventListener("click", (event) => {
       if (event.target === $("#game-modal")) closeGame();
     });
@@ -912,6 +956,7 @@
       active ? "Exit fullscreen" : "Enter fullscreen",
     );
   });
+  applyContrast();
   renderFeatured();
   renderGames();
   renderFavorites();

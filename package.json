@@ -6,7 +6,8 @@
   },
   "scripts": {
     "build:styles": "tailwindcss -i ./scripts/game-utilities.css -o ./public/assets/game-utilities.css --minify",
-    "test": "node tests/smoke.cjs"
+    "test:a11y": "node tests/a11y-audit.cjs",
+    "test": "node tests/a11y-audit.cjs && node tests/smoke.cjs"
   },
   "devDependencies": {
     "tailwindcss": "3.4.19",
