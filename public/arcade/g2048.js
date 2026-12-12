@@ -23,7 +23,8 @@ ARCADE.define("2048", (ctx) => {
   let level = ctx.level, N = SIZES(level), target = TARGETS[level - 1] || 8192;
   let grid, score, over, won, moves, best = ctx.store.get("best", 0), undoStack = [], uid = 0, timers = [];
   const wrap = document.createElement("div");
-  wrap.innerHTML = `<div class="g48hud"><span>Target <b id="g48t"></b></span><span>Best <b id="g48b">${best}</b></span><span>Moves <b id="g48m">0</b></span></div><div class="g48" id="g48b2"><div class="cells"></div></div>`;
+  wrap.innerHTML = '<div class="g48hud"><span>Target <b id="g48t"></b></span><span>Best <b id="g48b"></b></span><span>Moves <b id="g48m">0</b></span></div><div class="g48" id="g48b2"><div class="cells"></div></div>';
+  wrap.querySelector("#g48b").textContent = best;
   ctx.board.appendChild(wrap);
   const holder = wrap.querySelector(".g48"), cells = wrap.querySelector(".cells");
   ctx.setScore("0");

@@ -42,7 +42,29 @@
       steps: ["Watch the pads light up and listen.", "Repeat the chain in the same order.", "Chains grow longer and faster every level."],
       art: S('<g stroke="#fffdf8" stroke-width="4"><path d="M60 70 m-36 0 a36 36 0 0 1 36 -36 v36z" fill="#8fc24a"/><path d="M60 70 m36 0 a36 36 0 0 0 -36 -36 v36z" fill="#d4755d"/><path d="M60 70 m-36 0 a36 36 0 0 0 36 36 v-36z" fill="#7fb7d1"/><path d="M60 70 m36 0 a36 36 0 0 1 -36 36 v-36z" fill="#d8b948"/></g><circle cx="60" cy="70" r="14" fill="#fffdf8" stroke="#282d26" stroke-width="4"/>') },
   ];
-  const MAXL = 12, reg = {};
+  const MAXL = 12, MAX_STORED_LEVEL = 999, reg = {};
+  const GAME_IDS = new Set(CATALOG.map((g) => g.id));
+  const isNum = (v) => typeof v === "number" && Number.isFinite(v) && v >= 0;
+  function isValidValue(id, k, v) {
+    if (!GAME_IDS.has(id) || typeof k !== "string") return false;
+    if (k === "level" || k === "max") return Number.isInteger(v) && v >= 1 && v <= MAX_STORED_LEVEL;
+    if (k === "seen" || k === "done") return typeof v === "boolean";
+    if (k === "best" || k === "best3" || k === "best4" || k === "best5" || k === "bestchain" || k === "wins" || /^best:[1-9]\d*$/.test(k) || /^clear[1-9]\d*$/.test(k)) return isNum(v);
+    if (id === "hangman" && k === "recent") return Array.isArray(v) && v.length <= 20 && v.every((x) => typeof x === "string" && x.length > 0 && x.length <= 32);
+    return false;
+  }
+  function parseBackupEntry(rawKey, rawVal) {
+    if (typeof rawKey !== "string" || typeof rawVal !== "string") return null;
+    if (rawKey === "dg1p:sound") return rawVal === "on" || rawVal === "off" ? { key: rawKey, val: rawVal } : null;
+    if (!rawKey.startsWith("dg1p:")) return null;
+    const rest = rawKey.slice(5);
+    const sep = rest.indexOf(":");
+    if (sep <= 0) return null;
+    const id = rest.slice(0, sep), suffix = rest.slice(sep + 1);
+    let parsed;
+    try { parsed = JSON.parse(rawVal); } catch (e) { return null; }
+    return isValidValue(id, suffix, parsed) ? { key: rawKey, val: rawVal } : null;
+  }
   // ---- shared craft: sound, particles, floating text
   let AC = null; const soundOn = () => { try { return localStorage.getItem("dg1p:sound") !== "off"; } catch (e) { return true; } };
   function tone(f, d, type, v, when, slide) { if (!soundOn()) return; try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === "suspended") AC.resume(); const t = AC.currentTime + (when || 0), o = AC.createOscillator(), g = AC.createGain(); o.type = type || "sine"; o.frequency.setValueAtTime(f, t); if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + d); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v || 0.12, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + d + 0.02); } catch (e) {} }
@@ -67,18 +89,36 @@
 
   window.ARCADE = { define(id, fn) { reg[id] = fn; }, hx };
   const K = (id, k) => `dg1p:${id}:${k}`;
-  const get = (id, k, d) => { try { const v = localStorage.getItem(K(id, k)); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
+  const get = (id, k, d) => {
+    try {
+      const raw = localStorage.getItem(K(id, k));
+      if (raw == null) return d;
+      const v = JSON.parse(raw);
+      if (!isValidValue(id, k, v)) return d;
+      if (typeof d === "number" && (typeof v !== "number" || !Number.isFinite(v))) return d;
+      if (typeof d === "boolean" && typeof v !== "boolean") return d;
+      if (Array.isArray(d) && !Array.isArray(v)) return d;
+      return v;
+    } catch (e) { return d; }
+  };
   const set = (id, k, v) => { try { localStorage.setItem(K(id, k), JSON.stringify(v)); } catch (e) {} };
 
   const grid = $("#grid");
   function renderLobby() {
-    grid.innerHTML = "";
+    grid.textContent = "";
     CATALOG.forEach((g, i) => {
       const b = document.createElement("button");
       b.className = "card"; b.type = "button"; b.style.setProperty("--c", g.c); b.style.setProperty("--d", g.d);
       b.style.animationDelay = i * 40 + "ms";
       const lv = get(g.id, "max", get(g.id, "level", 1));
-      b.innerHTML = `${g.art}<span class="best">${lv > 1 ? "Lv " + lv : "New"}</span><span class="name">${g.title}</span>`;
+      b.innerHTML = g.art;
+      const bestEl = document.createElement("span");
+      bestEl.className = "best";
+      bestEl.textContent = lv > 1 ? "Lv " + lv : "New";
+      const nameEl = document.createElement("span");
+      nameEl.className = "name";
+      nameEl.textContent = g.title;
+      b.append(bestEl, nameEl);
       b.onclick = () => { hx("tap"); location.hash = g.id; };
       grid.appendChild(b);
     });
@@ -103,7 +143,19 @@
       jump(d) { const n = Math.max(1, Math.min(MAXL, get(g.id, "level", 1) + d)); set(g.id, "level", n); if (n > get(g.id, "max", 1)) set(g.id, "max", n); hx("tap"); start(g); },
       setScore(t) { $("#g-score").textContent = t; },
       store: { get: (k, d) => get(g.id, k, d), set: (k, v) => set(g.id, k, v) },
-      say(msg, sub) { dock.innerHTML = `<div class="msg">${msg}</div>${sub ? `<div class="sub">${sub}</div>` : ""}`; },
+      say(msg, sub) {
+        dock.textContent = "";
+        const m = document.createElement("div");
+        m.className = "msg";
+        m.textContent = msg == null ? "" : String(msg);
+        dock.appendChild(m);
+        if (sub) {
+          const s = document.createElement("div");
+          s.className = "sub";
+          s.textContent = String(sub);
+          dock.appendChild(s);
+        }
+      },
       actions(msg, sub, btns) {
         ctx.say(msg, sub);
         const row = document.createElement("div"); row.className = "lvlrow";
@@ -144,22 +196,91 @@
   const DIFFS = [["Easy", 1], ["Medium", 3], ["Hard", 6], ["Expert", 9]];
   function setup(g, then) {
     const el = $("#setup"), cur = get(g.id, "level", 1), max = get(g.id, "max", 1); let pick = cur;
+    const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
     const draw = () => {
-      el.innerHTML = `<div class="intro-card"><h3>${g.title}</h3>` +
-        (max > 1 ? `<button class="btn big" id="su-cont" type="button">Continue &middot; Level ${cur}</button><p class="muted">Your best so far: Level ${max}</p>` : "") +
-        `<p class="lab">Choose difficulty</p><div class="seg" role="group" aria-label="Difficulty">${DIFFS.map(([n, l]) => `<button type="button" class="${pick === l ? "on" : ""}" data-l="${l}">${n}</button>`).join("")}</div>` +
-        `<p class="lab">Or start at any level</p><div class="step"><button type="button" id="su-m" aria-label="Lower level">&minus;</button><b>Level ${pick}</b><button type="button" id="su-p" aria-label="Higher level">+</button></div>` +
-        `<button class="btn ${max > 1 ? "alt" : ""} big" id="su-go" type="button">${max > 1 ? "Start at Level " + pick : "Play"}</button>` +
-        `<button type="button" class="btn alt small" id="su-snd" style="margin-top:12px">Sound: ${soundOn() ? "On" : "Off"}</button><details class="save"><summary>Progress saved on this device</summary><p class="muted">Back up your levels as a code and restore them on another device.</p><textarea id="su-code" rows="3" aria-label="Backup code" placeholder="Paste a backup code here"></textarea><div class="two"><button type="button" class="btn alt small" id="su-exp">Copy my code</button><button type="button" class="btn alt small" id="su-imp">Restore code</button></div><p id="su-msg" class="muted"></p></details></div>`;
-      el.querySelectorAll(".seg button").forEach((b) => (b.onclick = () => { pick = +b.dataset.l; hx("select"); draw(); }));
-      $("#su-m").onclick = () => { pick = Math.max(1, pick - 1); hx("tap"); draw(); };
-      $("#su-p").onclick = () => { pick = Math.min(MAXL, pick + 1); hx("tap"); draw(); };
+      el.textContent = "";
+      const card = mk("div", "intro-card");
+      card.appendChild(mk("h3", "", g.title));
+      if (max > 1) {
+        const cont = mk("button", "btn big", "Continue \u00B7 Level " + cur);
+        cont.id = "su-cont"; cont.type = "button";
+        card.appendChild(cont);
+        card.appendChild(mk("p", "muted", "Your best so far: Level " + max));
+      }
+      card.appendChild(mk("p", "lab", "Choose difficulty"));
+      const seg = mk("div", "seg");
+      seg.setAttribute("role", "group"); seg.setAttribute("aria-label", "Difficulty");
+      DIFFS.forEach(([n, l]) => {
+        const b = mk("button", pick === l ? "on" : "", n);
+        b.type = "button"; b.dataset.l = l;
+        b.onclick = () => { pick = +b.dataset.l; hx("select"); draw(); };
+        seg.appendChild(b);
+      });
+      card.appendChild(seg);
+      card.appendChild(mk("p", "lab", "Or start at any level"));
+      const step = mk("div", "step");
+      const btnM = mk("button", "", "\u2212"); btnM.type = "button"; btnM.id = "su-m"; btnM.setAttribute("aria-label", "Lower level");
+      const pickB = mk("b", "", "Level " + pick);
+      const btnP = mk("button", "", "+"); btnP.type = "button"; btnP.id = "su-p"; btnP.setAttribute("aria-label", "Higher level");
+      step.append(btnM, pickB, btnP);
+      card.appendChild(step);
+      const btnGo = mk("button", "btn " + (max > 1 ? "alt " : "") + "big", max > 1 ? "Start at Level " + pick : "Play");
+      btnGo.id = "su-go"; btnGo.type = "button";
+      card.appendChild(btnGo);
+      const btnSnd = mk("button", "btn alt small", "Sound: " + (soundOn() ? "On" : "Off"));
+      btnSnd.type = "button"; btnSnd.id = "su-snd"; btnSnd.style.marginTop = "12px";
+      card.appendChild(btnSnd);
+      const save = mk("details", "save");
+      save.appendChild(mk("summary", "", "Progress saved on this device"));
+      save.appendChild(mk("p", "muted", "Back up your levels as a code and restore them on another device."));
+      const ta = mk("textarea");
+      ta.id = "su-code"; ta.rows = 3; ta.setAttribute("aria-label", "Backup code"); ta.placeholder = "Paste a backup code here";
+      save.appendChild(ta);
+      const two = mk("div", "two");
+      const btnExp = mk("button", "btn alt small", "Copy my code"); btnExp.type = "button"; btnExp.id = "su-exp";
+      const btnImp = mk("button", "btn alt small", "Restore code"); btnImp.type = "button"; btnImp.id = "su-imp";
+      two.append(btnExp, btnImp);
+      save.appendChild(two);
+      const msg = mk("p", "muted"); msg.id = "su-msg";
+      save.appendChild(msg);
+      card.appendChild(save);
+      el.appendChild(card);
+
+      btnM.onclick = () => { pick = Math.max(1, pick - 1); hx("tap"); draw(); };
+      btnP.onclick = () => { pick = Math.min(MAXL, pick + 1); hx("tap"); draw(); };
       const go = (l) => { set(g.id, "level", l); if (l > get(g.id, "max", 1)) set(g.id, "max", l); el.hidden = true; hx("tap"); then(); };
-      $("#su-go").onclick = () => go(pick);
+      btnGo.onclick = () => go(pick);
       if ($("#su-cont")) $("#su-cont").onclick = () => go(cur);
-      $("#su-snd").onclick = () => { try { localStorage.setItem("dg1p:sound", soundOn() ? "off" : "on"); } catch (e) {} hx("tap"); SFX.tap(); draw(); };
-      $("#su-exp").onclick = () => { const o = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith("dg1p:")) o[k] = localStorage.getItem(k); } const code = btoa(unescape(encodeURIComponent(JSON.stringify(o)))); $("#su-code").value = code; try { navigator.clipboard.writeText(code); $("#su-msg").textContent = "Copied. Keep it somewhere safe."; } catch (e) { $("#su-msg").textContent = "Select and copy the code above."; } };
-      $("#su-imp").onclick = () => { try { const o = JSON.parse(decodeURIComponent(escape(atob($("#su-code").value.trim())))); Object.keys(o).filter((k) => k.startsWith("dg1p:")).forEach((k) => localStorage.setItem(k, o[k])); $("#su-msg").textContent = "Restored."; setTimeout(() => { setup(g, then); }, 500); } catch (e) { $("#su-msg").textContent = "That code did not work."; } };
+      btnSnd.onclick = () => { try { localStorage.setItem("dg1p:sound", soundOn() ? "off" : "on"); } catch (e) {} hx("tap"); SFX.tap(); draw(); };
+      btnExp.onclick = () => {
+        const o = {};
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          const entry = parseBackupEntry(k, localStorage.getItem(k));
+          if (entry) o[entry.key] = entry.val;
+        }
+        const code = btoa(unescape(encodeURIComponent(JSON.stringify(o))));
+        ta.value = code;
+        try { navigator.clipboard.writeText(code); msg.textContent = "Copied. Keep it somewhere safe."; }
+        catch (e) { msg.textContent = "Select and copy the code above."; }
+      };
+      btnImp.onclick = () => {
+        try {
+          const o = JSON.parse(decodeURIComponent(escape(atob(ta.value.trim()))));
+          if (!o || typeof o !== "object" || Array.isArray(o)) throw new Error("invalid");
+          const entries = [];
+          for (const k of Object.keys(o)) {
+            const entry = parseBackupEntry(k, o[k]);
+            if (!entry) throw new Error("invalid");
+            entries.push(entry);
+          }
+          entries.forEach(({ key, val }) => localStorage.setItem(key, val));
+          msg.textContent = "Restored.";
+          setTimeout(() => { setup(g, then); }, 500);
+        } catch (e) {
+          msg.textContent = "That code did not work.";
+        }
+      };
     };
     el.hidden = false; draw();
   }
