@@ -350,6 +350,12 @@ a {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 24px 20px;
 }
+#home-solo-grid {
+  min-height: 920px;
+}
+#home-games-grid {
+  min-height: 448px;
+}
 .dg-game-card {
   position: relative;
   min-width: 0;
@@ -447,6 +453,9 @@ a {
   grid-template-columns: repeat(3, 1fr);
   gap: 15px;
 }
+#albums-grid {
+  min-height: 130px;
+}
 .dg-album {
   border-radius: 15px;
   background: #e6dff2;
@@ -487,6 +496,9 @@ a {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 15px;
+}
+#home-upcoming-grid {
+  min-height: 129px;
 }
 .dg-upcoming-card {
   border: 1px dashed #cccdbd;
@@ -671,6 +683,12 @@ a {
   .dg-game-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
+  #home-solo-grid {
+    min-height: 760px;
+  }
+  #home-games-grid {
+    min-height: 500px;
+  }
 }
 @media (max-width: 1100px) {
   .dg-app {
@@ -699,6 +717,12 @@ a {
   }
   .dg-game-grid {
     gap: 20px 14px;
+  }
+  #home-solo-grid {
+    min-height: 698px;
+  }
+  #home-games-grid {
+    min-height: 339px;
   }
 }
 @media (max-width: 760px) {
@@ -771,6 +795,12 @@ a {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 23px 13px;
   }
+  #home-solo-grid {
+    min-height: 995px;
+  }
+  #home-games-grid {
+    min-height: 486px;
+  }
   .dg-game-art {
     border-radius: 13px;
     aspect-ratio: 1.38;
@@ -802,6 +832,9 @@ a {
   .dg-albums {
     grid-template-columns: 1fr;
   }
+  #albums-grid {
+    min-height: 315px;
+  }
   .dg-album {
     min-height: 95px;
     padding: 18px;
@@ -815,6 +848,9 @@ a {
   }
   .dg-upcoming-grid {
     grid-template-columns: 1fr;
+  }
+  #home-upcoming-grid {
+    min-height: 272px;
   }
   .dg-mobile-nav {
     display: flex;

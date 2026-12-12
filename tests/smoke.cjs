@@ -128,8 +128,44 @@ const server = http.createServer((req, res) => {
         path: path.join(artifacts, "mobile-viewport.png"),
       });
   }
+  for (const [width, height] of [
+    [1280, 800],
+    [390, 844],
+  ]) {
+    const coldCtx = await b.newContext({ viewport: { width, height } });
+    const coldPage = await coldCtx.newPage();
+    const requestedPaths = [];
+    coldPage.on("request", (req) =>
+      requestedPaths.push(new URL(req.url()).pathname),
+    );
+    await coldPage.route("**/assets/dgames-home.js", async (route) => {
+      await new Promise((r) => setTimeout(r, 120));
+      await route.continue();
+    });
+    await coldPage.addInitScript(() => {
+      window.__cls = 0;
+      new PerformanceObserver((list) => {
+        for (const entry of list.getEntries()) {
+          if (!entry.hadRecentInput) window.__cls += entry.value;
+        }
+      }).observe({ type: "layout-shift", buffered: true });
+    });
+    await coldPage.goto("http://localhost:8123/", { waitUntil: "networkidle" });
+    await coldPage.waitForTimeout(300);
+    const cls = await coldPage.evaluate(() => window.__cls);
+    assert.ok(
+      cls < 0.1,
+      `Expected cold ${width}x${height} CLS < 0.10, got ${cls.toFixed(4)}`,
+    );
+    assert.equal(
+      requestedPaths.includes("/assets/covers/parcel-sort.svg"),
+      false,
+      `Did not expect /assets/covers/parcel-sort.svg on cold ${width}x${height} load`,
+    );
+    await coldCtx.close();
+  }
   console.log(
-    "PASS: catalog, search/empty/reset, collections, saved persistence/corruption, all player routes, iframe teardown, 4 responsive widths",
+    "PASS: catalog, search/empty/reset, collections, saved persistence/corruption, all player routes, iframe teardown, 4 responsive widths, cold CLS & startup hero asset",
   );
   await b.close();
   server.close();
