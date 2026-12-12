@@ -126,7 +126,7 @@ body{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-hig
   function couldGrow(mask,t){return accepted(t).some(a=>(mask&~a)===0&&mask!==a)}
   function bitsOf(m){return [0,1,2].filter(i=>m&(1<<i))}
 
-  let W=0,H=0,dpr=1,raf=0,last=0,running=false;
+  let W=0,H=0,dpr=1,raf=0,last=0,running=false,paused=false,overlayMode='menu';
   let score=0,round=1,stage=1,combo=1,lives=3,speed=78;
   let parcel=null,particles=[],shake=0,flash=null;
   let best=Number(localStorage.getItem('parcel-sort-best')||0);
@@ -166,7 +166,8 @@ body{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-hig
     canvas.width=W*dpr;canvas.height=H*dpr;
     canvas.style.width=W+'px';canvas.style.height=H+'px';
     ctx.setTransform(dpr,0,0,dpr,0,0);
-    if(!running)drawBackground(0);
+    if(!running&&!paused)drawBackground(0);
+    else if(paused){drawBackground(last);drawParcel()}
   }
   addEventListener('resize',resize,{passive:true});
   function beltBot(){const r=document.querySelector('.bins').getBoundingClientRect();return Math.max(160,r.top-30)}
@@ -255,11 +256,22 @@ body{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-hig
   }
 
   function begin(){
+    paused=false;overlayMode='menu';tutBtn.textContent='Tutorial';
     overlay.style.display='none';
     running=true;
     last=performance.now();
     cancelAnimationFrame(raf);
     raf=requestAnimationFrame(loop);
+  }
+  function resumeGame(){
+    if(!paused)return;
+    paused=false;overlayMode='menu';tutBtn.textContent='Tutorial';
+    overlay.style.display='none';
+    running=true;
+    last=performance.now();
+    cancelAnimationFrame(raf);
+    raf=requestAnimationFrame(loop);
+    updateGuide();
   }
   function startGame(){tut=null;reset();begin();tone(660,.08,'triangle',.06)}
 
@@ -290,7 +302,7 @@ body{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-hig
   }
 
   function endGame(){
-    running=false;
+    running=false;paused=false;overlayMode='menu';tutBtn.textContent='Tutorial';
     clearTimeout(attemptTimer);
     heldMask=0;attemptMask=0;
     best=Math.max(best,score);
@@ -338,7 +350,7 @@ body{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-hig
         tone(880,.12,'triangle',.07);buzz([10,30,10]);
         tut.i++;
         if(tut.i>=TUT.length){
-          running=false;tut=null;stage=1;
+          running=false;paused=false;overlayMode='menu';tut=null;stage=1;tutBtn.textContent='Tutorial';
           message.textContent='Tutorial complete. You know every variation. Ready for a real run?';
           start.textContent='Play';overlay.style.display='grid';updateGuide();showRef();
           setHud();
@@ -407,7 +419,10 @@ body{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-hig
     const k=e.key.toLowerCase();
     if(k==='enter'||k===' '){
       if(overlay.style.display!=='none'&&document.activeElement&&document.activeElement.tagName==='BUTTON')return;
-      e.preventDefault();if(!running)startGame();return;
+      e.preventDefault();
+      if(paused&&overlayMode==='help')resumeGame();
+      else if(!running)startGame();
+      return;
     }
     if(k in KEYMAP){
       e.preventDefault();
@@ -419,13 +434,20 @@ body{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-hig
     if(k in KEYMAP){release(KEYMAP[k]);releasePress(KEYMAP[k])}
   });
 
-  start.addEventListener('click',startGame);
+  start.addEventListener('click',()=>{if(paused&&overlayMode==='help'){resumeGame();return}startGame()});
   tutBtn.addEventListener('click',startTutorial);
   guideBtn.addEventListener('click',()=>setGuide(!guideOn,true));
   helpBtn.addEventListener('click',()=>{
-    if(running){running=false;cancelAnimationFrame(raf)}
+    helpBtn.blur();
+    if(running&&!paused){
+      paused=true;running=false;cancelAnimationFrame(raf);
+      clearTimeout(attemptTimer);attemptTimer=0;heldMask=0;attemptMask=0;attemptAt=0;
+      bins.forEach((_,i)=>release(i));
+    }
+    overlayMode=paused?'help':'menu';
     message.textContent='Every variation. Press the colored buttons together for mixes.';
-    start.textContent=tut?'Restart tutorial':'Play';
+    start.textContent=paused?'Resume':'Play';
+    tutBtn.textContent=paused&&tut?'Restart tutorial':'Tutorial';
     overlay.style.display='grid';showRef();
   });
 
