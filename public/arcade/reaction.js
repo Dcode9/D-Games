@@ -19,7 +19,14 @@ ARCADE.define("reaction", (ctx) => {
   .rxn .hist b.hot{border-color:var(--lime-d);background:var(--lime)}`; document.head.appendChild(s); }
   const THRESH = [450, 420, 390, 360, 335, 310, 290, 270, 250, 230, 210, 190];
   const GRADE = (ms) => (ms < 210 ? "Lightning!" : ms < 280 ? "Quick!" : ms < 360 ? "Nice" : ms < 460 ? "Steady" : "Slow");
-  let level = ctx.level, target = THRESH[level - 1] || 190, attempt, times, falseStarts, state, t1, t2, goAt, best = ctx.store.get("best", null), dead = false;
+  let level = ctx.level, target = THRESH[level - 1] || 190, attempt, times, falseStarts, state, goAt, best = ctx.store.get("best", null), dead = false;
+  const timers = new Set();
+  function schedule(fn, ms) {
+    const id = setTimeout(() => { timers.delete(id); if (!dead) fn(); }, ms);
+    timers.add(id);
+    return id;
+  }
+  function clearTimers() { timers.forEach(clearTimeout); timers.clear(); }
   const wrap = document.createElement("div"); wrap.className = "rxn";
   wrap.innerHTML = `<div class="dots5" id="rxd"></div><div class="orb" id="rxo"><span id="rxs"></span></div><div class="hist" id="rxh"></div>`;
   ctx.board.appendChild(wrap);
@@ -29,23 +36,24 @@ ARCADE.define("reaction", (ctx) => {
   function drawHist() { hist.innerHTML = times.map((t) => `<b class="${t < target * 0.75 ? "hot" : ""}">${t}</b>`).join("") + (times.length ? `<b>avg ${Math.round(times.reduce((a, b) => a + b, 0) / times.length)}</b>` : ""); }
   function arm() {
     if (dead) return;
+    clearTimers();
     state = "wait"; orb.className = "orb wait"; label.textContent = "Wait for lime...";
     const delay = 900 + Math.random() * 2600;
     const fakes = level >= 5 ? (Math.random() < Math.min(0.75, 0.2 + level * 0.05) ? 1 : 0) : 0;
     let at = delay * 0.45;
-    t1 = setTimeout(function step() {
-      if (dead) return;
+    schedule(function step() {
       if (fakes && at < delay) {
         state = "fake"; orb.className = "orb fake"; label.textContent = "...";
         ctx.sfx("tap");
-        t2 = setTimeout(() => { if (dead) return; state = "wait"; orb.className = "orb wait"; label.textContent = "Wait for lime..."; }, 260);
+        schedule(() => { state = "wait"; orb.className = "orb wait"; label.textContent = "Wait for lime..."; }, 260);
       }
     }, at);
-    t2 = setTimeout(() => { if (dead) return; state = "go"; goAt = performance.now(); orb.className = "orb go"; label.textContent = "TAP!"; ctx.sfx("pop"); }, fakes ? delay + 420 : delay);
+    schedule(() => { state = "go"; goAt = performance.now(); orb.className = "orb go"; label.textContent = "TAP!"; ctx.sfx("pop"); }, fakes ? delay + 420 : delay);
   }
   function tap() {
     if (dead) return;
     if (state === "go") {
+      clearTimers();
       const ms = Math.round(performance.now() - goAt);
       times.push(ms); state = "idle";
       if (!best || ms < best) { best = ms; ctx.store.set("best", best); }
@@ -55,13 +63,14 @@ ARCADE.define("reaction", (ctx) => {
       drawDots(); drawHist();
       if (times.length >= 5) return finish();
       label.textContent = GRADE(ms); orb.className = "orb";
-      t1 = setTimeout(arm, 850);
+      schedule(arm, 850);
     } else if (state === "wait" || state === "fake") {
-      clearTimeout(t1); clearTimeout(t2);
+      const wasFake = state === "fake";
+      clearTimers();
       falseStarts++; state = "idle";
       ctx.sfx("bad"); ctx.hx("error");
-      orb.className = "orb early"; label.textContent = state === "fake" ? "Not that one!" : "Too soon!";
-      t1 = setTimeout(arm, 1100);
+      orb.className = "orb early"; label.textContent = wasFake ? "Not that one!" : "Too soon!";
+      schedule(arm, 1100);
     }
   }
   orb.addEventListener("pointerdown", (e) => { e.preventDefault(); tap(); });
@@ -85,5 +94,5 @@ ARCADE.define("reaction", (ctx) => {
   drawDots(); drawHist();
   ctx.say("5 taps, average " + target + "ms or better", (best ? "Your best ever: " + best + "ms. " : "") + (level >= 5 ? "Watch out for fake flashes!" : "Tap the moment the orb turns lime"));
   arm();
-  return { destroy() { dead = true; clearTimeout(t1); clearTimeout(t2); } };
+  return { destroy() { dead = true; clearTimers(); } };
 });
