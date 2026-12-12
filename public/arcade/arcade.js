@@ -134,38 +134,127 @@
       const b = document.createElement("button"); b.className = "btn"; b.textContent = "Try again"; b.onclick = () => start(g); dock.appendChild(b);
     }
   }
-  function intro(g, then) {
+  const FOCUSABLE_SEL = 'a[href],area[href],button:not([disabled]),input:not([disabled]):not([type="hidden"]),select:not([disabled]),textarea:not([disabled]),summary,iframe,[tabindex]:not([tabindex="-1"]),[contenteditable="true"]';
+  const isFocusable = (el) => {
+    if (!el || !el.isConnected || el.hasAttribute("disabled") || el.closest("[hidden],[inert]")) return false;
+    const details = el.closest("details");
+    if (details && !details.open && !el.closest("summary")) return false;
+    const s = getComputedStyle(el);
+    return s.display !== "none" && s.visibility !== "hidden" && el.getClientRects().length > 0;
+  };
+  const getFocusables = (root) => Array.from(root.querySelectorAll(FOCUSABLE_SEL)).filter(isFocusable);
+  let activeModal = null;
+  function setBgInert(on) {
+    const play = $("#play"), lobby = $("#lobby");
+    if (play) play.inert = on;
+    if (lobby) lobby.inert = on;
+  }
+  function openModal(el, opts) {
+    const prev = activeModal;
+    if (prev && prev.el !== el) prev.el.hidden = true;
+    const trigger = (opts && opts.trigger) || (prev && prev.trigger) || null;
+    activeModal = { el, trigger, onEscape: (opts && opts.onEscape) || null };
+    setBgInert(true);
+    el.hidden = false;
+    const focusables = getFocusables(el);
+    if (focusables.length) focusables[0].focus({ preventScroll: true });
+    else { if (!el.hasAttribute("tabindex")) el.setAttribute("tabindex", "-1"); el.focus({ preventScroll: true }); }
+  }
+  function closeModal(restoreFocus) {
+    if (!activeModal) {
+      $("#intro").hidden = true;
+      $("#setup").hidden = true;
+      setBgInert(false);
+      return;
+    }
+    const { el, trigger } = activeModal;
+    activeModal = null;
+    el.hidden = true;
+    setBgInert(false);
+    if (!restoreFocus) return;
+    if (trigger && isFocusable(trigger)) {
+      trigger.focus({ preventScroll: true });
+      return;
+    }
+    const play = $("#play");
+    const fallback = play && getFocusables(play)[0];
+    if (fallback) fallback.focus({ preventScroll: true });
+    else if (play) { if (!play.hasAttribute("tabindex")) play.setAttribute("tabindex", "-1"); play.focus({ preventScroll: true }); }
+  }
+  document.addEventListener("keydown", (e) => {
+    if (!activeModal) return;
+    if (e.key === "Escape" && activeModal.onEscape) {
+      e.preventDefault();
+      activeModal.onEscape();
+      return;
+    }
+    if (e.key !== "Tab") return;
+    const focusables = getFocusables(activeModal.el);
+    if (!focusables.length) {
+      e.preventDefault();
+      activeModal.el.focus({ preventScroll: true });
+      return;
+    }
+    const first = focusables[0], last = focusables[focusables.length - 1], active = document.activeElement;
+    if (e.shiftKey) {
+      if (active === first || !activeModal.el.contains(active)) { e.preventDefault(); last.focus({ preventScroll: true }); }
+    } else if (active === last || !activeModal.el.contains(active)) {
+      e.preventDefault(); first.focus({ preventScroll: true });
+    }
+  }, true);
+
+  function intro(g, then, opts) {
     const el = $("#intro"); $("#intro-art").style.setProperty("--c", g.c); $("#intro-art").style.setProperty("--d", g.d);
     $("#intro-art").innerHTML = g.art; $("#intro-title").textContent = g.title;
     $("#intro-steps").innerHTML = g.steps.map((s) => `<li>${s}</li>`).join("");
-    el.hidden = false;
-    $("#intro-go").onclick = () => { el.hidden = true; hx("tap"); then(); };
+    const dismiss = () => { closeModal(true); hx("tap"); then(); };
+    openModal(el, {
+      trigger: opts && opts.trigger,
+      onEscape: opts && opts.dismissible ? dismiss : null,
+    });
+    $("#intro-go").onclick = dismiss;
   }
   const DIFFS = [["Easy", 1], ["Medium", 3], ["Hard", 6], ["Expert", 9]];
-  function setup(g, then) {
+  function setup(g, then, opts) {
     const el = $("#setup"), cur = get(g.id, "level", 1), max = get(g.id, "max", 1); let pick = cur;
-    const draw = () => {
-      el.innerHTML = `<div class="intro-card"><h3>${g.title}</h3>` +
-        (max > 1 ? `<button class="btn big" id="su-cont" type="button">Continue &middot; Level ${cur}</button><p class="muted">Your best so far: Level ${max}</p>` : "") +
-        `<p class="lab">Choose difficulty</p><div class="seg" role="group" aria-label="Difficulty">${DIFFS.map(([n, l]) => `<button type="button" class="${pick === l ? "on" : ""}" data-l="${l}">${n}</button>`).join("")}</div>` +
-        `<p class="lab">Or start at any level</p><div class="step"><button type="button" id="su-m" aria-label="Lower level">&minus;</button><b>Level ${pick}</b><button type="button" id="su-p" aria-label="Higher level">+</button></div>` +
-        `<button class="btn ${max > 1 ? "alt" : ""} big" id="su-go" type="button">${max > 1 ? "Start at Level " + pick : "Play"}</button>` +
-        `<button type="button" class="btn alt small" id="su-snd" style="margin-top:12px">Sound: ${soundOn() ? "On" : "Off"}</button><details class="save"><summary>Progress saved on this device</summary><p class="muted">Back up your levels as a code and restore them on another device.</p><textarea id="su-code" rows="3" aria-label="Backup code" placeholder="Paste a backup code here"></textarea><div class="two"><button type="button" class="btn alt small" id="su-exp">Copy my code</button><button type="button" class="btn alt small" id="su-imp">Restore code</button></div><p id="su-msg" class="muted"></p></details></div>`;
-      el.querySelectorAll(".seg button").forEach((b) => (b.onclick = () => { pick = +b.dataset.l; hx("select"); draw(); }));
-      $("#su-m").onclick = () => { pick = Math.max(1, pick - 1); hx("tap"); draw(); };
-      $("#su-p").onclick = () => { pick = Math.min(MAXL, pick + 1); hx("tap"); draw(); };
-      const go = (l) => { set(g.id, "level", l); if (l > get(g.id, "max", 1)) set(g.id, "max", l); el.hidden = true; hx("tap"); then(); };
-      $("#su-go").onclick = () => go(pick);
-      if ($("#su-cont")) $("#su-cont").onclick = () => go(cur);
-      $("#su-snd").onclick = () => { try { localStorage.setItem("dg1p:sound", soundOn() ? "off" : "on"); } catch (e) {} hx("tap"); SFX.tap(); draw(); };
-      $("#su-exp").onclick = () => { const o = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith("dg1p:")) o[k] = localStorage.getItem(k); } const code = btoa(unescape(encodeURIComponent(JSON.stringify(o)))); $("#su-code").value = code; try { navigator.clipboard.writeText(code); $("#su-msg").textContent = "Copied. Keep it somewhere safe."; } catch (e) { $("#su-msg").textContent = "Select and copy the code above."; } };
-      $("#su-imp").onclick = () => { try { const o = JSON.parse(decodeURIComponent(escape(atob($("#su-code").value.trim())))); Object.keys(o).filter((k) => k.startsWith("dg1p:")).forEach((k) => localStorage.setItem(k, o[k])); $("#su-msg").textContent = "Restored."; setTimeout(() => { setup(g, then); }, 500); } catch (e) { $("#su-msg").textContent = "That code did not work."; } };
+    el.innerHTML = `<div class="intro-card"><h3 id="setup-title">${g.title}</h3>` +
+      (max > 1 ? `<button class="btn big" id="su-cont" type="button">Continue &middot; Level ${cur}</button><p class="muted">Your best so far: Level ${max}</p>` : "") +
+      `<p class="lab">Choose difficulty</p><div class="seg" role="group" aria-label="Difficulty">${DIFFS.map(([n, l]) => `<button type="button" class="${pick === l ? "on" : ""}" aria-pressed="${pick === l}" data-l="${l}">${n}</button>`).join("")}</div>` +
+      `<p class="lab">Or start at any level</p><div class="step"><button type="button" id="su-m" aria-label="Lower level">&minus;</button><b id="su-lv">Level ${pick}</b><button type="button" id="su-p" aria-label="Higher level">+</button></div>` +
+      `<button class="btn ${max > 1 ? "alt" : ""} big" id="su-go" type="button">${max > 1 ? "Start at Level " + pick : "Play"}</button>` +
+      `<button type="button" class="btn alt small" id="su-snd" aria-pressed="${soundOn()}" style="margin-top:12px">Sound: ${soundOn() ? "On" : "Off"}</button><details class="save"><summary>Progress saved on this device</summary><p class="muted">Back up your levels as a code and restore them on another device.</p><textarea id="su-code" rows="3" aria-label="Backup code" placeholder="Paste a backup code here"></textarea><div class="two"><button type="button" class="btn alt small" id="su-exp">Copy my code</button><button type="button" class="btn alt small" id="su-imp">Restore code</button></div><p id="su-msg" class="muted"></p></details></div>`;
+    const segBtns = Array.from(el.querySelectorAll(".seg button"));
+    const lvEl = $("#su-lv"), goBtn = $("#su-go"), sndBtn = $("#su-snd");
+    const sync = () => {
+      segBtns.forEach((b) => {
+        const active = +b.dataset.l === pick;
+        b.classList.toggle("on", active);
+        b.setAttribute("aria-pressed", String(active));
+      });
+      lvEl.textContent = "Level " + pick;
+      goBtn.textContent = max > 1 ? "Start at Level " + pick : "Play";
+      const on = soundOn();
+      sndBtn.textContent = "Sound: " + (on ? "On" : "Off");
+      sndBtn.setAttribute("aria-pressed", String(on));
     };
-    el.hidden = false; draw();
+    segBtns.forEach((b) => (b.onclick = () => { pick = +b.dataset.l; hx("select"); sync(); }));
+    $("#su-m").onclick = () => { pick = Math.max(1, pick - 1); hx("tap"); sync(); };
+    $("#su-p").onclick = () => { pick = Math.min(MAXL, pick + 1); hx("tap"); sync(); };
+    const go = (l) => { set(g.id, "level", l); if (l > get(g.id, "max", 1)) set(g.id, "max", l); closeModal(true); hx("tap"); then(); };
+    goBtn.onclick = () => go(pick);
+    if ($("#su-cont")) $("#su-cont").onclick = () => go(cur);
+    sndBtn.onclick = () => { try { localStorage.setItem("dg1p:sound", soundOn() ? "off" : "on"); } catch (e) {} hx("tap"); SFX.tap(); sync(); };
+    $("#su-exp").onclick = () => { const o = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith("dg1p:")) o[k] = localStorage.getItem(k); } const code = btoa(unescape(encodeURIComponent(JSON.stringify(o)))); $("#su-code").value = code; try { navigator.clipboard.writeText(code); $("#su-msg").textContent = "Copied. Keep it somewhere safe."; } catch (e) { $("#su-msg").textContent = "Select and copy the code above."; } };
+    $("#su-imp").onclick = () => { try { const o = JSON.parse(decodeURIComponent(escape(atob($("#su-code").value.trim())))); Object.keys(o).filter((k) => k.startsWith("dg1p:")).forEach((k) => localStorage.setItem(k, o[k])); $("#su-msg").textContent = "Restored."; setTimeout(() => { setup(g, then, opts); }, 500); } catch (e) { $("#su-msg").textContent = "That code did not work."; } };
+    openModal(el, {
+      trigger: opts && opts.trigger,
+      onEscape: opts && opts.dismissible ? () => { closeModal(true); hx("tap"); then(); } : null,
+    });
+    sync();
   }
   function route() {
     const id = location.hash.slice(1), g = CATALOG.find((x) => x.id === id);
-    $("#intro").hidden = true; $("#setup").hidden = true;
+    closeModal(false);
     if (!g) { if (EMBED) { parent.postMessage({ type: "dgames:home" }, location.origin); return; } token++; stop(); cur = null; show("lobby"); renderLobby(); return; }
     cur = g; show("play"); stop();
     $("#g-title").textContent = g.title;
@@ -174,8 +263,8 @@
   }
   $("#back").onclick = () => { if (EMBED) parent.postMessage({ type: "dgames:home" }, location.origin); else location.href = "/?section=1p"; };
   $("#g-restart").onclick = () => cur && start(cur);
-  $("#g-help").onclick = () => { if (!cur) return; token++; stop(); intro(cur, () => start(cur)); };
-  $("#g-level").onclick = () => { if (!cur) return; token++; stop(); setup(cur, () => start(cur)); };
+  $("#g-help").onclick = () => { if (!cur) return; token++; stop(); intro(cur, () => start(cur), { trigger: $("#g-help"), dismissible: true }); };
+  $("#g-level").onclick = () => { if (!cur) return; token++; stop(); setup(cur, () => start(cur), { trigger: $("#g-level"), dismissible: true }); };
   window.addEventListener("hashchange", route);
   route();
 })();

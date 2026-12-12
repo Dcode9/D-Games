@@ -151,4 +151,258 @@
   window.addEventListener("pagehide", () => window.clearInterval(meterTimer), {
     once: true,
   });
+
+  // Shared modal dialog focus manager for standalone game #overlay dialogs.
+  const initDialogFocusManager = () => {
+    const overlay = document.getElementById("overlay");
+    if (!overlay) return;
+
+    const FOCUSABLE_SELECTOR = [
+      "a[href]",
+      "area[href]",
+      "button:not([disabled])",
+      'input:not([disabled]):not([type="hidden"])',
+      "select:not([disabled])",
+      "textarea:not([disabled])",
+      "summary",
+      "iframe",
+      '[tabindex]:not([tabindex="-1"])',
+      '[contenteditable="true"]',
+    ].join(",");
+
+    const isElementFocusable = (el) => {
+      if (!el || !el.isConnected) return false;
+      if (el.hasAttribute("disabled")) return false;
+      if (el.closest("[hidden], [inert]")) return false;
+      const details = el.closest("details");
+      if (details && !details.open && !el.closest("summary")) return false;
+      const style = window.getComputedStyle(el);
+      if (style.display === "none" || style.visibility === "hidden") {
+        return false;
+      }
+      return el.getClientRects().length > 0;
+    };
+
+    const getFocusable = (container) =>
+      Array.from(container.querySelectorAll(FOCUSABLE_SELECTOR)).filter(
+        isElementFocusable,
+      );
+
+    const getPanel = () =>
+      overlay.querySelector(".panel") ||
+      overlay.querySelector('[role="dialog"]') ||
+      overlay.firstElementChild ||
+      overlay;
+
+    const ensureDialogSemantics = (panel) => {
+      if (!panel) return;
+      const role = panel.getAttribute("role");
+      if (role !== "dialog" && role !== "alertdialog") {
+        panel.setAttribute("role", "dialog");
+      }
+      panel.setAttribute("aria-modal", "true");
+
+      const labelledBy = (panel.getAttribute("aria-labelledby") || "").trim();
+      const hasValidLabel =
+        labelledBy.length > 0 &&
+        labelledBy.split(/\s+/).some((id) => Boolean(document.getElementById(id)));
+
+      if (!hasValidLabel) {
+        const heading = panel.querySelector("h1, h2, h3, h4, h5, h6");
+        if (heading) {
+          if (!heading.id) {
+            heading.id = document.getElementById("title")
+              ? "dg-dialog-title"
+              : "title";
+          }
+          panel.setAttribute("aria-labelledby", heading.id);
+        }
+      }
+    };
+
+    const isOverlayVisible = () => {
+      if (overlay.hidden) return false;
+      if (overlay.style.display === "none") return false;
+      const style = window.getComputedStyle(overlay);
+      return style.display !== "none" && style.visibility !== "hidden";
+    };
+
+    let isOpen = false;
+    let triggerEl = null;
+    let lastFocusedOutside = null;
+    const inertedSiblings = new Set();
+
+    const setSiblingsInert = () => {
+      for (const child of Array.from(document.body.children)) {
+        if (child === overlay) continue;
+        if (!child.inert) {
+          child.inert = true;
+          inertedSiblings.add(child);
+        }
+      }
+    };
+
+    const clearSiblingsInert = () => {
+      for (const child of inertedSiblings) {
+        if (child.isConnected) {
+          child.inert = false;
+        }
+      }
+      inertedSiblings.clear();
+    };
+
+    const focusInsideDialog = (panel) => {
+      const focusables = getFocusable(panel);
+      if (focusables.length > 0) {
+        focusables[0].focus({ preventScroll: true });
+        return;
+      }
+      if (!panel.hasAttribute("tabindex")) {
+        panel.setAttribute("tabindex", "-1");
+      }
+      panel.focus({ preventScroll: true });
+    };
+
+    const focusFallbackGameControl = () => {
+      const candidates = Array.from(
+        document.body.querySelectorAll(FOCUSABLE_SELECTOR),
+      ).filter(
+        (el) =>
+          !overlay.contains(el) &&
+          !root.contains(el) &&
+          isElementFocusable(el),
+      );
+      if (candidates.length > 0) {
+        candidates[0].focus({ preventScroll: true });
+        return;
+      }
+      const container =
+        document.querySelector(
+          "canvas, main, [role='main'], #stage, .ui, .stage",
+        ) || null;
+      if (container && !overlay.contains(container) && !root.contains(container)) {
+        if (!container.hasAttribute("tabindex")) {
+          container.setAttribute("tabindex", "-1");
+        }
+        container.focus({ preventScroll: true });
+      }
+    };
+
+    const openDialog = () => {
+      const panel = getPanel();
+      ensureDialogSemantics(panel);
+
+      const active = document.activeElement;
+      if (
+        active &&
+        active !== document.body &&
+        active !== document.documentElement &&
+        !overlay.contains(active)
+      ) {
+        triggerEl = active;
+      } else if (
+        lastFocusedOutside &&
+        lastFocusedOutside.isConnected &&
+        !overlay.contains(lastFocusedOutside)
+      ) {
+        triggerEl = lastFocusedOutside;
+      } else {
+        triggerEl = null;
+      }
+
+      isOpen = true;
+      setSiblingsInert();
+      focusInsideDialog(panel);
+    };
+
+    const closeDialog = () => {
+      isOpen = false;
+      clearSiblingsInert();
+
+      const target = triggerEl;
+      triggerEl = null;
+
+      if (
+        target &&
+        target !== document.body &&
+        target !== document.documentElement &&
+        !overlay.contains(target) &&
+        isElementFocusable(target)
+      ) {
+        target.focus({ preventScroll: true });
+      } else {
+        focusFallbackGameControl();
+      }
+    };
+
+    const syncState = () => {
+      const visible = isOverlayVisible();
+      if (visible && !isOpen) {
+        openDialog();
+      } else if (!visible && isOpen) {
+        closeDialog();
+      } else if (visible && isOpen) {
+        const panel = getPanel();
+        ensureDialogSemantics(panel);
+        setSiblingsInert();
+      }
+    };
+
+    document.addEventListener("focusin", (e) => {
+      if (
+        !isOpen &&
+        e.target instanceof Element &&
+        e.target !== document.body &&
+        e.target !== document.documentElement &&
+        !overlay.contains(e.target)
+      ) {
+        lastFocusedOutside = e.target;
+      }
+    });
+
+    document.addEventListener(
+      "keydown",
+      (e) => {
+        if (!isOpen || e.key !== "Tab") return;
+        const panel = getPanel();
+        const focusables = getFocusable(panel);
+        if (focusables.length === 0) {
+          e.preventDefault();
+          if (!panel.hasAttribute("tabindex")) {
+            panel.setAttribute("tabindex", "-1");
+          }
+          panel.focus({ preventScroll: true });
+          return;
+        }
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        const active = document.activeElement;
+        if (e.shiftKey) {
+          if (active === first || !panel.contains(active)) {
+            e.preventDefault();
+            last.focus({ preventScroll: true });
+          }
+        } else if (active === last || !panel.contains(active)) {
+          e.preventDefault();
+          first.focus({ preventScroll: true });
+        }
+      },
+      true,
+    );
+
+    const observer = new MutationObserver(() => {
+      syncState();
+    });
+    observer.observe(overlay, {
+      attributes: true,
+      attributeFilter: ["hidden", "style", "class"],
+    });
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", syncState, { once: true });
+    }
+    syncState();
+  };
+
+  initDialogFocusManager();
 })();
