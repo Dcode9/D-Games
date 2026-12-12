@@ -1,6 +1,8 @@
 import { TypeSafeClient, score } from "@typesafe-ai/sdk";
 
 export default async function handler(req, res) {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+
     if (req.method !== 'POST') return res.status(405).end();
 
     const { label } = req.body;
