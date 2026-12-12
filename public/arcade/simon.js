@@ -2,14 +2,15 @@ ARCADE.define("simon", (ctx) => {
   if (!document.getElementById("css-simon")) { const s = document.createElement("style"); s.id = "css-simon"; s.textContent = `
   .sim{display:flex;flex-direction:column;align-items:center;gap:12px;width:100%;touch-action:manipulation;-webkit-user-select:none;user-select:none}
   .sim .ring{position:relative;width:min(78vw,300px,calc(100dvh - 300px));aspect-ratio:1}
-  .sim .pad{position:absolute;width:48%;height:48%;border:4px solid rgba(0,0,0,.12);cursor:pointer;transition:filter .12s,transform .12s;opacity:.55}
+  .sim .pad{position:absolute;width:48%;height:48%;padding:0;border:4px solid rgba(0,0,0,.12);cursor:pointer;transition:filter .12s,transform .12s;opacity:.55}
+  .sim .pad:focus-visible{opacity:1}
   .sim .pad.p0{top:0;left:0;border-radius:100% 14px 14px 14px;background:var(--lime-d)}
   .sim .pad.p1{top:0;right:0;border-radius:14px 100% 14px 14px;background:var(--coral-d)}
   .sim .pad.p2{bottom:0;left:0;border-radius:14px 14px 14px 100%;background:var(--sky-d)}
   .sim .pad.p3{bottom:0;right:0;border-radius:14px 14px 100% 14px;background:var(--sun-d)}
   .sim .pad.lit{opacity:1;filter:brightness(1.3) saturate(1.2);transform:scale(1.05)}
   .sim .pad.tapok{opacity:1;transform:scale(.95)}
-  .sim .core{position:absolute;inset:27%;border-radius:50%;background:var(--surface);border:4px solid var(--line);display:grid;place-items:center;pointer-events:none;box-shadow:0 6px 0 var(--line)}
+  .sim .core{position:absolute;inset:27%;z-index:20;border-radius:50%;background:var(--surface);border:4px solid var(--line);display:grid;place-items:center;pointer-events:none;box-shadow:0 6px 0 var(--line)}
   .sim .core b{font-size:clamp(26px,8vw,38px);font-weight:900}
   .sim .core small{font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
   .sim .core .stack{display:flex;flex-direction:column;align-items:center;line-height:1.1}
@@ -19,16 +20,18 @@ ARCADE.define("simon", (ctx) => {
   const SPEED = (l) => Math.max(200, 520 - l * 26);
   let level = ctx.level, seq, pos, accepting, alive = true, best = ctx.store.get("bestchain", 0), timers = [];
   const wrap = document.createElement("div"); wrap.className = "sim";
-  wrap.innerHTML = `<div class="ring" id="sring">
-    <div class="pad p0" data-p="0" role="button" aria-label="Green pad"></div>
-    <div class="pad p1" data-p="1" role="button" aria-label="Red pad"></div>
-    <div class="pad p2" data-p="2" role="button" aria-label="Blue pad"></div>
-    <div class="pad p3" data-p="3" role="button" aria-label="Yellow pad"></div>
-    <div class="core"><div class="stack"><small>chain</small><b id="scn">0</b></div></div>
+  wrap.innerHTML = `<div class="ring" id="sring" role="group" aria-label="Simon pads">
+    <button type="button" class="pad p0" data-p="0" aria-label="Green pad, key 1"></button>
+    <button type="button" class="pad p1" data-p="1" aria-label="Red pad, key 2"></button>
+    <button type="button" class="pad p2" data-p="2" aria-label="Blue pad, key 3"></button>
+    <button type="button" class="pad p3" data-p="3" aria-label="Yellow pad, key 4"></button>
+    <div class="core" aria-hidden="true"><div class="stack"><small>chain</small><b id="scn">0</b></div></div>
   </div>`;
   ctx.board.appendChild(wrap);
+  const ring = wrap.querySelector("#sring");
   const pads = [...wrap.querySelectorAll(".pad")];
   ctx.setScore("Best " + best);
+  ctx.a11y.setHint(["<kbd>Arrows</kbd> to move", "<kbd>Enter</kbd>, <kbd>Space</kbd>, or <kbd>1</kbd>&ndash;<kbd>4</kbd> to press pad"]);
   const later = (fn, ms) => timers.push(setTimeout(() => { if (alive) fn(); }, ms));
   function lit(p, dur) {
     const e = pads[p]; e.classList.add("lit");
@@ -77,9 +80,23 @@ ARCADE.define("simon", (ctx) => {
       }
     }
   }
-  pads.forEach((e) => e.addEventListener("pointerdown", (ev) => { ev.preventDefault(); press(+e.dataset.p); }));
+  pads.forEach((e) => ctx.a11y.bindActivate(e, () => press(+e.dataset.p)));
+  const gridCtrl = ctx.a11y.rovingGrid(ring, { selector: ".pad", cols: 2 });
+  const onKey = (ev) => {
+    if (!alive || ev.altKey || ev.ctrlKey || ev.metaKey || ev.repeat) return;
+    const tag = ev.target && ev.target.tagName;
+    if (tag === "INPUT" || tag === "TEXTAREA") return;
+    if (!document.getElementById("setup").hidden || !document.getElementById("intro").hidden) return;
+    if (ev.key >= "1" && ev.key <= "4") {
+      ev.preventDefault();
+      const idx = +ev.key - 1;
+      gridCtrl.focus(idx);
+      press(idx);
+    }
+  };
+  window.addEventListener("keydown", onKey);
   seq = [(Math.random() * 4) | 0, (Math.random() * 4) | 0];
   pos = 0; accepting = false;
   playback();
-  return { destroy() { alive = false; timers.forEach(clearTimeout); } };
+  return { destroy() { alive = false; timers.forEach(clearTimeout); gridCtrl.destroy(); window.removeEventListener("keydown", onKey); } };
 });

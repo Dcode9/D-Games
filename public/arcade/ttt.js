@@ -2,8 +2,12 @@ ARCADE.define("tic-tac-toe", (ctx) => {
   const NS = "http://www.w3.org/2000/svg", L = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
   const NAMES = ["Rookie", "Sneaky", "Clever", "Sharp", "Mastermind"];
   if (!document.getElementById("css-ttt")) { const s = document.createElement("style"); s.id = "css-ttt"; s.textContent = `
-  .ttt{width:min(100%,calc(100dvh - 270px));aspect-ratio:1;touch-action:manipulation}
-  .ttt svg{width:100%;height:100%;overflow:visible}
+  .ttt{position:relative;width:min(100%,calc(100dvh - 270px));aspect-ratio:1;touch-action:manipulation}
+  .ttt svg{width:100%;height:100%;overflow:visible;display:block}
+  .ttt-ov{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:1.5%;padding:.75%}
+  .ttt-btn{background:transparent;border-radius:14px;padding:0;cursor:pointer;transition:background .12s}
+  .ttt-btn.free:hover,.ttt-btn.free:focus-visible{background:rgba(193,238,129,.28)}
+  .ttt-btn:not(.free){cursor:default}
   .ttt .gl{stroke:#b8b6a4;stroke-width:5;stroke-linecap:round;fill:none;stroke-dasharray:1;stroke-dashoffset:1;animation:tdraw .55s cubic-bezier(.3,.7,.2,1) forwards}
   .ttt .mk{fill:none;stroke-linecap:round;stroke-width:13;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .22s ease-out}
   .ttt .mk.in{stroke-dashoffset:0}.ttt .x{stroke:#4a3b86}.ttt .o{stroke:#d4755d}
@@ -21,7 +25,12 @@ ARCADE.define("tic-tac-toe", (ctx) => {
   @keyframes tdot{0%,100%{transform:translateY(0);opacity:.4}50%{transform:translateY(-4px);opacity:1}}
   @keyframes tguide{50%{fill:rgba(193,238,129,.1)}}`; document.head.appendChild(s); }
   const el = (t, a, p) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); (p || svg).appendChild(e); return e; };
-  const wrap = document.createElement("div"); wrap.className = "ttt"; const svg = document.createElementNS(NS, "svg"); svg.setAttribute("viewBox", "0 0 300 300"); wrap.appendChild(svg); ctx.board.appendChild(wrap);
+  const wrap = document.createElement("div"); wrap.className = "ttt";
+  const svg = document.createElementNS(NS, "svg"); svg.setAttribute("viewBox", "0 0 300 300"); svg.setAttribute("aria-hidden", "true");
+  const ov = document.createElement("div"); ov.className = "ttt-ov"; ov.setAttribute("role", "group"); ov.setAttribute("aria-label", "Tic Tac Toe board");
+  wrap.appendChild(svg); wrap.appendChild(ov); ctx.board.appendChild(wrap);
+  ctx.a11y.setHint(["<kbd>Arrows</kbd> to move", "<kbd>Enter</kbd> or <kbd>Space</kbd> to place X"]);
+  const gridCtrl = ctx.a11y.rovingGrid(ov, { selector: ".ttt-btn", cols: 3 });
   let b, over, lock, level = ctx.level, tally = { w: 0, d: 0, l: 0 }, first = !ctx.store.get("done", false), marks = [], t1, t2;
   const j = () => (Math.random() - 0.5) * 4, C = (i) => [50 + (i % 3) * 100, 50 + ((i / 3) | 0) * 100];
   const win = (p, s) => L.find((l) => l.every((i) => s[i] === p)), free = (s) => s.map((v, i) => (v ? -1 : i)).filter((i) => i >= 0);
@@ -32,12 +41,22 @@ ARCADE.define("tic-tac-toe", (ctx) => {
     if (Math.random() < smart) return b.filter(Boolean).length <= 1 && Math.random() < 0.5 ? f[(Math.random() * f.length) | 0] : best(b.slice());
     const w = tactic("O", b); if (w >= 0 && level > 1) return w; return f[(Math.random() * f.length) | 0]; }
   function score() { ctx.dock.innerHTML = `<div class="tscore"><span id="s1">You ${tally.w}</span><span id="s2">Draws ${tally.d}</span><span id="s3">${NAMES[Math.min(level - 1, 4)]} ${tally.l}</span></div><div class="msg" id="tm"></div><div class="sub" id="ts"></div>`; }
-  const say = (m, s, dots) => { const a = ctx.dock.querySelector("#tm"); if (!a) return; a.innerHTML = m + (dots ? ' <span class="dots"><i></i><i></i><i></i></span>' : ""); ctx.dock.querySelector("#ts").textContent = s || ""; };
-  function draw() { svg.innerHTML = ""; marks = [];
+  const say = (m, s, dots) => { const a = ctx.dock.querySelector("#tm"); if (!a) return; a.innerHTML = m + (dots ? ' <span class="dots"><i></i><i></i><i></i></span>' : ""); ctx.dock.querySelector("#ts").textContent = s || ""; if (m) ctx.a11y.announce(m); };
+  const cellLabel = (i, val) => "Row " + (((i / 3) | 0) + 1) + " column " + ((i % 3) + 1) + ", " + (val || "empty");
+  function draw() { svg.innerHTML = ""; ov.innerHTML = ""; marks = [];
     [[100, 22, 100, 278], [200, 22, 200, 278], [22, 100, 278, 100], [22, 200, 278, 200]].forEach(([x1, y1, x2, y2], k) => { const p = el("path", { d: `M${x1 + j()} ${y1 + j()} L${x2 + j()} ${y2 + j()}`, pathLength: 1, class: "gl" }); p.style.animationDelay = k * 70 + "ms"; });
-    for (let i = 0; i < 9; i++) { const [cx, cy] = C(i); const g = el("g", { "data-i": i }); const r = el("rect", { x: cx - 48, y: cy - 48, width: 96, height: 96, rx: 14, class: "cell free" }, g); r.addEventListener("pointerdown", (e) => { e.preventDefault(); play(i); });
-      const gh = el("g", { class: "ghost" }, g); el("path", { d: `M${cx - 22} ${cy - 22}L${cx + 22} ${cy + 22}M${cx + 22} ${cy - 22}L${cx - 22} ${cy + 22}`, fill: "none" }, gh); marks[i] = { g, r }; } }
-  function mark(i, p) { const [cx, cy] = C(i), g = marks[i].g; marks[i].r.classList.remove("free"); const grp = el("g", { class: "pop", style: `transform-origin:${cx}px ${cy}px` }, g); marks[i].m = grp;
+    for (let i = 0; i < 9; i++) { const [cx, cy] = C(i); const g = el("g", { "data-i": i }); const r = el("rect", { x: cx - 48, y: cy - 48, width: 96, height: 96, rx: 14, class: "cell free" }, g);
+      const gh = el("g", { class: "ghost" }, g); el("path", { d: `M${cx - 22} ${cy - 22}L${cx + 22} ${cy + 22}M${cx + 22} ${cy - 22}L${cx - 22} ${cy + 22}`, fill: "none" }, gh);
+      const btn = document.createElement("button"); btn.type = "button"; btn.className = "ttt-btn free"; btn.dataset.i = i; btn.setAttribute("aria-label", cellLabel(i, null));
+      const showGhost = () => { if (!over && !lock && !b[i]) gh.style.opacity = ".2"; };
+      const hideGhost = () => { gh.style.opacity = ""; };
+      btn.addEventListener("pointerenter", showGhost); btn.addEventListener("pointerleave", hideGhost);
+      btn.addEventListener("focus", showGhost); btn.addEventListener("blur", hideGhost);
+      ctx.a11y.bindActivate(btn, () => play(i));
+      ov.appendChild(btn);
+      marks[i] = { g, r, gh, btn }; }
+    gridCtrl.refresh(0); }
+  function mark(i, p) { const [cx, cy] = C(i), g = marks[i].g; marks[i].r.classList.remove("free"); marks[i].btn.classList.remove("free"); marks[i].gh.style.opacity = ""; marks[i].btn.setAttribute("aria-label", cellLabel(i, p)); const grp = el("g", { class: "pop", style: `transform-origin:${cx}px ${cy}px` }, g); marks[i].m = grp;
     if (p === "X") { const a = el("path", { d: `M${cx - 24 + j()} ${cy - 24 + j()} L${cx + 24 + j()} ${cy + 24 + j()}`, pathLength: 1, class: "mk x" }, grp), c = el("path", { d: `M${cx + 24 + j()} ${cy - 24 + j()} L${cx - 24 + j()} ${cy + 24 + j()}`, pathLength: 1, class: "mk x" }, grp); c.style.transitionDelay = ".16s"; requestAnimationFrame(() => requestAnimationFrame(() => { a.classList.add("in"); c.classList.add("in"); })); }
     else { const o = el("circle", { cx: cx + j() / 2, cy: cy + j() / 2, r: 27, pathLength: 1, class: "mk o", transform: `rotate(-90 ${cx} ${cy})` }, grp); o.style.transitionDuration = ".32s"; requestAnimationFrame(() => requestAnimationFrame(() => o.classList.add("in"))); } }
   function end() { over = true; const w = win("X", b) || win("O", b);
@@ -53,5 +72,5 @@ ARCADE.define("tic-tac-toe", (ctx) => {
   function reset() { clearTimeout(t1); clearTimeout(t2); b = Array(9).fill(null); over = false; lock = false; draw(); score(); ctx.dock.querySelector("#s1").classList.add("on"); say("Your move", "You are X. Tap a square.");
     if (first && level <= 1) { const [cx, cy] = C(4); el("rect", { x: cx - 44, y: cy - 44, width: 88, height: 88, rx: 14, class: "gd", "pointer-events": "none" }); } }
   ctx.setScore("0 wins"); reset();
-  return { destroy() { clearTimeout(t1); clearTimeout(t2); } };
+  return { destroy() { clearTimeout(t1); clearTimeout(t2); gridCtrl.destroy(); } };
 });

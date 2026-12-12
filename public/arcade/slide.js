@@ -1,7 +1,7 @@
 ARCADE.define("slide", (ctx) => {
   if (!document.getElementById("css-slide")) { const s = document.createElement("style"); s.id = "css-slide"; s.textContent = `
   .slp{position:relative;width:min(100%,calc(100dvh - 290px));aspect-ratio:1;touch-action:manipulation;-webkit-user-select:none;user-select:none}
-  .slp .tl{position:absolute;display:grid;place-items:center;border-radius:14px;background:var(--surface);border:3px solid var(--line);box-shadow:0 4px 0 var(--line);font-weight:900;color:var(--ink);transition:left .15s cubic-bezier(.25,.8,.3,1),top .15s cubic-bezier(.25,.8,.3,1),transform .06s,background .2s,border-color .2s;cursor:pointer}
+  .slp .tl{position:absolute;display:grid;place-items:center;padding:0;border-radius:14px;background:var(--surface);border:3px solid var(--line);box-shadow:0 4px 0 var(--line);font-weight:900;color:var(--ink);transition:left .15s cubic-bezier(.25,.8,.3,1),top .15s cubic-bezier(.25,.8,.3,1),transform .06s,background .2s,border-color .2s;cursor:pointer}
   .slp .tl:active{transform:scale(.96)}
   .slp .tl.home{border-color:var(--lime-d);background:var(--lime)}
   .slp .tl.deal{animation:slpin .3s cubic-bezier(.3,1.5,.4,1) both}
@@ -16,12 +16,40 @@ ARCADE.define("slide", (ctx) => {
   let best = ctx.store.get("best" + N, null);
   const els = {};
   const wrap = document.createElement("div");
-  wrap.innerHTML = `<div class="slphud"><span>Moves <b id="slm">0</b></span><span>Time <b id="slt">0:00</b></span><span>Par <b id="slp2"></b></span>${best ? `<span>Best <b>${best}</b></span>` : ""}</div><div class="slp" id="slb"></div>`;
+  wrap.innerHTML = `<div class="slphud"><span>Moves <b id="slm">0</b></span><span>Time <b id="slt">0:00</b></span><span>Par <b id="slp2"></b></span>${best ? `<span>Best <b>${best}</b></span>` : ""}</div><div class="slp" id="slb" role="group" aria-label="${N} by ${N} Slide Puzzle board"></div>`;
   ctx.board.appendChild(wrap);
   const boardEl = wrap.querySelector("#slb");
   const par = Math.round(cfg.sh * 1.35);
   wrap.querySelector("#slp2").textContent = par;
   ctx.setScore(N + "x" + N);
+  ctx.a11y.setHint(["<kbd>Arrows</kbd> to move", "<kbd>Enter</kbd> or <kbd>Space</kbd> to slide tile"]);
+  const gridCtrl = ctx.a11y.rovingGrid(boardEl, {
+    selector: ".tl",
+    rows() {
+      if (!tiles) return [];
+      const out = [];
+      for (let r = 0; r < N; r++) {
+        const row = [];
+        for (let c = 0; c < N; c++) {
+          const v = tiles[r * N + c];
+          if (v && els[v]) row.push(els[v]);
+        }
+        if (row.length) out.push(row);
+      }
+      return out;
+    },
+  });
+  function updateLabels() {
+    const adj = new Set(neighbors(blank));
+    tiles.forEach((v, i) => {
+      if (v === 0 || !els[v]) return;
+      const r = ((i / N) | 0) + 1, c = (i % N) + 1;
+      const parts = ["Tile " + v, "row " + r + " column " + c];
+      if (adj.has(i)) parts.push("next to gap");
+      if (v === i + 1) parts.push("in place");
+      els[v].setAttribute("aria-label", parts.join(", "));
+    });
+  }
   function pos(i) { const gap = 7, w = (boardEl.clientWidth - gap * (N - 1)) / N; return { x: (i % N) * (w + gap), y: ((i / N) | 0) * (w + gap), w }; }
   function place(v, i) { const { x, y } = pos(i); const e = els[v]; e.style.left = x + "px"; e.style.top = y + "px"; e.classList.toggle("home", v === i + 1); }
   function build() {
@@ -29,12 +57,14 @@ ARCADE.define("slide", (ctx) => {
     tiles.forEach((v, i) => {
       if (v === 0) return;
       const { x, y, w } = pos(i);
-      const e = document.createElement("div"); e.className = "tl deal";
+      const e = document.createElement("button"); e.type = "button"; e.className = "tl deal";
       e.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${w}px;font-size:${w * 0.4}px;animation-delay:${i * 28}ms`;
       e.textContent = v;
-      e.addEventListener("pointerdown", (ev) => { ev.preventDefault(); tapTile(v); });
+      ctx.a11y.bindActivate(e, () => tapTile(v));
       boardEl.appendChild(e); els[v] = e;
     });
+    updateLabels();
+    gridCtrl.refresh(0);
     wrap.querySelector("#slm").textContent = moves;
   }
   function neighbors(i) { const x = i % N, y = (i / N) | 0, out = []; if (x > 0) out.push(i - 1); if (x < N - 1) out.push(i + 1); if (y > 0) out.push(i - N); if (y < N - 1) out.push(i + N); return out; }
@@ -51,11 +81,14 @@ ARCADE.define("slide", (ctx) => {
   function tapTile(v) {
     if (over) return;
     const i = tiles.indexOf(v);
-    if (!neighbors(blank).includes(i)) { ctx.sfx("tap"); return; }
+    if (!neighbors(blank).includes(i)) { ctx.sfx("tap"); ctx.a11y.announce("Tile " + v + " is not next to the gap"); return; }
+    const dest = blank;
     tiles[blank] = v; tiles[i] = 0; blank = i; moves++;
     wrap.querySelector("#slm").textContent = moves;
     ctx.sfx("place"); ctx.hx("tap");
-    place(v, blank);
+    place(v, dest);
+    updateLabels();
+    ctx.a11y.announce("Moved tile " + v + " to row " + (((dest / N) | 0) + 1) + " column " + ((dest % N) + 1));
     if (tiles.every((x, idx) => x === (idx + 1) % (N * N))) win();
   }
   function win() {
@@ -77,5 +110,5 @@ ARCADE.define("slide", (ctx) => {
   shuffle(); moves = 0; over = false; build();
   ctx.say("Slide tiles into order, 1 to " + (N * N - 1), "Tap a tile next to the gap. Par: " + par + " moves");
   t0 = Date.now(); timerIv = setInterval(tick, 1000);
-  return { destroy() { clearInterval(timerIv); timers.forEach(clearTimeout); } };
+  return { destroy() { clearInterval(timerIv); timers.forEach(clearTimeout); gridCtrl.destroy(); } };
 });

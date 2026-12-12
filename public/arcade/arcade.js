@@ -85,9 +85,200 @@
   }
 
   let cur = null, curDef = null, token = 0;
-  const board = $("#board"), dock = $("#dock");
+  const board = $("#board"), dock = $("#dock-body"), kbHint = $("#kb-hint"), srLive = $("#sr-live"), playScreen = $("#play");
+  function syncKbFocus() {
+    const ae = document.activeElement;
+    const on = !!(ae && board.contains(ae) && ae.matches && ae.matches(":focus-visible"));
+    playScreen.classList.toggle("kb-focus", on);
+  }
+  board.addEventListener("focusin", () => requestAnimationFrame(syncKbFocus));
+  board.addEventListener("focusout", () => requestAnimationFrame(syncKbFocus));
+  document.addEventListener("keydown", () => requestAnimationFrame(syncKbFocus), true);
+  document.addEventListener("pointerdown", () => {
+    playScreen.classList.remove("kb-focus");
+    const ae = document.activeElement;
+    if (ae && board.contains(ae) && ae.matches && ae.matches(":focus-visible")) ae.blur();
+  }, true);
+
+  let announceRaf = 0;
+  function announce(msg) {
+    if (!srLive || !msg) return;
+    const text = String(msg).replace(/<[^>]*>/g, "").trim();
+    if (!text) return;
+    cancelAnimationFrame(announceRaf);
+    srLive.textContent = "";
+    announceRaf = requestAnimationFrame(() => { srLive.textContent = text; });
+  }
+  function setHint(segments) {
+    if (!kbHint) return;
+    if (!segments || !segments.length) { kbHint.innerHTML = ""; return; }
+    kbHint.innerHTML = segments.map((seg) => `<span>${seg}</span>`).join('<span aria-hidden="true">&middot;</span>');
+  }
+  function bindActivate(el, onPrimary, onSecondary, opts) {
+    let lastHandled = 0, lp = null;
+    const longPress = opts && opts.longPress ? opts.longPress : 0;
+    const clearLp = () => { if (lp) { clearTimeout(lp); lp = null; } };
+    const onPointerDown = (e) => {
+      if (el.disabled) return;
+      if (e.button === 2 && onSecondary) {
+        e.preventDefault();
+        lastHandled = performance.now();
+        onSecondary(e);
+        return;
+      }
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      e.preventDefault();
+      lastHandled = performance.now();
+      if (onSecondary && longPress > 0) {
+        clearLp();
+        lp = setTimeout(() => { lp = null; lastHandled = performance.now(); onSecondary(e); }, longPress);
+      } else {
+        onPrimary(e);
+      }
+    };
+    const onPointerUp = (e) => {
+      if (lp) { clearLp(); lastHandled = performance.now(); onPrimary(e); }
+    };
+    const onContextMenu = (e) => {
+      if (!onSecondary) return;
+      e.preventDefault();
+      if (performance.now() - lastHandled < 400) return;
+      lastHandled = performance.now();
+      onSecondary(e);
+    };
+    const onKeyDown = (e) => {
+      if (el.disabled || e.altKey || e.ctrlKey || e.metaKey) return;
+      if (e.key === "Enter" || e.key === " ") {
+        if (e.repeat) return;
+        e.preventDefault();
+        lastHandled = performance.now();
+        onPrimary(e);
+      } else if (onSecondary && (e.key === "f" || e.key === "F" || e.key === "ContextMenu")) {
+        if (e.repeat) return;
+        e.preventDefault();
+        lastHandled = performance.now();
+        onSecondary(e);
+      }
+    };
+    const onClick = (e) => {
+      if (el.disabled) return;
+      if (performance.now() - lastHandled < 600) return;
+      onPrimary(e);
+    };
+    el.addEventListener("pointerdown", onPointerDown);
+    if (onSecondary && longPress > 0) {
+      el.addEventListener("pointerup", onPointerUp);
+      el.addEventListener("pointerleave", clearLp);
+      el.addEventListener("pointercancel", clearLp);
+    }
+    if (onSecondary) el.addEventListener("contextmenu", onContextMenu);
+    el.addEventListener("keydown", onKeyDown);
+    el.addEventListener("click", onClick);
+    return () => {
+      clearLp();
+      el.removeEventListener("pointerdown", onPointerDown);
+      el.removeEventListener("pointerup", onPointerUp);
+      el.removeEventListener("pointerleave", clearLp);
+      el.removeEventListener("pointercancel", clearLp);
+      el.removeEventListener("contextmenu", onContextMenu);
+      el.removeEventListener("keydown", onKeyDown);
+      el.removeEventListener("click", onClick);
+    };
+  }
+  function rovingGrid(container, opts) {
+    const o = opts || {};
+    const sel = o.selector || "button";
+    let activeEl = null;
+    const getRows = () => {
+      if (typeof o.rows === "function") return o.rows().filter((r) => r && r.length);
+      const items = [...container.querySelectorAll(sel)];
+      if (!items.length) return [];
+      const cols = Math.max(1, o.cols || items.length);
+      const rows = [];
+      for (let i = 0; i < items.length; i += cols) rows.push(items.slice(i, i + cols));
+      return rows;
+    };
+    const getFlat = () => getRows().flat();
+    const setActive = (el) => {
+      const items = getFlat();
+      if (!items.length) return null;
+      const target = items.includes(el) ? el : items[0];
+      items.forEach((it) => it.setAttribute("tabindex", it === target ? "0" : "-1"));
+      activeEl = target;
+      return target;
+    };
+    const findRC = (rows, el) => {
+      for (let r = 0; r < rows.length; r++) {
+        const c = rows[r].indexOf(el);
+        if (c >= 0) return [r, c];
+      }
+      return [0, 0];
+    };
+    const onFocusIn = (e) => {
+      const item = e.target && e.target.closest ? e.target.closest(sel) : null;
+      if (item && container.contains(item)) setActive(item);
+    };
+    const onKeyDown = (e) => {
+      if (e.altKey || e.metaKey) return;
+      const key = e.key;
+      if (!["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Home", "End"].includes(key)) return;
+      const rows = getRows();
+      if (!rows.length) return;
+      const curItem = (e.target && e.target.closest ? e.target.closest(sel) : null) || activeEl || rows[0][0];
+      let [r, c] = findRC(rows, curItem);
+      if (key === "ArrowRight") {
+        c = Math.min(rows[r].length - 1, c + 1);
+      } else if (key === "ArrowLeft") {
+        c = Math.max(0, c - 1);
+      } else if (key === "ArrowDown") {
+        if (r < rows.length - 1) { r++; c = Math.min(rows[r].length - 1, c); }
+      } else if (key === "ArrowUp") {
+        if (r > 0) { r--; c = Math.min(rows[r].length - 1, c); }
+      } else if (key === "Home") {
+        if (e.ctrlKey) { r = 0; c = 0; } else { c = 0; }
+      } else if (key === "End") {
+        if (e.ctrlKey) { r = rows.length - 1; c = rows[r].length - 1; } else { c = rows[r].length - 1; }
+      }
+      e.preventDefault();
+      const next = rows[r][c];
+      if (next) {
+        setActive(next);
+        next.focus();
+        if (o.onFocus) o.onFocus(next, r, c);
+      }
+    };
+    container.addEventListener("focusin", onFocusIn);
+    container.addEventListener("keydown", onKeyDown);
+    const refresh = (idx) => {
+      const items = getFlat();
+      if (!items.length) return;
+      let target = null;
+      if (typeof idx === "number") target = items[Math.max(0, Math.min(items.length - 1, idx))];
+      else if (activeEl && items.includes(activeEl)) target = activeEl;
+      else target = items[Math.max(0, Math.min(items.length - 1, o.initialIndex || 0))];
+      setActive(target);
+    };
+    const focus = (idx) => {
+      const items = getFlat();
+      if (!items.length) return;
+      const target = typeof idx === "number" ? items[Math.max(0, Math.min(items.length - 1, idx))] : (activeEl && items.includes(activeEl) ? activeEl : items[0]);
+      setActive(target);
+      target && target.focus();
+    };
+    refresh(o.initialIndex || 0);
+    return {
+      refresh,
+      focus,
+      destroy() {
+        container.removeEventListener("focusin", onFocusIn);
+        container.removeEventListener("keydown", onKeyDown);
+      },
+    };
+  }
+  const A11Y = { bindActivate, rovingGrid, announce, setHint };
+
   function show(which) { $("#lobby").classList.toggle("is-active", which === "lobby"); $("#play").classList.toggle("is-active", which === "play"); }
-  function stop() { if (curDef && curDef.destroy) { try { curDef.destroy(); } catch (e) {} } curDef = null; board.innerHTML = ""; dock.innerHTML = ""; }
+  function stop() { if (curDef && curDef.destroy) { try { curDef.destroy(); } catch (e) {} } curDef = null; board.innerHTML = ""; dock.innerHTML = ""; setHint([]); playScreen.classList.remove("kb-focus"); }
   function progress(p) { const lb = $("#loadbar"); lb.hidden = p >= 1; lb.firstElementChild.style.width = p * 100 + "%"; }
   function loadScript(file) {
     return new Promise((res, rej) => {
@@ -97,15 +288,16 @@
   }
   function ctxFor(g) {
     const ctx = {
-      id: g.id, board, dock, hx, fx: FX, sfx: (n) => { const f = SFX[n]; f && f(); },
+      id: g.id, board, dock, hx, fx: FX, a11y: A11Y, sfx: (n) => { const f = SFX[n]; f && f(); },
       level: get(g.id, "level", 1),
       setLevel(n) { ctx.level = n; set(g.id, "level", n); if (n > get(g.id, "max", 1)) set(g.id, "max", n); $("#g-level").textContent = "Lv " + n; },
       jump(d) { const n = Math.max(1, Math.min(MAXL, get(g.id, "level", 1) + d)); set(g.id, "level", n); if (n > get(g.id, "max", 1)) set(g.id, "max", n); hx("tap"); start(g); },
       setScore(t) { $("#g-score").textContent = t; },
       store: { get: (k, d) => get(g.id, k, d), set: (k, v) => set(g.id, k, v) },
-      say(msg, sub) { dock.innerHTML = `<div class="msg">${msg}</div>${sub ? `<div class="sub">${sub}</div>` : ""}`; },
+      say(msg, sub, opts) { dock.innerHTML = `<div class="msg">${msg}</div>${sub ? `<div class="sub">${sub}</div>` : ""}`; if (!(opts && opts.quiet)) announce(msg); },
       actions(msg, sub, btns) {
-        ctx.say(msg, sub);
+        ctx.say(msg, sub, { quiet: true });
+        announce(msg + (sub ? ". " + sub : ""));
         const row = document.createElement("div"); row.className = "lvlrow";
         [["\u25BC Easier", -1], ["\u25B2 Harder", 1]].forEach(([t, d]) => { const e = document.createElement("button"); e.type = "button"; e.className = "btn alt small"; e.textContent = t; e.setAttribute("aria-label", d > 0 ? "Skip to a harder level" : "Go to an easier level"); e.onclick = () => ctx.jump(d); row.appendChild(e); });
         btns.forEach((b) => { const e = document.createElement("button"); e.type = "button"; e.className = "btn" + (b.alt ? " alt" : ""); e.textContent = b.label; e.onclick = () => { hx("tap"); b.fn(); }; dock.appendChild(e); });
