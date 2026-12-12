@@ -128,8 +128,50 @@ const server = http.createServer((req, res) => {
         path: path.join(artifacts, "mobile-viewport.png"),
       });
   }
+  for (const viewport of [
+    { width: 1280, height: 800 },
+    { width: 1024, height: 768 },
+  ]) {
+    await page.setViewportSize(viewport);
+    await page.goto("http://localhost:8123");
+    const sidebarMetrics = await page.evaluate(() => {
+      const sidebar = document.querySelector(".dg-sidebar");
+      const multi = document.querySelector('.dg-sidebar [data-players="multi"]');
+      const verse = document.querySelector(".dg-sidebar .dg-verse-link");
+      const style = getComputedStyle(sidebar);
+      const multiRect = multi.getBoundingClientRect();
+      const verseRect = verse.getBoundingClientRect();
+      return {
+        overflowY: style.overflowY,
+        overscrollBehavior: style.overscrollBehavior,
+        scrollHeight: sidebar.scrollHeight,
+        clientHeight: sidebar.clientHeight,
+        multiTop: multiRect.top,
+        multiBottom: multiRect.bottom,
+        verseTop: verseRect.top,
+        verseBottom: verseRect.bottom,
+        innerHeight: window.innerHeight,
+      };
+    });
+    assert.equal(sidebarMetrics.overflowY, "auto");
+    assert.equal(sidebarMetrics.overscrollBehavior, "contain");
+    assert.ok(
+      sidebarMetrics.scrollHeight <= sidebarMetrics.clientHeight,
+      `Expected .dg-sidebar to fit without vertical overflow at ${viewport.width}x${viewport.height}, got scrollHeight=${sidebarMetrics.scrollHeight} clientHeight=${sidebarMetrics.clientHeight}`,
+    );
+    assert.ok(
+      sidebarMetrics.multiTop >= 0 &&
+        sidebarMetrics.multiBottom <= sidebarMetrics.innerHeight,
+      `Expected [data-players="multi"] inside viewport at ${viewport.width}x${viewport.height}, got top=${sidebarMetrics.multiTop} bottom=${sidebarMetrics.multiBottom} innerHeight=${sidebarMetrics.innerHeight}`,
+    );
+    assert.ok(
+      sidebarMetrics.verseTop >= 0 &&
+        sidebarMetrics.verseBottom <= sidebarMetrics.innerHeight,
+      `Expected .dg-verse-link inside viewport at ${viewport.width}x${viewport.height}, got top=${sidebarMetrics.verseTop} bottom=${sidebarMetrics.verseBottom} innerHeight=${sidebarMetrics.innerHeight}`,
+    );
+  }
   console.log(
-    "PASS: catalog, search/empty/reset, collections, saved persistence/corruption, all player routes, iframe teardown, 4 responsive widths",
+    "PASS: catalog, search/empty/reset, collections, saved persistence/corruption, all player routes, iframe teardown, 4 responsive widths, desktop sidebar fit",
   );
   await b.close();
   server.close();

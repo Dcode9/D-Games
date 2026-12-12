@@ -62,16 +62,18 @@ a {
   height: 100svh;
   display: flex;
   flex-direction: column;
-  padding: 32px 22px;
+  padding: 20px 22px;
   border-right: 1px solid var(--line);
   background: #efeee5;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 .dg-brand {
   display: flex;
   gap: 10px;
   align-items: center;
   text-decoration: none;
-  margin-bottom: 44px;
+  margin-bottom: 24px;
 }
 .dg-brand-mark {
   display: grid;
@@ -93,13 +95,13 @@ a {
 .dg-sidebar-nav,
 .dg-sidebar-filters {
   display: grid;
-  gap: 7px;
+  gap: 4px;
 }
 .dg-nav-item {
   display: flex;
   align-items: center;
   gap: 12px;
-  min-height: 46px;
+  min-height: 40px;
   padding: 0 14px;
   background: none;
   border-radius: 13px;
@@ -131,7 +133,7 @@ a {
 .dg-sidebar-divider {
   height: 1px;
   background: var(--line);
-  margin: 27px 0;
+  margin: 16px 0;
 }
 .dg-sidebar-label {
   text-transform: uppercase;
@@ -139,11 +141,12 @@ a {
   font-size: 10px;
   font-weight: 750;
   color: var(--muted);
+  margin: 12px 0 6px;
 }
 .dg-filter {
   background: none;
   text-align: left;
-  padding: 8px 14px;
+  padding: 6px 14px;
   color: var(--muted);
   border-radius: 9px;
 }
@@ -153,6 +156,7 @@ a {
 }
 .dg-sidebar-spacer {
   flex: 1;
+  min-height: 12px;
 }
 .dg-verse-link {
   text-decoration: none;
@@ -677,7 +681,7 @@ a {
     grid-template-columns: 175px minmax(0, 1fr);
   }
   .dg-sidebar {
-    padding: 26px 15px;
+    padding: 18px 15px;
   }
   .dg-content {
     padding: 28px 25px 60px;
