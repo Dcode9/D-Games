@@ -213,6 +213,17 @@
       time: "2–6 min",
     },
     {
+      id: "basket-random",
+      title: "Basket Random",
+      category: "arcade",
+      genre: "Sports",
+      tag: "1–2 Players",
+      desc: "One-button 2v2 ragdoll basketball where every basket randomizes the court, ball, and physics.",
+      img: "/assets/covers/basket-random.svg",
+      url: "/basket-random/",
+      time: "2–5 min",
+    },
+    {
       id: "circuit-stitch",
       title: "Circuit Stitch",
       category: "puzzle",
