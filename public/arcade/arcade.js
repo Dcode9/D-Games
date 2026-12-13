@@ -158,8 +158,44 @@
       $("#su-go").onclick = () => go(pick);
       if ($("#su-cont")) $("#su-cont").onclick = () => go(cur);
       $("#su-snd").onclick = () => { try { localStorage.setItem("dg1p:sound", soundOn() ? "off" : "on"); } catch (e) {} hx("tap"); SFX.tap(); draw(); };
-      $("#su-exp").onclick = () => { const o = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith("dg1p:")) o[k] = localStorage.getItem(k); } const code = btoa(unescape(encodeURIComponent(JSON.stringify(o)))); $("#su-code").value = code; try { navigator.clipboard.writeText(code); $("#su-msg").textContent = "Copied. Keep it somewhere safe."; } catch (e) { $("#su-msg").textContent = "Select and copy the code above."; } };
-      $("#su-imp").onclick = () => { try { const o = JSON.parse(decodeURIComponent(escape(atob($("#su-code").value.trim())))); Object.keys(o).filter((k) => k.startsWith("dg1p:")).forEach((k) => localStorage.setItem(k, o[k])); $("#su-msg").textContent = "Restored."; setTimeout(() => { setup(g, then); }, 500); } catch (e) { $("#su-msg").textContent = "That code did not work."; } };
+      const BACKUP_KEYS = new Set([
+        "dg-imposter-lineup-v1", "kite-run-best", "letter-loom-best", "flockkeeper-best",
+        "pulse-memory-best", "circuit-stitch-best", "parcel-sort-best", "echo-drift-best",
+        "neon-tetris-best", "neon-breakout-best", "cyber-road-best", "neon-galaxy-best",
+        "tower-best", "orbit-guard-best", "ripple-reaction-best", "neon-snake-best",
+        "3xo-wins", "dgames-favorites", "dgames-recent", "dgames-streak",
+      ]);
+      const JSON_BACKUP_KEYS = new Set(["dg-imposter-lineup-v1", "3xo-wins", "dgames-favorites", "dgames-recent", "dgames-streak"]);
+      const isAllowedKey = (k) => typeof k === "string" && (k.startsWith("dg1p:") || BACKUP_KEYS.has(k));
+      $("#su-exp").onclick = () => {
+        const o = {};
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (isAllowedKey(k)) o[k] = localStorage.getItem(k);
+        }
+        const code = btoa(unescape(encodeURIComponent(JSON.stringify(o))));
+        $("#su-code").value = code;
+        try { navigator.clipboard.writeText(code); $("#su-msg").textContent = "Copied. Keep it somewhere safe."; }
+        catch (e) { $("#su-msg").textContent = "Select and copy the code above."; }
+      };
+      $("#su-imp").onclick = () => {
+        try {
+          const raw = $("#su-code").value.trim();
+          if (!raw) throw new Error("empty");
+          let decoded = raw;
+          if (!raw.startsWith("{")) decoded = decodeURIComponent(escape(atob(raw)));
+          const o = JSON.parse(decoded);
+          if (!o || typeof o !== "object" || Array.isArray(o)) throw new Error("invalid");
+          const entries = Object.keys(o).filter((k) => Object.prototype.hasOwnProperty.call(o, k) && isAllowedKey(k) && typeof o[k] === "string");
+          if (!entries.length) throw new Error("no-keys");
+          entries.forEach((k) => {
+            if (JSON_BACKUP_KEYS.has(k)) JSON.parse(o[k]);
+          });
+          entries.forEach((k) => localStorage.setItem(k, o[k]));
+          $("#su-msg").textContent = "Restored.";
+          setTimeout(() => { setup(g, then); }, 500);
+        } catch (e) { $("#su-msg").textContent = "That code did not work."; }
+      };
     };
     el.hidden = false; draw();
   }
