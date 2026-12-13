@@ -24,9 +24,66 @@ ARCADE.define("tic-tac-toe", (ctx) => {
   const wrap = document.createElement("div"); wrap.className = "ttt"; const svg = document.createElementNS(NS, "svg"); svg.setAttribute("viewBox", "0 0 300 300"); wrap.appendChild(svg); ctx.board.appendChild(wrap);
   let b, over, lock, level = ctx.level, tally = { w: 0, d: 0, l: 0 }, first = !ctx.store.get("done", false), marks = [], t1, t2;
   const j = () => (Math.random() - 0.5) * 4, C = (i) => [50 + (i % 3) * 100, 50 + ((i / 3) | 0) * 100];
+  const tt = new Map();
   const win = (p, s) => L.find((l) => l.every((i) => s[i] === p)), free = (s) => s.map((v, i) => (v ? -1 : i)).filter((i) => i >= 0);
-  function best(s) { function mm(s, o) { if (win("O", s)) return 1; if (win("X", s)) return -1; const f = free(s); if (!f.length) return 0; let r = o ? -2 : 2; for (const i of f) { s[i] = o ? "O" : "X"; const v = mm(s, !o); s[i] = null; r = o ? Math.max(r, v) : Math.min(r, v); } return r; }
-    let bi = -1, bv = -2; for (const i of free(s)) { s[i] = "O"; const v = mm(s, false); s[i] = null; if (v > bv) { bv = v; bi = i; } } return bi; }
+  function hasWin(p, s) {
+    for (let i = 0; i < 8; i++) {
+      const l = L[i];
+      if (s[l[0]] === p && s[l[1]] === p && s[l[2]] === p) return true;
+    }
+    return false;
+  }
+  function best(s) {
+    if (hasWin("O", s) || hasWin("X", s)) return -1;
+    function mm(s, o, alpha, beta) {
+      if (hasWin(o ? "X" : "O", s)) return o ? -1 : 1;
+      const a0 = alpha, b0 = beta;
+      let k = o ? 1 : 0;
+      for (let i = 0; i < 9; i++) {
+        const c = s[i];
+        k = (k << 2) | (c === "O" ? 2 : c === "X" ? 1 : 0);
+      }
+      const hit = tt.get(k);
+      if (hit) {
+        if (hit.t === "exact") return hit.v;
+        if (hit.t === "lower") { if (hit.v > alpha) alpha = hit.v; }
+        else if (hit.v < beta) beta = hit.v;
+        if (alpha >= beta) return hit.v;
+      }
+      let r = o ? -2 : 2, moved = false;
+      for (let i = 0; i < 9; i++) {
+        if (s[i]) continue;
+        moved = true;
+        s[i] = o ? "O" : "X";
+        const v = mm(s, !o, alpha, beta);
+        s[i] = null;
+        if (o) {
+          if (v > r) r = v;
+          if (r > alpha) alpha = r;
+        } else {
+          if (v < r) r = v;
+          if (r < beta) beta = r;
+        }
+        if (alpha >= beta) break;
+      }
+      if (!moved) return 0;
+      tt.set(k, { v: r, t: r <= a0 ? "upper" : r >= b0 ? "lower" : "exact" });
+      return r;
+    }
+    let bi = -1, bv = -2;
+    for (let i = 0; i < 9; i++) {
+      if (s[i]) continue;
+      s[i] = "O";
+      const v = mm(s, false, bv, 2);
+      s[i] = null;
+      if (v > bv) {
+        bv = v;
+        bi = i;
+        if (bv === 1) break;
+      }
+    }
+    return bi;
+  }
   function tactic(p, s) { for (const i of free(s)) { s[i] = p; const w = win(p, s); s[i] = null; if (w) return i; } return -1; }
   function cpu() { const f = free(b), smart = Math.min(0.96, 0.12 + level * 0.17);
     if (Math.random() < smart) return b.filter(Boolean).length <= 1 && Math.random() < 0.5 ? f[(Math.random() * f.length) | 0] : best(b.slice());
