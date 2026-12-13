@@ -14,7 +14,8 @@ ARCADE.define("math", (ctx) => {
 .mt .ans .btn.rv{background:#e8f6cf;border-color:#8fc24a}
 .mt .dots{display:flex;gap:6px;justify-content:center}.mt .dots i{width:14px;height:14px;border-radius:50%;background:#dfded3;transition:.2s}.mt .dots i.on{background:#8fc24a;transform:scale(1.2)}
 @keyframes mti{from{transform:translateY(18px) scale(.9);opacity:0}}@keyframes mto{to{transform:translateY(-14px);opacity:0}}
-@keyframes mta{from{transform:translateY(12px);opacity:0}}@keyframes mtk{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}@keyframes mtl{40%{transform:scale(1.8)}}`; document.head.appendChild(s); }
+@keyframes mta{from{transform:translateY(12px);opacity:0}}@keyframes mtk{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}@keyframes mtl{40%{transform:scale(1.8)}}
+@media(orientation:landscape) and (max-height:560px){.mt{gap:6px;max-width:420px}.mt .row{min-height:22px}.mt .hr{font-size:18px}.mt .mbar{height:10px}.mt .q{font-size:clamp(30px,8vh,42px);padding:2px 0;line-height:1.05}.mt .ans{gap:8px}.mt .ans .btn{min-height:48px;font-size:22px;padding:6px 12px}.mt .dots i{width:10px;height:10px}}`; document.head.appendChild(s); }
   let level = ctx.level, lives, q, solved, raf, deadline, locked, streak, tm = [];
   const wrap = document.createElement("div"); wrap.className = "mt";
   wrap.innerHTML = '<div class="row"><span class="hr"></span><span class="fl"></span></div><div class="mbar"><i></i></div><div class="q">&nbsp;</div><div class="ans"></div><div class="dots"></div>';

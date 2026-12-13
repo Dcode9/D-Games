@@ -9,6 +9,9 @@
     skinLink.rel = "stylesheet";
     skinLink.href = "/assets/dgames-game-skin.css?v=20261011";
     skinLink.dataset.dgamesSkin = "true";
+    skinLink.addEventListener("load", () => {
+      window.dispatchEvent(new Event("resize"));
+    });
     document.head.appendChild(skinLink);
   }
 
