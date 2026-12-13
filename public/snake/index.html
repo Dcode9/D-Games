@@ -43,9 +43,10 @@ body{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-hig
 .btns{display:grid;gap:9px;margin-top:16px}
 .big{width:100%;min-height:50px;border:2px solid var(--ink);border-radius:12px;background:var(--ink);color:var(--paper2);font:900 11px/1 ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;box-shadow:0 5px 0 #000;transition:transform .05s}
 .big:active{transform:translateY(5px);box-shadow:none}
-.big.alt{background:var(--paper2);color:var(--ink);box-shadow:0 5px 0 #242a2a66}
+.big.alt,body.dg-retro-skin #overlay #tutBtn.big.alt{background:var(--paper2)!important;color:var(--ink)!important;border:2px solid var(--ink)!important;box-shadow:0 5px 0 #242a2a66!important}
 .big:focus-visible,.mini:focus-visible{outline:3px solid var(--olive);outline-offset:3px}
 .rules{margin:14px auto 0;padding:0;list-style:none;text-align:left;display:grid;gap:6px}
+.rules[hidden],.stats[hidden],.keys[hidden]{display:none}
 .rules li{padding:7px 9px;border-radius:9px;background:#d9d1be88;font:800 10px/1.35 ui-monospace,monospace;letter-spacing:.03em}
 .keys{margin-top:10px;font:800 9px/1.5 ui-monospace,monospace;color:#6a706b}
 .stats{margin:12px auto 0;display:grid;gap:5px;font:800 11px/1.3 ui-monospace,monospace;max-width:260px}
@@ -68,6 +69,7 @@ body{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-hig
 <button id="guideBtn" class="mini" type="button" aria-pressed="true">GUIDE ON</button>
 <button id="soundBtn" class="mini" type="button" aria-pressed="true">SND ON</button>
 <button id="helpBtn" class="mini" type="button">HOW TO</button>
+<button id="pauseBtn" class="mini" type="button" disabled>PAUSE</button>
 </div></div>
 <div class="stage" id="stage"><div class="boardwrap"><canvas id="cv" aria-label="Neon Snake playfield. Swipe to steer."></canvas></div></div>
 <div class="pad" id="pad">
@@ -93,7 +95,7 @@ body{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-hig
 <li>Walls and your own tail end the run. You cannot reverse straight back.</li>
 <li>The snake speeds up as you score, and its colors start bright and fade by level.</li>
 </ul>
-<div class="keys">Keys: arrows or WASD turn, P pause.</div>
+<div class="keys" id="keysHint">Keys: arrows or WASD turn, P pause.</div>
 </section>
 </div>
 <script src="/assets/dgames-ui.js"></script>
@@ -104,8 +106,8 @@ const G=20,S=22,SIZE=G*S;
 const cv=$('cv'),ctx=cv.getContext('2d');
 let dpr=Math.min(2,window.devicePixelRatio||1);
 cv.width=SIZE*dpr;cv.height=SIZE*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
-const overlay=$('overlay'),start=$('start'),tutBtn=$('tutBtn'),head=$('headline'),msg=$('message'),hintEl=$('hint'),statsBox=$('statsBox'),rules=$('rules');
-const guideBtn=$('guideBtn'),soundBtn=$('soundBtn'),helpBtn=$('helpBtn');
+const overlay=$('overlay'),start=$('start'),tutBtn=$('tutBtn'),head=$('headline'),msg=$('message'),hintEl=$('hint'),statsBox=$('statsBox'),rules=$('rules'),keysHint=$('keysHint');
+const guideBtn=$('guideBtn'),soundBtn=$('soundBtn'),helpBtn=$('helpBtn'),pauseBtn=$('pauseBtn');
 const keys={L:$('kL'),U:$('kU'),D:$('kD'),R:$('kR')};
 const DIRS={L:{x:-1,y:0},U:{x:0,y:-1},D:{x:0,y:1},R:{x:1,y:0}};
 function level(){return 1+Math.floor(score/60)}
@@ -123,6 +125,7 @@ function setHint(h){hintEl.innerHTML=h}
 function defHint(){if(tut)return;if(!running){setHint('Press Play to start');return}setHint(guideOn?'The lit <em>key</em> steers toward the apple.':'Guide off. Plan your own route.')}
 function setGuide(on,user){guideOn=on;if(user)guideTouched=true;guideBtn.textContent='GUIDE '+(on?'ON':'OFF');guideBtn.setAttribute('aria-pressed',String(on));if(!on)clearGuide();defHint()}
 function setSound(on){sound=on;soundBtn.textContent='SND '+(on?'ON':'OFF');soundBtn.setAttribute('aria-pressed',String(on))}
+function syncPauseButton(){pauseBtn.textContent=paused?'RESUME':'PAUSE';pauseBtn.setAttribute('aria-label',paused?'Resume game':'Pause game');pauseBtn.disabled=!running}
 function clearGuide(){for(const k in keys)keys[k].classList.remove('guide')}
 function free(x,y){return !snake.some(s=>s.x===x&&s.y===y)}
 function spawnFood(){let p;do{p={x:Math.floor(Math.random()*G),y:Math.floor(Math.random()*G)}}while(!free(p.x,p.y)||(bonus&&bonus.x===p.x&&bonus.y===p.y));food=p}
@@ -156,8 +159,7 @@ if(guideOn&&running&&!paused){const t=performance.now()/1000;ctx.strokeStyle='#2
 ctx.fillStyle='#c4503c';ctx.beginPath();ctx.arc(food.x*S+S/2,food.y*S+S/2,S/2-3,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#242a2a';ctx.lineWidth=1.5;ctx.stroke();
 if(bonus){const bx=bonus.x*S+S/2,by=bonus.y*S+S/2;ctx.fillStyle=bonus.type==='gem'?'#e8a317':'#8a4fc4';ctx.beginPath();ctx.arc(bx,by,S/2-3,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.fillStyle='#fff';ctx.font='900 11px ui-monospace,monospace';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(bonus.type==='gem'?'*':'x',bx,by+1)}
 snake.forEach((s,i)=>{const px=s.x*S,py=s.y*S;if(i===0){ctx.fillStyle=snakeCol(1);ctx.fillRect(px+1,py+1,S-2,S-2);ctx.strokeStyle='#242a2a';ctx.lineWidth=1.5;ctx.strokeRect(px+1,py+1,S-2,S-2);ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(px+S/2+dir.x*5-dir.y*3,py+S/2+dir.y*5+dir.x*3,2.3,0,7);ctx.arc(px+S/2+dir.x*5+dir.y*3,py+S/2+dir.y*5-dir.x*3,2.3,0,7);ctx.fill();ctx.fillStyle='#242a2a';ctx.beginPath();ctx.arc(px+S/2+dir.x*6-dir.y*3,py+S/2+dir.y*6+dir.x*3,1.1,0,7);ctx.arc(px+S/2+dir.x*6+dir.y*3,py+S/2+dir.y*6-dir.x*3,1.1,0,7);ctx.fill()}else{ctx.fillStyle=snakeCol(Math.max(.45,1-i/snake.length*.55));ctx.fillRect(px+2,py+2,S-4,S-4)}});
-for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.x+=p.vx;p.y+=p.vy;p.l-=.04;if(p.l<=0){parts.splice(i,1);continue}ctx.globalAlpha=p.l;ctx.fillStyle=p.c;ctx.fillRect(p.x-1.5,p.y-1.5,3,3)}ctx.globalAlpha=1;
-if(paused){ctx.fillStyle='#242a2acc';ctx.fillRect(0,0,SIZE,SIZE);ctx.fillStyle='#eee8d9';ctx.font='900 28px ui-monospace,monospace';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('PAUSED',SIZE/2,SIZE/2)}}
+for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.x+=p.vx;p.y+=p.vy;p.l-=.04;if(p.l<=0){parts.splice(i,1);continue}ctx.globalAlpha=p.l;ctx.fillStyle=p.c;ctx.fillRect(p.x-1.5,p.y-1.5,3,3)}ctx.globalAlpha=1}
 function tutSet(){const t=tut;if(!t)return;const s=[
 '<em>1/4</em> Tap any lit <em>key</em> to turn the snake.',
 '<em>2/4</em> Follow the lit key to eat 2 apples.',
@@ -169,18 +171,21 @@ else if(t.step===1&&t.ate>=2){t.step=2;maybeBonus(true);tone(660,.1);tutSet()}
 else if(t.step===2){if(t.bonus){t.step=3;t.t=0;tone(780,.15);tutSet()}else if(!bonus)maybeBonus(true)}
 else if(t.step===3){t.t+=1/60;if(t.t>2)endTut()}}
 function guideTick(){clearGuide();if(!guideOn||!running||paused)return;const g=nextGuide();if(g)keys[g].classList.add('guide')}
-function endTut(){tut=null;running=false;clearGuide();showMenu('Tutorial done','You know the controls. Hit Play for a real run.')}
+function endTut(){tut=null;running=false;paused=false;anim.stop();clearGuide();syncPauseButton();draw();showMenu('Tutorial done','You know the controls. Hit Play for a real run.')}
 const STEP_MS=()=>Math.max(60,130-Math.floor(score/30)*8)*(tut?1.4:1);
-function frame(ts){requestAnimationFrame(frame);if(!last)last=ts;const dt=ts-last;last=ts;
+function frame(ts){if(!last)last=ts;const dt=Math.min(100,Math.max(0,ts-last));last=ts;
 if(running&&!paused){acc+=dt;const sp=STEP_MS();let n=0;while(acc>=sp&&n<3&&running){acc-=sp;tick();n++}if(tut)tutTick();guideTick();if(!tut&&!guideTouched&&guideOn&&level()>=3)setGuide(false,false)}
 draw()}
-function showMenu(title,text,stats){overlayMode='menu';head.textContent=title;msg.textContent=text;rules.hidden=!!stats;if(stats){statsBox.hidden=false;statsBox.innerHTML=stats}else statsBox.hidden=true;start.textContent=stats?'Play again':'Play';overlay.hidden=false;defHint()}
-function gameOver(){running=false;clearGuide();upBest();hud();tone(110,.4,'sawtooth',.08);buzz([40,30,60]);showMenu('Run over','The snake crashed.','<div><span>Score</span><b>'+score+'</b></div><div><span>Length</span><b>'+snake.length+'</b></div><div><span>Best</span><b>'+best+'</b></div>')}
-function begin(isTut){overlay.hidden=true;paused=false;reset();if(isTut){tut={step:0,turned:false,ate:0,bonus:false,t:0};setGuide(true,true)}else{tut=null;if(!guideTouched)setGuide(true,false)}running=true;last=0;layout();if(tut)tutSet();else defHint();tone(440,.1)}
-function pause(on){if(!running||on===paused)return;paused=on;if(paused){setHint('Paused. Press P to resume.');clearGuide()}else{defHint();if(tut)tutSet()}}
-start.addEventListener('click',e=>{if(overlayMode==='help'&&running){overlay.hidden=true;pause(false);return}begin(false)});
-tutBtn.addEventListener('click',()=>begin(true));
-helpBtn.addEventListener('click',()=>{if(running)pause(true);showMenu('How to play','Steer, eat, grow.');rules.hidden=false;start.textContent=running?'Resume':'Play';overlayMode='help'});
+const anim=window.DGamesLifecycle.createLoop(frame);
+function showMenu(title,text,stats){overlayMode='menu';head.textContent=title;msg.textContent=text;rules.hidden=!!stats;keysHint.hidden=false;tutBtn.textContent='Tutorial';tutBtn.hidden=false;if(stats){statsBox.hidden=false;statsBox.innerHTML=stats}else statsBox.hidden=true;start.textContent=stats?'Play again':'Play';overlay.hidden=false;defHint()}
+function showPauseOverlay(){overlayMode='pause';head.textContent='Paused';msg.textContent='Run paused. Tap Resume or press P to continue.';rules.hidden=true;statsBox.hidden=true;keysHint.hidden=true;start.textContent='Resume';tutBtn.textContent='Restart';tutBtn.hidden=false;overlay.hidden=false}
+function gameOver(){running=false;paused=false;anim.stop();clearGuide();syncPauseButton();upBest();hud();draw();tone(110,.4,'sawtooth',.08);buzz([40,30,60]);showMenu('Run over','The snake crashed.','<div><span>Score</span><b>'+score+'</b></div><div><span>Length</span><b>'+snake.length+'</b></div><div><span>Best</span><b>'+best+'</b></div>')}
+function begin(isTut){overlay.hidden=true;paused=false;reset();if(isTut){tut={step:0,turned:false,ate:0,bonus:false,t:0};setGuide(true,true)}else{tut=null;if(!guideTouched)setGuide(true,false)}running=true;syncPauseButton();last=0;acc=0;layout();if(tut)tutSet();else defHint();draw();anim.start();tone(440,.1)}
+function pause(on){if(!running||on===paused)return;paused=on;syncPauseButton();if(paused){anim.stop();clearGuide();setHint('Paused. Tap Resume to continue.');draw();showPauseOverlay()}else{overlay.hidden=true;last=0;acc=0;defHint();if(tut)tutSet();anim.start()}}
+start.addEventListener('click',()=>{if((overlayMode==='pause'||overlayMode==='help')&&running){pause(false);return}begin(false)});
+tutBtn.addEventListener('click',()=>{if(overlayMode==='pause'){begin(false);return}begin(true)});
+helpBtn.addEventListener('click',()=>{if(running&&!paused){paused=true;anim.stop();clearGuide();syncPauseButton();draw()}showMenu('How to play','Steer, eat, grow.');rules.hidden=false;start.textContent=running?'Resume':'Play';overlayMode='help'});
+pauseBtn.addEventListener('click',()=>pause(!paused));
 guideBtn.addEventListener('click',()=>setGuide(!guideOn,true));
 soundBtn.addEventListener('click',()=>setSound(!sound));
 for(const n in keys){const el=keys[n];el.addEventListener('pointerdown',e=>{e.preventDefault();el.classList.add('is-down');turn(n)});['pointerup','pointercancel','pointerleave'].forEach(ev=>el.addEventListener(ev,()=>el.classList.remove('is-down')))}
@@ -190,9 +195,9 @@ cv.addEventListener('pointerup',e=>{const dx=e.clientX-sx,dy=e.clientY-sy;if(Mat
 const KM={ArrowUp:'U',w:'U',W:'U',ArrowDown:'D',s:'D',S:'D',ArrowLeft:'L',a:'L',A:'L',ArrowRight:'R',d:'R',D:'R'};
 addEventListener('keydown',e=>{if(e.key==='p'||e.key==='P'||e.key==='Escape'){pause(!paused);return}const n=KM[e.key];if(n&&overlay.hidden){e.preventDefault();keys[n].classList.add('is-down');turn(n)}});
 addEventListener('keyup',e=>{const n=KM[e.key];if(n)keys[n].classList.remove('is-down')});
-document.addEventListener('visibilitychange',()=>{if(document.hidden)pause(true)});
-window.__t={s:()=>({tut:tut?tut.step:null,running,score,len:snake.length,lvl:level()}),guide:()=>{const g=nextGuide();return g},turn:n=>turn(n)};
-setSound(true);setGuide(true,false);reset();hud();layout();running=false;requestAnimationFrame(frame);
+window.DGamesLifecycle.register({isActive:()=>running&&!paused,onPause:()=>pause(true)});
+window.__t={s:()=>({tut:tut?tut.step:null,running,paused,score,len:snake.length,lvl:level()}),guide:()=>{const g=nextGuide();return g},turn:n=>turn(n)};
+setSound(true);setGuide(true,false);reset();hud();layout();running=false;syncPauseButton();draw();
 })();
 </script>
 <script src="/haptics.js" defer></script></body>

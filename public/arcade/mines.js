@@ -57,7 +57,7 @@ ARCADE.define("mines", (ctx) => {
   }
   function reveal(i, depth) {
     if (over || open[i] || flag[i]) return;
-    if (first) { first = false; layMines(i); t0 = Date.now(); timerIv = setInterval(tick, 1000); }
+    if (first) { first = false; layMines(i); t0 = Date.now(); timerIv = ctx.lifecycle.setInterval(tick, 1000); }
     if (mine[i]) return lose(i);
     const wave = depth == null ? 0 : depth;
     const q = [[i, wave]], seen = new Set();
@@ -67,46 +67,47 @@ ARCADE.define("mines", (ctx) => {
       if (open[c] || flag[c] || seen.has(c)) continue;
       seen.add(c); open[c] = true; openedAny++;
       const e = cell(c);
-      timers.push(setTimeout(() => {
+      timers.push(ctx.lifecycle.setTimeout(() => {
         e.classList.add("open");
         if (count[c] > 0) { e.textContent = count[c]; e.classList.add("n" + count[c]); }
       }, d * 34));
       if (count[c] === 0) near(c).forEach((n) => { if (!open[n] && !seen.has(n)) q.push([n, d + 1]); });
     }
     if (openedAny) { ctx.sfx("tap"); ctx.hx("tap"); }
-    timers.push(setTimeout(checkWin, seen.size * 34 + 60));
+    timers.push(ctx.lifecycle.setTimeout(checkWin, seen.size * 34 + 60));
   }
   function checkWin() {
     if (over) return;
     if (open.filter(Boolean).length === N * N - M) win();
   }
   function win() {
-    over = true; clearInterval(timerIv);
+    over = true; ctx.lifecycle.clearInterval(timerIv);
     const secs = Math.round((Date.now() - t0) / 1000);
     ctx.store.set("clear" + N, best + 1);
     ctx.sfx("win"); ctx.hx("success");
     const r = ctx.fx.rectOf(bEl); ctx.fx.burst(r.x, r.y, null, 26, 140);
     const nl = Math.min(12, level + 1), nc = CFG(nl);
-    timers.push(setTimeout(() => {
+    timers.push(ctx.lifecycle.setTimeout(() => {
       ctx.actions("Board clear in " + (secs / 60 | 0) + ":" + String(secs % 60).padStart(2, "0") + "!",
         level >= 12 ? "You swept the biggest board." : "Level " + nl + ": " + nc.n + "x" + nc.n + " with " + nc.m + " mines",
         [{ label: level >= 12 ? "Play again" : "Next level", fn: () => { if (level < 12) ctx.setLevel(level + 1); ctx.restart(); } }]);
     }, 500));
   }
   function lose(i) {
-    over = true; clearInterval(timerIv);
+    over = true; ctx.lifecycle.clearInterval(timerIv);
     ctx.sfx("boom"); ctx.hx("error");
     cell(i).classList.add("boom"); cell(i).textContent = "\u2738";
-    for (let j = 0; j < N * N; j++) if (mine[j] && j !== i) { const e = cell(j); timers.push(setTimeout(() => { e.classList.add("open"); e.textContent = "\u2738"; }, 200 + Math.random() * 500)); }
-    timers.push(setTimeout(() => {
+    for (let j = 0; j < N * N; j++) if (mine[j] && j !== i) { const e = cell(j); timers.push(ctx.lifecycle.setTimeout(() => { e.classList.add("open"); e.textContent = "\u2738"; }, 200 + Math.random() * 500)); }
+    timers.push(ctx.lifecycle.setTimeout(() => {
       ctx.actions("Boom! Hit a mine.", "Level " + level + " again - fresh board",
         [{ label: "Try again", fn: () => ctx.restart() }]);
     }, 900));
   }
-  function tick() { const s = Math.round((Date.now() - t0) / 1000); wrap.querySelector("#mnt").textContent = (s / 60 | 0) + ":" + String(s % 60).padStart(2, "0"); }
+  function tick() { const s = Math.max(0, Math.round((Date.now() - t0) / 1000)); wrap.querySelector("#mnt").textContent = (s / 60 | 0) + ":" + String(s % 60).padStart(2, "0"); }
+  ctx.lifecycle.onVisibility({ onShow(hiddenMs) { if (!first && !over && t0) t0 += hiddenMs; } });
   fBtn.onclick = () => { flagMode = !flagMode; fBtn.classList.toggle("on", flagMode); fBtn.textContent = "Flag: " + (flagMode ? "On" : "Off"); ctx.sfx("tap"); ctx.hx("tap"); };
   open = Array(N * N).fill(false); flag = Array(N * N).fill(false); over = false; first = true;
   build(); minesLeft();
   ctx.say("Clear every safe tile", "Tap to reveal. Long-press or Flag mode to mark mines. First tap is always safe.");
-  return { destroy() { clearInterval(timerIv); timers.forEach(clearTimeout); } };
+  return { destroy() { ctx.lifecycle.clearInterval(timerIv); timers.forEach((t) => ctx.lifecycle.clearTimeout(t)); } };
 });

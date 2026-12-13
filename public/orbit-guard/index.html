@@ -221,15 +221,15 @@ if(t){const d=norm(Math.atan2(t.y-CY,t.x-CX)-angle);if(Math.abs(d)<=.55)setHint(
 else defHint();
 }
 function loop(now){
-raf=requestAnimationFrame(loop);
-const dt=Math.min(2.4,(now-(last||now))/16.67);last=now;
+const dt=Math.min(2.4,Math.max(0,(now-(last||now))/16.67));last=now;
 if(running&&!paused)step(dt);
 draw();guideKeys();
 const fl=flipCd>0;kF.style.opacity=fl?.6:1;
 }
+const anim=window.DGamesLifecycle.createLoop(loop);
 function clearGuides(){document.querySelectorAll('.k').forEach(k=>k.classList.remove('guide'))}
 function gameOver(){
-running=false;holdL=holdR=false;overlayMode='over';
+running=false;paused=false;holdL=holdR=false;anim.stop();draw();overlayMode='over';
 const sc=Math.floor(score);if(sc>best){best=sc;localStorage.setItem('orbit-guard-best',best)}
 head.textContent='Core lost';msg.textContent='The core took five hits.';
 statsBox.hidden=false;statsBox.innerHTML='<div><span>Score</span><b>'+sc+'</b></div><div><span>Blocked</span><b>'+blocked+'</b></div><div><span>Wave</span><b>'+wave+'</b></div><div><span>Best</span><b>'+best+'</b></div>';
@@ -243,7 +243,7 @@ const STEPS=[
 ['A rock arrives from behind. Tap <em>FLIP</em> to swing the shield across.','kF'],
 ['Block <em>3</em> rocks coming from all sides to finish.','kL,kR,kF']
 ];
-function startTutorial(){reset();tut={step:0,left:0};running=true;paused=false;overlay.hidden=true;setGuide(true,false);stepInit()}
+function startTutorial(){reset();tut={step:0,left:0};running=true;paused=false;last=0;overlay.hidden=true;setGuide(true,false);stepInit();anim.start()}
 function stepInit(){
 clearGuides();meteors=[];tut.acc=0;const s=STEPS[tut.step];setHint(s[0]);
 s[1].split(',').forEach(i=>$(i).classList.add('guide'));
@@ -259,10 +259,10 @@ else if(tut.step===4){tut.blocks++;if(tut.blocks>=3)tutNext()}
 }
 function tutNext(){tut.step++;tone(740,.1,'sine',.06);if(tut.step>=STEPS.length){endTutorial();return}stepInit()}
 function endTutorial(){
-tut=null;running=false;holdL=holdR=false;clearGuides();overlayMode='menu';head.textContent='Tutorial done';msg.textContent='That is every button. Watch the edges and flip early.';
-statsBox.hidden=true;rules.hidden=false;start.textContent='Play';overlay.hidden=false;reset();
+tut=null;running=false;paused=false;holdL=holdR=false;anim.stop();clearGuides();overlayMode='menu';head.textContent='Tutorial done';msg.textContent='That is every button. Watch the edges and flip early.';
+statsBox.hidden=true;rules.hidden=false;start.textContent='Play';overlay.hidden=false;reset();draw();
 }
-function startGame(){tut=null;clearGuides();reset();running=true;paused=false;if(!guideTouched)setGuide(true,false);overlay.hidden=true;statsBox.hidden=true;defHint();last=0;tone(660,.08,'triangle',.06)}
+function startGame(){tut=null;clearGuides();reset();running=true;paused=false;if(!guideTouched)setGuide(true,false);overlay.hidden=true;statsBox.hidden=true;defHint();last=0;anim.start();tone(660,.08,'triangle',.06)}
 function bindKey(el,down,up){
 const dn=e=>{e.preventDefault();try{el.setPointerCapture(e.pointerId)}catch(_){}el.classList.add('is-down');tone(330,.04,'square',.03);buzz(8);down()};
 const upf=()=>{el.classList.remove('is-down');up&&up()};
@@ -277,7 +277,7 @@ const k=e.key;
 if(k==='ArrowLeft'||k==='a'||k==='A'){holdL=canAct();kL.classList.add('is-down');e.preventDefault()}
 else if(k==='ArrowRight'||k==='d'||k==='D'){holdR=canAct();kR.classList.add('is-down');e.preventDefault()}
 else if((k===' '||k==='ArrowUp'||k==='ArrowDown')&&!e.repeat){e.preventDefault();if(flip()){kF.classList.add('is-down');setTimeout(()=>kF.classList.remove('is-down'),90)}}
-else if(k==='p'||k==='P')togglePause();
+else if(k==='p'||k==='P'||k==='Escape')togglePause();
 });
 addEventListener('keyup',e=>{
 const k=e.key;
@@ -293,24 +293,24 @@ cv.addEventListener('pointermove',e=>{if(e.buttons||e.pointerType==='mouse')drag
 cv.addEventListener('pointerdown',e=>dragTo(e.clientX,e.clientY));
 function togglePause(){
 if(!running)return;
-if(overlay.hidden){paused=true;holdL=holdR=false;overlayMode='pause';head.textContent='Paused';msg.textContent='Take a breath.';statsBox.hidden=true;rules.hidden=false;start.textContent='Resume';tutBtn.hidden=true;overlay.hidden=false}
+if(overlay.hidden){paused=true;holdL=holdR=false;anim.stop();draw();overlayMode='pause';head.textContent='Paused';msg.textContent='Take a breath.';statsBox.hidden=true;rules.hidden=false;start.textContent='Resume';tutBtn.hidden=true;overlay.hidden=false}
 else if(overlayMode==='pause'||overlayMode==='help')resume();
 }
-function resume(){paused=false;overlay.hidden=true;last=0;defHint()}
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&running&&!paused&&overlay.hidden)togglePause()});
+function resume(){paused=false;overlay.hidden=true;last=0;defHint();anim.start()}
+window.DGamesLifecycle.register({isActive:()=>running&&!paused&&overlay.hidden,onPause:()=>togglePause()});
 start.addEventListener('click',()=>{if(overlayMode==='pause'||overlayMode==='help'){resume();return}tutBtn.hidden=false;startGame()});
 tutBtn.addEventListener('click',()=>{tutBtn.hidden=false;startTutorial()});
 guideBtn.addEventListener('click',()=>setGuide(!guideOn,true));
 soundBtn.addEventListener('click',()=>setSound(!sound));
 helpBtn.addEventListener('click',()=>{
-if(running&&!paused){paused=true;holdL=holdR=false}
+if(running&&!paused){paused=true;holdL=holdR=false;anim.stop();draw()}
 overlayMode=running?'help':'menu';head.textContent='How to play';msg.textContent='Keep the shield between the rocks and the core.';
 statsBox.hidden=true;rules.hidden=false;start.textContent=running?'Resume':'Play';tutBtn.hidden=false;overlay.hidden=false;
 });
 window.__t={s:()=>({tut:tut?tut.step:null,angle:angle,health:health,score:Math.floor(score),wave:wave,running:running,m:meteors.length,flipCd:flipCd}),
 hold:(d,v)=>{if(d==='L')holdL=v;else holdR=v},flip:()=>flip(),
 aim:()=>{const t=threat();if(t)angle=Math.atan2(t.y-CY,t.x-CX)}};
-reset();running=false;layout();raf=requestAnimationFrame(loop);
+reset();running=false;layout();draw();
 })();
 </script>
 <script src="/haptics.js" defer></script></body>

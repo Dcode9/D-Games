@@ -146,18 +146,29 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
     guideBtn.textContent='GUIDE '+(on?'ON':'OFF');guideBtn.setAttribute('aria-pressed',String(on));setHint();
   }
 
+  let paused=false;
   function begin(){
-    overlay.style.display='none';state='play';
-    setup();last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);
+    overlay.style.display='none';state='play';paused=false;
+    setup();last=performance.now();anim.start();
   }
-  function startGame(){tut=null;if(!guideTouched)setGuide(true,false);begin();tone(660,.08,'triangle',.06)}
-  function startTutorial(){tut={i:0};begin();setGuide(true,false);setHint('<em>TUTORIAL 1/'+TUT.length+'</em><br>'+TUT[0])}
+  function pauseGame(){
+    if(state!=='play'||paused)return;
+    paused=true;anim.stop();keyBtn.classList.remove('now');
+    message.textContent='Tower paused. Tap Resume or press P to continue.';
+    start.textContent='Resume';overlay.style.display='grid';
+  }
+  function resumeGame(){
+    if(state!=='play'||!paused)return;
+    paused=false;overlay.style.display='none';last=performance.now();anim.start();
+  }
+  function startGame(){if(paused){resumeGame();return}tut=null;if(!guideTouched)setGuide(true,false);begin();tone(660,.08,'triangle',.06)}
+  function startTutorial(){paused=false;tut={i:0};begin();setGuide(true,false);setHint('<em>TUTORIAL 1/'+TUT.length+'</em><br>'+TUT[0])}
 
   function floatText(t,x,y,c){floats.push({t,x,y,a:1,c:c||'#242a2a'})}
   function burst(x,y,c){for(let i=0;i<10;i++)debris.push({x:x+Math.random()*30,wy:y,w:4+Math.random()*4,h:4+Math.random()*4,c,vy:-2-Math.random()*3,vx:(Math.random()-.5)*4,spark:true,a:1})}
 
   function place(){
-    if(state==='over'||state==='idle'||state==='menu')return;
+    if(paused||state==='over'||state==='idle'||state==='menu')return;
     if(state!=='play'||!cur)return;
     const p=blocks[blocks.length-1],c=cur,dist=c.x-p.x;
     keyBtn.classList.add('is-down');setTimeout(()=>keyBtn.classList.remove('is-down'),110);
@@ -191,20 +202,22 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
     spawn();sync();
   }
   function finishTutorial(){
-    tut=null;state='menu';
+    tut=null;state='menu';paused=false;anim.stop();draw();
     message.textContent='Tutorial done. You know the lines, the perfect zone and the grow bonus. Ready for a real run?';
     start.textContent='Play';overlay.style.display='grid';
   }
   function gameOver(){
-    state='over';
+    state='over';paused=false;anim.stop();
     if(cur)debris.push({x:cur.x,wy:cur.wy,w:cur.w,h:BH,c:cur.c,vy:0,vx:0});
     cur=null;shake=12;tone(140,.3,'sawtooth',.06);buzz(80);
+    draw();
     message.textContent='Toppled at height '+score+'. Best: '+best+'.';
     start.textContent='Build again';overlay.style.display='grid';sync();
   }
 
   function frame(t){
-    const dt=Math.min(.04,(t-last)/1000);last=t;
+    if(paused||state!=='play')return;
+    const dt=Math.min(.04,Math.max(0,(t-last)/1000));last=t;
     if(state==='play'&&cur){
       cur.x+=speed()*dir*dt;
       if(cur.x+cur.w>W+120)dir=-1;if(cur.x<-120)dir=1;
@@ -215,8 +228,9 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
     camT=Math.max(0,H*.4-(blocks[blocks.length-1].wy-BH));
     cam+=(camT-cam)*Math.min(1,dt*6);
     draw();
-    raf=requestAnimationFrame(frame);
   }
+  const anim=window.DGamesLifecycle.createLoop(frame);
+  window.DGamesLifecycle.register({isActive:()=>state==='play'&&!paused,onPause:()=>pauseGame()});
 
   function draw(){
     ctx.fillStyle='#d9d1be';ctx.fillRect(0,0,W,H);
@@ -270,19 +284,24 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
   keyBtn.addEventListener('pointerup',up);keyBtn.addEventListener('pointercancel',up);keyBtn.addEventListener('lostpointercapture',up);
   canvas.addEventListener('pointerdown',e=>{e.preventDefault();place()});
   addEventListener('keydown',e=>{
+    const k=e.key.toLowerCase();
+    if(k==='p'||k==='escape'){
+      if(state==='play'){e.preventDefault();if(paused)resumeGame();else pauseGame()}
+      return;
+    }
     if(e.key===' '||e.key==='Enter'){
       if(overlay.style.display!=='none'&&document.activeElement&&document.activeElement.tagName==='BUTTON')return;
       e.preventDefault();if(e.repeat)return;
-      if(state==='play')place();else startGame();
+      if(state==='play'&&!paused)place();else startGame();
     }
   },{passive:false});
   start.addEventListener('click',startGame);
   tutBtn.addEventListener('click',startTutorial);
   guideBtn.addEventListener('click',()=>setGuide(!guideOn,true));
   helpBtn.addEventListener('click',()=>{
-    if(state==='play'){cancelAnimationFrame(raf);state='menu'}
+    if(state==='play'&&!paused){pauseGame()}
     message.textContent='Line it up, hit PERFECT, keep climbing.';
-    start.textContent='Play';overlay.style.display='grid';
+    start.textContent=state==='play'?'Resume':'Play';overlay.style.display='grid';
   });
 
   window.__tw={s:()=>({state,score,streak,aligned,tut:tut&&tut.i,w:blocks.length&&blocks[blocks.length-1].w}),

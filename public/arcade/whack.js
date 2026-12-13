@@ -31,21 +31,21 @@ ARCADE.define("whack", (ctx) => {
     const isBomb = level >= 3 && Math.random() < Math.min(.3, .08 + level * .03); const gold = !isBomb && level >= 2 && Math.random() < .09;
     h.up = isBomb ? "b" : gold ? "g" : "m"; h.m.innerHTML = isBomb ? bomb : mole(gold); h.m.className = "m"; void h.m.offsetWidth; h.m.classList.add("up"); ctx.sfx("pop");
     if (ctx.level === 1 && level === 1 && !ctx.store.get("done", false)) h.el.classList.add("ring");
-    clearTimeout(h.t); h.t = setTimeout(() => { if (h.up === "m" || h.up === "g") { combo = 0; showCombo(); } down(h); }, dur()); }
-  function down(h, keep) { clearTimeout(h.t); h.up = null; h.el.classList.remove("ring"); h.m.className = "m"; }
+    ctx.lifecycle.clearTimeout(h.t); h.t = ctx.lifecycle.setTimeout(() => { if (h.up === "m" || h.up === "g") { combo = 0; showCombo(); } down(h); }, dur()); }
+  function down(h, keep) { ctx.lifecycle.clearTimeout(h.t); h.up = null; h.el.classList.remove("ring"); h.m.className = "m"; }
   function showCombo() { cmb.textContent = combo >= 3 ? "x" + Math.min(4, 1 + (combo / 3 | 0)) + " combo" : ""; cmb.classList.toggle("on", combo >= 3); }
   function hit(i, e) { if (!running) return; const h = holes[i]; const r = h.el.getBoundingClientRect(); const x = r.left + r.width / 2, y = r.top + r.height * .4;
     if (!h.up) { combo = 0; showCombo(); return; }
-    if (h.up === "b") { const loss = Math.min(score, 2); score -= loss; combo = 0; showCombo(); ctx.hx("error"); ctx.sfx("boom"); h.el.classList.add("boom"); setTimeout(() => h.el.classList.remove("boom"), 300); ctx.fx.burst(x, y, ["#d4755d", "#d8b948", "#282d26"], 16, 70); ctx.fx.floatText("-" + loss, x, y, "#b0405a"); }
+    if (h.up === "b") { const loss = Math.min(score, 2); score -= loss; combo = 0; showCombo(); ctx.hx("error"); ctx.sfx("boom"); h.el.classList.add("boom"); ctx.lifecycle.setTimeout(() => h.el.classList.remove("boom"), 300); ctx.fx.burst(x, y, ["#d4755d", "#d8b948", "#282d26"], 16, 70); ctx.fx.floatText("-" + loss, x, y, "#b0405a"); }
     else { const gold = h.up === "g"; combo++; const mult = Math.min(4, 1 + (combo / 3 | 0)); const pts = (gold ? 3 : 1) * mult; score += pts; bestCombo = Math.max(bestCombo, combo); ctx.hx("select"); ctx.sfx("whack"); ctx.store.set("done", true); ctx.fx.burst(x, y, gold ? ["#e8c03a", "#fff3a8"] : ["#c1ee81", "#8fc24a", "#fffdf8"], 11, 52); ctx.fx.floatText("+" + pts, x, y - 8, gold ? "#c9a02a" : "#3f6b2a"); showCombo();
-      h.m.classList.remove("up"); h.m.classList.add("hit"); const hh = h; hh.up = null; clearTimeout(hh.t); hh.t = setTimeout(() => down(hh), 190); }
+      h.m.classList.remove("up"); h.m.classList.add("hit"); const hh = h; hh.up = null; ctx.lifecycle.clearTimeout(hh.t); hh.t = ctx.lifecycle.setTimeout(() => down(hh), 190); }
     ctx.setScore(score + "/" + target()); if (h.up === "b") down(h); }
-  function round() { tm.forEach(clearTimeout); score = 0; left = 30; combo = 0; running = true; holes.forEach((h) => down(h)); showCombo(); ctx.setScore("0/" + target()); ctx.setLevel(level); ctx.say("Time 30", hint()); tbar.style.transition = "none"; tbar.style.width = "100%"; void tbar.offsetWidth; tbar.style.transition = "width 1s linear";
-    clearInterval(tick); clearInterval(spawn); tick = setInterval(() => { left--; tbar.style.width = (left / 30 * 100) + "%"; tbar.style.background = left <= 8 ? "#d4755d" : "#8fc24a"; ctx.say("Time " + left, hint()); if (left <= 0) finish(); }, 1000); spawn = setInterval(pop, gap()); }
-  function finish() { running = false; clearInterval(tick); clearInterval(spawn); holes.forEach((h) => down(h));
+  function round() { tm.forEach((t) => ctx.lifecycle.clearTimeout(t)); tm = []; score = 0; left = 30; combo = 0; running = true; holes.forEach((h) => down(h)); showCombo(); ctx.setScore("0/" + target()); ctx.setLevel(level); ctx.say("Time 30", hint()); tbar.style.transition = "none"; tbar.style.width = "100%"; void tbar.offsetWidth; tbar.style.transition = "width 1s linear";
+    ctx.lifecycle.clearInterval(tick); ctx.lifecycle.clearInterval(spawn); tick = ctx.lifecycle.setInterval(() => { left--; tbar.style.width = (left / 30 * 100) + "%"; tbar.style.background = left <= 8 ? "#d4755d" : "#8fc24a"; ctx.say("Time " + left, hint()); if (left <= 0) finish(); }, 1000); spawn = ctx.lifecycle.setInterval(pop, gap()); }
+  function finish() { running = false; ctx.lifecycle.clearInterval(tick); ctx.lifecycle.clearInterval(spawn); holes.forEach((h) => down(h));
     const best = ctx.store.get("best", 0); if (score > best) ctx.store.set("best", score);
     if (score >= target()) { ctx.hx("win"); ctx.sfx("win"); level++; ctx.setLevel(level); ctx.actions("Round cleared! " + score + " pts.", "Best combo " + bestCombo + ". Faster moles next", [{ label: "Next level", fn: round }]); }
     else { ctx.hx("error"); ctx.actions("Time up: " + score + " of " + target(), "So close. Best combo " + bestCombo, [{ label: "Try again", fn: round }]); } bestCombo = 0; }
   round();
-  return { destroy() { running = false; clearInterval(tick); clearInterval(spawn); holes.forEach((h) => clearTimeout(h.t)); } };
+  return { destroy() { running = false; ctx.lifecycle.clearInterval(tick); ctx.lifecycle.clearInterval(spawn); holes.forEach((h) => ctx.lifecycle.clearTimeout(h.t)); } };
 });
