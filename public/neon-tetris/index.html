@@ -284,24 +284,28 @@ function reset(){
 board=Array.from({length:ROWS},()=>Array(COLS).fill(0));bag=[];score=0;lines=0;level=1;held=0;canHold=true;parts=[];
 piece=bagNext();nextP=bagNext();running=true;paused=false;lastDrop=performance.now();hud();miniAll();
 }
+function stopLoop(){if(raf){cancelAnimationFrame(raf);raf=0}}
+function startLoop(){stopLoop();if(running&&!paused){lastDrop=performance.now();raf=requestAnimationFrame(loop)}}
 function begin(){
 overlay.style.display='none';
-layout();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);
+layout();startLoop();
 }
 function startGame(){tut=null;clearGuides();reset();if(!guideTouched)setGuide(true,false);begin();defHint();tone(660,.08,'triangle',.06)}
 function gameOver(){
-running=false;sfx.over();buzz(80);
+running=false;stopLoop();sfx.over();buzz(80);
 head.textContent='Stack Overflow';
 msg.textContent='Score '+score+' \u00b7 Lines '+lines+' \u00b7 Level '+level+'. Best '+best+'.';
-start.textContent='Play again';overlay.style.display='grid';
+start.textContent='Play again';overlay.style.display='grid';draw();
 }
 function loop(now){
-if(running&&!paused&&!tut){
+raf=0;
+if(!running||paused)return;
+if(!tut){
 const speed=Math.max(120,800-(level-1)*70);
 if(now-lastDrop>speed){softAuto();lastDrop=now}
 }
 draw();
-raf=requestAnimationFrame(loop);
+if(running&&!paused)raf=requestAnimationFrame(loop);
 }
 function softAuto(){piece.y++;if(collide(piece,board)){piece.y--;lock()}}
 
@@ -343,7 +347,7 @@ if(tut.i>=STEPS.length){endTutorial();return}
 stepInit();
 }
 function endTutorial(){
-tut=null;running=false;clearGuides();layout();
+tut=null;running=false;stopLoop();clearGuides();layout();draw();
 head.textContent='Tutorial done';msg.textContent='You know every button. Ready for a real game?';
 start.textContent='Play';overlay.style.display='grid';
 }
@@ -403,14 +407,14 @@ case 'p':case 'P':case 'Escape':togglePause();break;
 },{passive:false});
 function togglePause(){
 if(!running)return;paused=!paused;
-if(paused){head.textContent='Paused';msg.textContent='Take a breath.';start.textContent='Resume';overlay.style.display='grid';start.onclick=()=>{paused=false;overlay.style.display='none';lastDrop=performance.now();start.onclick=null}}
-else{overlay.style.display='none';start.onclick=null}
+if(paused){stopLoop();draw();head.textContent='Paused';msg.textContent='Take a breath.';start.textContent='Resume';overlay.style.display='grid';start.onclick=()=>{paused=false;overlay.style.display='none';start.onclick=null;startLoop()}}
+else{overlay.style.display='none';start.onclick=null;startLoop()}
 }
 start.addEventListener('click',()=>{if(start.onclick)return;startGame()});
 tutBtn.addEventListener('click',()=>{start.onclick=null;startTutorial()});
 guideBtn.addEventListener('click',()=>setGuide(!guideOn,true));
-helpBtn.addEventListener('click',()=>{if(running&&!tut){togglePause()}else{head.textContent='Neon Tetris';msg.textContent='Complete rows to clear them.';start.textContent=tut?'Restart tutorial':'Play';overlay.style.display='grid'}});
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&running&&!paused&&!tut)togglePause()});
+helpBtn.addEventListener('click',()=>{if(running&&!tut){if(!paused)togglePause()}else{if(running&&!paused){paused=true;stopLoop();draw()}head.textContent='Neon Tetris';msg.textContent='Complete rows to clear them.';start.textContent=tut?'Restart tutorial':'Play';start.onclick=null;overlay.style.display='grid'}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(running&&!paused)togglePause();else stopLoop()}});
 
 window.__t={s:()=>({running,score,lines,level,tut:tut&&tut.i,px:piece&&piece.x,type:piece&&piece.type,target:tut&&tut.target,held}),
 k:name=>({L:()=>moveX(-1),R:()=>moveX(1),rot:rotate,soft:softDrop,hard:hardDrop,hold:doHold})[name](),

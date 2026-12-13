@@ -124,7 +124,7 @@ const ah=st.clientHeight-12,aw=st.clientWidth-16;
 const s=Math.max(.3,Math.min(ah/(H+6),aw/(W+6),1.4));
 cv.style.width=Math.floor(W*s)+'px';cv.style.height=Math.floor(H*s)+'px';
 }
-window.addEventListener('resize',layout);
+window.addEventListener('resize',()=>{layout();draw()});
 const PAT=[
 (r,c)=>({hp:1}),
 (r,c)=>(r+c)%2===0?{hp:r===0?2:1}:null,
@@ -337,14 +337,18 @@ const need=running&&guideOn&&(stuck||lz);
 kF.classList.toggle('guide',!!need);
 }
 }
+function stopLoop(){if(raf){cancelAnimationFrame(raf);raf=0}}
+function startLoop(){stopLoop();if(running&&!paused)raf=requestAnimationFrame(loop)}
 function loop(){
-raf=requestAnimationFrame(loop);
-if(running&&!paused)update();
+raf=0;
+if(!running||paused)return;
+update();
 draw();updFire();
+if(running&&!paused)raf=requestAnimationFrame(loop);
 }
 function clearGuides(){document.querySelectorAll('.k').forEach(k=>k.classList.remove('guide'))}
 function gameOver(win){
-running=false;holdL=holdR=false;
+running=false;stopLoop();holdL=holdR=false;
 overlayMode='over';
 head.textContent=win?'Victory':'Game over';
 msg.textContent=win?'All five sectors cleared.':'Out of lives.';
@@ -352,6 +356,7 @@ statsBox.hidden=false;
 statsBox.innerHTML='<div><span>Score</span><b>'+score+'</b></div><div><span>Bricks</span><b>'+broken+'</b></div><div><span>Best combo</span><b>x'+maxCombo+'</b></div><div><span>Best</span><b>'+best+'</b></div>';
 rules.hidden=true;start.textContent='Play again';tutBtn.hidden=false;
 overlay.hidden=false;clearGuides();
+draw();updFire();
 tone(win?880:140,.3,'sawtooth',.08);buzz(win?[30,30,60]:[100,50,100]);
 }
 /* tutorial */
@@ -363,7 +368,7 @@ const STEPS=[
 ['Catch the falling <em>capsule</em>. M multiball, W wide, Z lasers (LAUNCH fires), S shield.','kL,kR']
 ];
 function startTutorial(){
-reset(true);tut={step:0};running=true;paused=false;overlay.hidden=true;setGuide(true,false);stepInit();
+reset(true);tut={step:0};running=true;paused=false;overlay.hidden=true;setGuide(true,false);stepInit();startLoop();
 }
 function stepInit(){
 clearGuides();
@@ -384,15 +389,15 @@ if(tut.step>=STEPS.length){endTutorial();return}
 stepInit();
 }
 function endTutorial(){
-tut=null;running=false;holdL=holdR=false;clearGuides();
+tut=null;running=false;stopLoop();holdL=holdR=false;clearGuides();
 overlayMode='menu';head.textContent='Tutorial done';
 msg.textContent='That is every button. Tip: aim with the paddle edge.';
 statsBox.hidden=true;rules.hidden=false;start.textContent='Play';overlay.hidden=false;
-reset(false);running=false;
+reset(false);running=false;draw();updFire();
 }
 function startGame(){
 tut=null;clearGuides();reset(false);running=true;paused=false;if(!guideTouched)setGuide(true,false);
-overlay.hidden=true;statsBox.hidden=true;defHint();tone(660,.08,'triangle',.06);
+overlay.hidden=true;statsBox.hidden=true;defHint();tone(660,.08,'triangle',.06);startLoop();
 }
 function bindKey(el,down,up){
 const dn=e=>{e.preventDefault();try{el.setPointerCapture(e.pointerId)}catch(_){}
@@ -428,11 +433,11 @@ cv.addEventListener('pointerdown',e=>{dragTo(e.clientX);if(canAct()&&stuck&&!tut
 function togglePause(){
 if(!running)return;
 if(overlay.hidden){
-paused=true;holdL=holdR=false;overlayMode='pause';head.textContent='Paused';msg.textContent='Take a breath.';statsBox.hidden=true;rules.hidden=false;start.textContent='Resume';tutBtn.hidden=true;overlay.hidden=false;
+paused=true;stopLoop();holdL=holdR=false;overlayMode='pause';head.textContent='Paused';msg.textContent='Take a breath.';statsBox.hidden=true;rules.hidden=false;start.textContent='Resume';tutBtn.hidden=true;overlay.hidden=false;draw();updFire();
 }else if(overlayMode==='pause'||overlayMode==='help'){resume()}
 }
-function resume(){paused=false;overlay.hidden=true;defHint()}
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&running&&!paused&&overlay.hidden)togglePause()});
+function resume(){paused=false;overlay.hidden=true;defHint();startLoop()}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(running&&!paused&&overlay.hidden)togglePause();else stopLoop()}});
 start.addEventListener('click',()=>{
 if(overlayMode==='pause'||overlayMode==='help'){resume();return}
 tutBtn.hidden=false;startGame();
@@ -441,7 +446,7 @@ tutBtn.addEventListener('click',()=>{tutBtn.hidden=false;startTutorial()});
 guideBtn.addEventListener('click',()=>setGuide(!guideOn,true));
 soundBtn.addEventListener('click',()=>setSound(!sound));
 helpBtn.addEventListener('click',()=>{
-if(running&&!paused){paused=true;holdL=holdR=false}
+if(running&&!paused){paused=true;stopLoop();holdL=holdR=false;draw();updFire()}
 overlayMode=running?'help':'menu';
 head.textContent='How to play';
 msg.textContent='Clear every brick. Do not let the last ball fall.';
@@ -453,7 +458,7 @@ ballTo:()=>{const b=balls[0];if(b){paddle.x=Math.max(0,Math.min(W-paddle.w,b.x-p
 capX:()=>caps[0]?caps[0].x:null};
 reset(false);running=false;
 $('hud-best').textContent=best;
-layout();loop();
+layout();draw();updFire();
 })();
 </script>
 <script src="/haptics.js" defer></script></body>

@@ -290,7 +290,7 @@ body{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-hig
   }
 
   function endGame(){
-    running=false;
+    running=false;cancelAnimationFrame(raf);raf=0;
     clearTimeout(attemptTimer);
     heldMask=0;attemptMask=0;
     best=Math.max(best,score);
@@ -338,7 +338,7 @@ body{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-hig
         tone(880,.12,'triangle',.07);buzz([10,30,10]);
         tut.i++;
         if(tut.i>=TUT.length){
-          running=false;tut=null;stage=1;
+          running=false;cancelAnimationFrame(raf);raf=0;tut=null;stage=1;
           message.textContent='Tutorial complete. You know every variation. Ready for a real run?';
           start.textContent='Play';overlay.style.display='grid';updateGuide();showRef();
           setHud();
@@ -423,10 +423,19 @@ body{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-hig
   tutBtn.addEventListener('click',startTutorial);
   guideBtn.addEventListener('click',()=>setGuide(!guideOn,true));
   helpBtn.addEventListener('click',()=>{
-    if(running){running=false;cancelAnimationFrame(raf)}
+    if(running){running=false;cancelAnimationFrame(raf);raf=0}
     message.textContent='Every variation. Press the colored buttons together for mixes.';
     start.textContent=tut?'Restart tutorial':'Play';
     overlay.style.display='grid';showRef();
+  });
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden&&running){
+      running=false;cancelAnimationFrame(raf);raf=0;
+      clearTimeout(attemptTimer);heldMask=0;attemptMask=0;
+      message.textContent='Paused. Tap Play to start a fresh run.';
+      start.textContent=tut?'Restart tutorial':'Play';
+      overlay.style.display='grid';updateGuide();showRef();
+    }
   });
 
   /* ---------- drawing ---------- */
@@ -519,7 +528,7 @@ body{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-hig
       ctx.fillStyle='#eee8d9';ctx.font='900 10px ui-monospace,monospace';ctx.textAlign='center';
       ctx.fillText(flash,W/2,H*.3+81);
     }
-    raf=requestAnimationFrame(loop);
+    if(running)raf=requestAnimationFrame(loop);else raf=0;
   }
 
   // test hook for automated checks
