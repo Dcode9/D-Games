@@ -16,7 +16,15 @@ ARCADE.define("slide", (ctx) => {
   let best = ctx.store.get("best" + N, null);
   const els = {};
   const wrap = document.createElement("div");
-  wrap.innerHTML = `<div class="slphud"><span>Moves <b id="slm">0</b></span><span>Time <b id="slt">0:00</b></span><span>Par <b id="slp2"></b></span>${best ? `<span>Best <b>${best}</b></span>` : ""}</div><div class="slp" id="slb"></div>`;
+  wrap.innerHTML = '<div class="slphud"><span>Moves <b id="slm">0</b></span><span>Time <b id="slt">0:00</b></span><span>Par <b id="slp2"></b></span></div><div class="slp" id="slb"></div>';
+  if (best) {
+    const bs = document.createElement("span");
+    bs.append("Best ");
+    const bb = document.createElement("b");
+    bb.textContent = best;
+    bs.appendChild(bb);
+    wrap.querySelector(".slphud").appendChild(bs);
+  }
   ctx.board.appendChild(wrap);
   const boardEl = wrap.querySelector("#slb");
   const par = Math.round(cfg.sh * 1.35);

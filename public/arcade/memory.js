@@ -49,7 +49,12 @@ ARCADE.define("memory", (ctx) => {
   function win() { ctx.hx("win"); ctx.sfx("win"); const p = par(pairs), st = moves <= p ? 3 : moves <= p * 1.5 ? 2 : 1, sec = Math.round((performance.now() - t0) / 1000);
     const best = ctx.store.get("best:" + level, 99999), nb = moves < best; if (nb) ctx.store.set("best:" + level, moves);
     const last = level >= LV.length; if (!last) level++; ctx.setLevel(level);
-    ctx.actions(`<span class="mstars">${"\u2605".repeat(st)}${"\u2606".repeat(3 - st)}</span><br>${moves} moves in ${sec}s`, (nb ? "New best! " : "") + (last ? "Top board reached" : "Next board is bigger"), [{ label: last ? "Play again" : "Next level", fn: build }]); }
+    ctx.actions(`${moves} moves in ${sec}s`, (nb ? "New best! " : "") + (last ? "Top board reached" : "Next board is bigger"), [{ label: last ? "Play again" : "Next level", fn: build }]);
+    const starsEl = document.createElement("div");
+    starsEl.className = "mstars";
+    starsEl.style.cssText = "flex:1 1 100%;text-align:center";
+    starsEl.textContent = "\u2605".repeat(st) + "\u2606".repeat(3 - st);
+    ctx.dock.prepend(starsEl); }
   build();
   return { destroy() { tm.forEach(clearTimeout); } };
 });
