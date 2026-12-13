@@ -89,11 +89,18 @@
   function show(which) { $("#lobby").classList.toggle("is-active", which === "lobby"); $("#play").classList.toggle("is-active", which === "play"); }
   function stop() { if (curDef && curDef.destroy) { try { curDef.destroy(); } catch (e) {} } curDef = null; board.innerHTML = ""; dock.innerHTML = ""; }
   function progress(p) { const lb = $("#loadbar"); lb.hidden = p >= 1; lb.firstElementChild.style.width = p * 100 + "%"; }
+  const scriptLoads = new Map();
   function loadScript(file) {
-    return new Promise((res, rej) => {
-      const s = document.createElement("script"); s.src = "/arcade/" + file; s.onload = res; s.onerror = () => rej(new Error("load"));
+    if (scriptLoads.has(file)) return scriptLoads.get(file);
+    const p = new Promise((res, rej) => {
+      const s = document.createElement("script");
+      s.src = "/arcade/" + file;
+      s.onload = () => res();
+      s.onerror = () => { s.remove(); scriptLoads.delete(file); rej(new Error("load")); };
       document.head.appendChild(s);
     });
+    scriptLoads.set(file, p);
+    return p;
   }
   function ctxFor(g) {
     const ctx = {
@@ -125,11 +132,10 @@
       if (!reg[g.id]) await loadScript(g.file);
       if (my !== token) return;
       progress(0.7);
-      await new Promise((r) => requestAnimationFrame(r));
-      if (my !== token) return;
       curDef = reg[g.id](ctxFor(g)) || {};
       progress(1);
     } catch (e) {
+      if (my !== token) return;
       progress(1); dock.innerHTML = '<div class="msg">Could not load this game.</div>';
       const b = document.createElement("button"); b.className = "btn"; b.textContent = "Try again"; b.onclick = () => start(g); dock.appendChild(b);
     }
@@ -167,7 +173,8 @@
     const id = location.hash.slice(1), g = CATALOG.find((x) => x.id === id);
     $("#intro").hidden = true; $("#setup").hidden = true;
     if (!g) { if (EMBED) { parent.postMessage({ type: "dgames:home" }, location.origin); return; } token++; stop(); cur = null; show("lobby"); renderLobby(); return; }
-    cur = g; show("play"); stop();
+    token++; cur = g; show("play"); stop();
+    if (!reg[g.id]) loadScript(g.file).catch(() => {});
     $("#g-title").textContent = g.title;
     const go = () => setup(g, () => start(g));
     if (!get(g.id, "seen", false)) { set(g.id, "seen", true); intro(g, go); } else go();
