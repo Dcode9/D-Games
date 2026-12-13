@@ -87,7 +87,7 @@
     <div id="ui">
         <h2>The Crucible of Concepts</h2>
         <p>Type a concept to feed the machine (e.g. "A perfect diamond", "A raging storm", "The concept of love")</p>
-        <input type="text" id="conceptInput" placeholder="Enter a concept..." autocomplete="off" />
+        <input type="text" id="conceptInput" maxlength="200" placeholder="Enter a concept..." autocomplete="off" />
         <br/>
         <button id="synthesizeBtn">Synthesize</button>
         <div id="message"></div>
@@ -234,6 +234,10 @@
             document.getElementById('fill-' + id).style.width = Math.max(0, Math.min(100, pct)) + '%';
         }
 
+        const evaluationCache = new Map();
+        const CLIENT_CACHE_LIMIT = 256;
+        const REQUEST_TIMEOUT_MS = 10000;
+
         btn.addEventListener('click', async () => {
             const concept = input.value.trim();
             if(!concept) return;
@@ -246,12 +250,40 @@
             targetRingSpeed = 0.1;
 
             try {
-                const res = await fetch('/api/evaluate', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ concept })
-                });
-                const data = await res.json();
+                const cacheKey = concept.toLowerCase();
+                let data = evaluationCache.get(cacheKey);
+                if (data) {
+                    evaluationCache.delete(cacheKey);
+                    evaluationCache.set(cacheKey, data);
+                } else {
+                    const controller = new AbortController();
+                    const timeoutId = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+                    try {
+                        const res = await fetch('/api/evaluate', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ concept }),
+                            signal: controller.signal
+                        });
+                        const payload = await res.json().catch(() => ({}));
+                        if (!res.ok) {
+                            throw new Error(payload.error || `Request failed (${res.status})`);
+                        }
+                        if (payload.error) {
+                            throw new Error(payload.error);
+                        }
+                        if (typeof payload.ethereal !== 'number' || typeof payload.chaos !== 'number' || typeof payload.creation !== 'number') {
+                            throw new Error("Invalid resonance response.");
+                        }
+                        data = payload;
+                        if (evaluationCache.size >= CLIENT_CACHE_LIMIT) {
+                            evaluationCache.delete(evaluationCache.keys().next().value);
+                        }
+                        evaluationCache.set(cacheKey, data);
+                    } finally {
+                        clearTimeout(timeoutId);
+                    }
+                }
                 
                 updateGauge('ethereal', data.ethereal);
                 updateGauge('chaos', data.chaos);
@@ -279,10 +311,14 @@
                 }
 
             } catch (err) {
-                msg.innerText = "Error linking to Jev Model.";
+                msg.innerText = err && err.name === 'AbortError'
+                    ? "Request timed out. Please try again."
+                    : "Error linking to Jev Model" + (err && err.message ? ": " + err.message : ".");
+                msg.style.color = "#f55";
+                targetRingSpeed = 0.01;
+            } finally {
+                btn.disabled = false;
             }
-
-            btn.disabled = false;
         });
 
         // Resize handler
