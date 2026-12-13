@@ -51,8 +51,8 @@ body{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-hig
 .keys{margin-top:10px;font:800 9px/1.5 ui-monospace,monospace;color:#6a706b}
 .stats{margin:12px auto 0;display:grid;gap:5px;font:800 11px/1.3 ui-monospace,monospace;max-width:260px}
 .stats div{display:flex;justify-content:space-between;padding:6px 9px;border-radius:8px;background:#d9d1be88}
+@media(orientation:portrait) and (max-height:700px){.ui{padding-bottom:max(86px,calc(env(safe-area-inset-bottom) + 82px))}}
 @media(orientation:landscape) and (max-height:560px){.hint{display:none}.ui{padding-top:66px;padding-bottom:76px}.k{height:44px}}
-@media(max-height:700px){.ui{padding-bottom:max(86px,calc(env(safe-area-inset-bottom) + 82px))}}
 @media(prefers-reduced-motion:reduce){.k .cap,.k.guide .cap{transition:none;animation:none}}
 </style>
 </head>

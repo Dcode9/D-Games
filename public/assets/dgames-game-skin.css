@@ -215,14 +215,21 @@ body.dg-retro-skin #overlay button:not(.action-btn) {
 
 /* Very short screens need their playfield back, not oversized chrome. */
 @media (max-height: 560px) and (orientation: landscape) {
-  body.dg-retro-skin .ui {
-    padding-top: 50px !important;
-    padding-bottom: 50px !important;
+  body.dg-retro-skin:not(.dg-embedded) .ui {
+    padding-top: 66px !important;
+    padding-bottom: 62px !important;
+  }
+  body.dg-retro-skin.dg-embedded .ui {
+    padding-top: max(6px, env(safe-area-inset-top)) !important;
+    padding-bottom: max(6px, env(safe-area-inset-bottom)) !important;
   }
   body.dg-retro-skin .ui .top { margin-top: 0 !important; }
-  body.dg-retro-skin .hud { top: 50px !important; }
-  body.dg-retro-skin .hud + .hint,
-  body.dg-retro-skin .hud + .legend { top: 105px !important; }
+  body.dg-retro-skin:not(.dg-embedded) .hud { top: 66px !important; }
+  body.dg-retro-skin:not(.dg-embedded) .hud + .hint,
+  body.dg-retro-skin:not(.dg-embedded) .hud + .legend { top: 120px !important; }
+  body.dg-retro-skin.dg-embedded .hud { top: max(8px, env(safe-area-inset-top)) !important; }
+  body.dg-retro-skin.dg-embedded .hud + .hint,
+  body.dg-retro-skin.dg-embedded .hud + .legend { top: max(58px, calc(env(safe-area-inset-top) + 54px)) !important; }
   body.dg-retro-skin .panel {
     max-height: calc(100dvh - 20px) !important;
     padding: 14px !important;
@@ -233,7 +240,192 @@ body.dg-retro-skin #overlay button:not(.action-btn) {
     font-size: clamp(26px, 6vw, 38px) !important;
   }
   body.dg-retro-skin .panel p { font-size: 11px !important; }
-  body.dg-retro-skin .controls .control { min-height: 40px !important; }
+  body.dg-retro-skin .controls .control { min-height: 42px !important; }
+
+  /* Shared landscape split-pane layout for standalone .ui games with .stage and .pad. */
+  body.dg-retro-skin:not([data-game="tetris"]) .ui:has(> .stage):has(> .pad) {
+    display: grid !important;
+    grid-template-columns: minmax(140px, 1fr) minmax(min(46vw, 310px), auto) minmax(140px, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    column-gap: 10px;
+    row-gap: 6px;
+    align-items: stretch;
+    justify-items: stretch;
+    padding-left: max(10px, env(safe-area-inset-left)) !important;
+    padding-right: max(10px, env(safe-area-inset-right)) !important;
+  }
+  body.dg-retro-skin:not([data-game="tetris"]) .ui:has(> .stage):has(> .pad) > .top {
+    grid-column: 1;
+    grid-row: 1;
+    align-self: start;
+    justify-self: stretch;
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px 6px !important;
+    padding: 6px 8px !important;
+    max-width: 240px;
+  }
+  body.dg-retro-skin:not([data-game="tetris"]) .ui:has(> .stage):has(> .pad) > .top .stat {
+    min-width: 0 !important;
+  }
+  body.dg-retro-skin:not([data-game="tetris"]) .ui:has(> .stage):has(> .pad) > .row {
+    grid-column: 3;
+    grid-row: 1;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0;
+    margin-top: 0 !important;
+    align-self: start;
+    justify-self: end;
+  }
+  body.dg-retro-skin:not([data-game="tetris"]) .ui:has(> .stage):has(> .pad) > .row .hint {
+    display: none !important;
+  }
+  body.dg-retro-skin:not([data-game="tetris"]) .ui:has(> .stage):has(> .pad) > .row .tools {
+    width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 4px;
+  }
+  body.dg-retro-skin:not([data-game="tetris"]) .ui:has(> .stage):has(> .pad) > .row .tools .mini {
+    min-height: 42px !important;
+    min-width: 0 !important;
+    padding: 5px 6px !important;
+  }
+  body.dg-retro-skin:not([data-game="tetris"]) .ui:has(> .stage):has(> .pad) > .stage {
+    grid-column: 2;
+    grid-row: 1 / 3;
+    position: static !important;
+    margin: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 0;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+  body.dg-retro-skin:not([data-game="tetris"]) .ui:has(> .stage):has(> .pad) > .pad {
+    grid-column: 3;
+    grid-row: 2;
+    position: static !important;
+    left: auto !important;
+    bottom: auto !important;
+    transform: none !important;
+    width: 100% !important;
+    max-width: 240px;
+    align-self: end;
+    justify-self: end;
+    margin: 0 !important;
+    gap: 7px !important;
+  }
+  body.dg-retro-skin:not([data-game="tetris"]) .ui:has(> .stage):has(> .pad) > .pad .k {
+    height: 46px !important;
+    min-height: 44px !important;
+  }
+
+  /* Compact 2x2 or stacked touch pads inside right side rail */
+  body.dg-retro-skin[data-game="galaxy"] .pad,
+  body.dg-retro-skin[data-game="snake"] .pad {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+  body.dg-retro-skin[data-game="breakout"] .pad,
+  body.dg-retro-skin[data-game="orbit"] .pad,
+  body.dg-retro-skin[data-game="cyber"] .pad {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+  body.dg-retro-skin[data-game="breakout"] #kF,
+  body.dg-retro-skin[data-game="orbit"] #kF,
+  body.dg-retro-skin[data-game="cyber"] #kB {
+    grid-column: 1 / -1;
+    order: -1;
+  }
+  body.dg-retro-skin[data-game="3xo"] .pad,
+  body.dg-retro-skin[data-game="ripple"] .pad {
+    grid-template-columns: 1fr !important;
+  }
+  body.dg-retro-skin[data-game="cyber"] .ui {
+    grid-template-columns: minmax(150px, 210px) minmax(0, 1fr) minmax(150px, 210px) !important;
+  }
+
+  /* Handheld 3-column layout for Neon Tetris: left stats/HOLD/move, center board, right tools/NEXT/actions */
+  body.dg-retro-skin[data-game="tetris"] .ui {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) auto repeat(3, minmax(0, 1fr)) !important;
+    grid-template-rows: auto minmax(0, 1fr) auto !important;
+    column-gap: 8px;
+    row-gap: 6px;
+    align-items: stretch;
+    padding-left: max(10px, env(safe-area-inset-left)) !important;
+    padding-right: max(10px, env(safe-area-inset-right)) !important;
+  }
+  body.dg-retro-skin[data-game="tetris"] .ui > .top {
+    grid-column: 1 / 4;
+    grid-row: 1;
+    max-width: none;
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    padding: 5px 8px !important;
+    align-self: start;
+  }
+  body.dg-retro-skin[data-game="tetris"] .ui > .top .stat {
+    min-width: 0 !important;
+  }
+  body.dg-retro-skin[data-game="tetris"] .ui > .row {
+    grid-column: 5 / 8;
+    grid-row: 1;
+    width: 100% !important;
+    justify-self: stretch;
+  }
+  body.dg-retro-skin[data-game="tetris"] .ui > .row .tools {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+  body.dg-retro-skin[data-game="tetris"] .ui > .stage {
+    display: contents !important;
+  }
+  body.dg-retro-skin[data-game="tetris"] .stage > .side:first-child {
+    grid-column: 1 / 4;
+    grid-row: 2;
+    width: 78px;
+    justify-self: start;
+    align-self: start;
+    pointer-events: auto;
+  }
+  body.dg-retro-skin[data-game="tetris"] .stage > .boardwrap {
+    grid-column: 4;
+    grid-row: 1 / 4;
+    align-self: center;
+    justify-self: center;
+    pointer-events: auto;
+  }
+  body.dg-retro-skin[data-game="tetris"] .stage > .side:last-child {
+    grid-column: 5 / 8;
+    grid-row: 2;
+    width: 78px;
+    justify-self: end;
+    align-self: start;
+    pointer-events: auto;
+  }
+  body.dg-retro-skin[data-game="tetris"] .ui > .pad {
+    display: contents !important;
+  }
+  body.dg-retro-skin[data-game="tetris"] .pad .k {
+    grid-row: 3;
+    align-self: end;
+    width: 100%;
+    height: 48px !important;
+    min-height: 44px !important;
+    pointer-events: auto;
+  }
+  body.dg-retro-skin[data-game="tetris"] #kLeft { grid-column: 1; }
+  body.dg-retro-skin[data-game="tetris"] #kDown { grid-column: 2; }
+  body.dg-retro-skin[data-game="tetris"] #kRight { grid-column: 3; }
+  body.dg-retro-skin[data-game="tetris"] #kHold { grid-column: 5; }
+  body.dg-retro-skin[data-game="tetris"] #kRot { grid-column: 6; }
+  body.dg-retro-skin[data-game="tetris"] #kDrop { grid-column: 7; }
 }
 @media (max-width: 650px) {
   body.dg-retro-skin .panel {

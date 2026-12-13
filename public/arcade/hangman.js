@@ -18,7 +18,8 @@ ARCADE.define("hangman", (ctx) => {
   .hang .kb button.hit{background:var(--lime);border-color:var(--lime-d);box-shadow:0 2px 0 var(--lime-d);opacity:1}
   .hang .kb button.miss{background:var(--bg);opacity:.32;box-shadow:none}
   .hang .kb button[disabled]{pointer-events:none}
-  @media(max-height:640px){.hang .stage{width:110px}.hang .slot{width:28px;height:38px;font-size:20px}.hang .kb button{width:29px;height:40px}}`; document.head.appendChild(s); }
+  @media(max-height:640px){.hang .stage{width:110px}.hang .slot{width:28px;height:38px;font-size:20px}.hang .kb button{width:29px;height:40px}}
+  @media(orientation:landscape) and (max-height:560px){.hang{display:grid;grid-template-columns:82px minmax(0,1fr);grid-template-rows:auto auto auto;column-gap:12px;row-gap:4px;align-items:center;max-width:520px}.hang .stage{grid-column:1;grid-row:1/3;width:76px;justify-self:center}.hang .cat{grid-column:2;grid-row:1;align-self:end;text-align:left;font-size:12px}.hang .word{grid-column:2;grid-row:2;justify-content:flex-start;margin:0;gap:5px}.hang .slot{width:28px;height:34px;font-size:20px;border-bottom-width:4px}.hang .kb{grid-column:1/-1;grid-row:3;margin-top:2px;gap:4px}.hang .kb .row{gap:4px}.hang .kb button{width:34px;height:42px;font-size:15px}}`; document.head.appendChild(s); }
   const BANK = [
     { c: "Animals", w: ["CAT", "DOG", "LION", "BEAR", "FROG", "DUCK", "GOAT", "WOLF"] },
     { c: "Food", w: ["CAKE", "RICE", "TACO", "SOUP", "PLUM", "CORN"] },

@@ -1,5 +1,5 @@
-const CACHE = 'echo-drift-v11';
-const APP_SHELL = ['/echo-drift/', '/echo-drift/index.html', '/echo-drift/manifest.webmanifest', '/echo-drift/icon.svg', '/assets/dgames-ui.css', '/assets/dgames-ui.js', '/assets/dgames-game-skin.css', '/assets/dgames-mobile.css'];
+const CACHE = 'echo-drift-v12';
+const APP_SHELL = ['/echo-drift/', '/echo-drift/index.html', '/echo-drift/manifest.webmanifest', '/echo-drift/icon.svg', '/assets/dgames-ui.css', '/assets/dgames-ui.js', '/assets/dgames-game-skin.css'];
 const SAME_ORIGIN = self.location.origin;
 const OWN_CACHE_PREFIX = 'echo-drift-';
 
