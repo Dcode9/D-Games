@@ -78,7 +78,7 @@ body{touch-action:none;user-select:none}.ui{position:fixed;inset:0;z-index:4;poi
   function move(dx,dy){if(!running||watching||locked)return;const x=cursor%size,y=Math.floor(cursor/size),nx=Math.max(0,Math.min(size-1,x+dx)),ny=Math.max(0,Math.min(size-1,y+dy));cursor=ny*size+nx;cells.forEach(c=>c.classList.remove('is-cursor'));cells[cursor].classList.add('is-cursor')}
   function clearInput(){if(!running||watching||locked)return;input=[];cells.forEach(c=>c.classList.remove('is-good'));setHud()}
   function replay(){if(!running||watching||locked)return;showSequence()}
-  addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright','enter',' ','r','escape'].includes(k))e.preventDefault();if(!running&&(k==='enter'||k===' ')){startGame();return}if(k==='r'){replay();return}if(k==='escape'){clearInput();return}if(k==='arrowup')move(0,-1);if(k==='arrowdown')move(0,1);if(k==='arrowleft')move(-1,0);if(k==='arrowright')move(1,0);if(k==='enter'||k===' ')press(cursor)},{passive:false});
+  addEventListener('keydown',e=>{if(DGamesInput.shouldYieldToFocusedControl(e))return;const k=e.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright','enter',' ','r','escape'].includes(k))e.preventDefault();if(!running&&(k==='enter'||k===' ')){startGame();return}if(k==='r'){replay();return}if(k==='escape'){clearInput();return}if(k==='arrowup')move(0,-1);if(k==='arrowdown')move(0,1);if(k==='arrowleft')move(-1,0);if(k==='arrowright')move(1,0);if(k==='enter'||k===' ')press(cursor)},{passive:false});
   start.addEventListener('click',startGame);clearBtn.addEventListener('click',clearInput);replayBtn.addEventListener('click',replay);
   buildGrid();setHud();
 })();

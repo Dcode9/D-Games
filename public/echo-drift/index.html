@@ -247,13 +247,12 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
   stickW.addEventListener('pointermove',e=>{if(stick.id===e.pointerId)stickMove(e)});
   const stickEnd=e=>{if(stick.id!==null&&(e.pointerId===undefined||stick.id===e.pointerId)){stick.id=null;stick.x=stick.y=0;knob.style.transform='';stickW.classList.remove('drag')}};
   stickW.addEventListener('pointerup',stickEnd);stickW.addEventListener('pointercancel',stickEnd);stickW.addEventListener('lostpointercapture',stickEnd);
-  boostBtn.addEventListener('pointerdown',e=>{e.preventDefault();boostBtn.setPointerCapture(e.pointerId);boostHeld=true;boostBtn.classList.add('is-down');buzz(12);tone(300,.06,'square',.04)});
-  const bEnd=()=>{boostHeld=false;boostBtn.classList.remove('is-down')};
-  boostBtn.addEventListener('pointerup',bEnd);boostBtn.addEventListener('pointercancel',bEnd);boostBtn.addEventListener('lostpointercapture',bEnd);
+  DGamesInput.bindControlButton(boostBtn,{activeClass:'is-down',onPress:()=>{boostHeld=true;buzz(12);tone(300,.06,'square',.04)},onRelease:()=>{boostHeld=false}});
   addEventListener('keydown',e=>{
+    if(DGamesInput.shouldYieldToFocusedControl(e))return;
     const k=e.key.toLowerCase();
     if(['arrowup','arrowdown','arrowleft','arrowright','w','a','s','d',' '].includes(k))e.preventDefault();
-    if(k==='enter'&&state!=='play'){if(!(document.activeElement&&document.activeElement.tagName==='BUTTON'))startGame()}
+    if(k==='enter'&&state!=='play'){startGame()}
     keys.add(k);
   },{passive:false});
   addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));

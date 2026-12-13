@@ -103,9 +103,9 @@ for(const p of particles){x.globalAlpha=p.a;x.fillStyle=p.c;x.fillRect(p.x,p.y,p
 function loop(now){if(!running)return;const dt=Math.min(.032,(now-last)/1000);last=now;update(dt);draw();raf=requestAnimationFrame(loop)}
 function press(k){keys[k]=true;document.querySelector('[data-key="'+k+'"]')?.classList.add('is-held')}
 function release(k){keys[k]=false;document.querySelector('[data-key="'+k+'"]')?.classList.remove('is-held')}
-btns.forEach(b=>{const k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture?.(e.pointerId);press(k)});['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,e=>{if(ev!=='pointerleave'||e.buttons===0)release(k)}))});
+btns.forEach(b=>{const k=b.dataset.key;DGamesInput.bindControlButton(b,{onPress:()=>press(k),onRelease:()=>release(k)})});
 const km={a:'left',arrowleft:'left',d:'right',arrowright:'right',w:'lift',arrowup:'lift'};
-addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k==='enter'||k===' '){e.preventDefault();if(!running)startGame();return}if(k in km){e.preventDefault();press(km[k])}},{passive:false});
+addEventListener('keydown',e=>{if(DGamesInput.shouldYieldToFocusedControl(e))return;const k=e.key.toLowerCase();if(k==='enter'||k===' '){e.preventDefault();if(!running)startGame();return}if(k in km){e.preventDefault();press(km[k])}},{passive:false});
 addEventListener('keyup',e=>{const k=e.key.toLowerCase();if(k in km){e.preventDefault();release(km[k])}});
 start.addEventListener('click',startGame);hud();draw();
 })();
