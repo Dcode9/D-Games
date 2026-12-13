@@ -22,7 +22,8 @@ ARCADE.define("tic-tac-toe", (ctx) => {
   @keyframes tguide{50%{fill:rgba(193,238,129,.1)}}`; document.head.appendChild(s); }
   const el = (t, a, p) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); (p || svg).appendChild(e); return e; };
   const wrap = document.createElement("div"); wrap.className = "ttt"; const svg = document.createElementNS(NS, "svg"); svg.setAttribute("viewBox", "0 0 300 300"); wrap.appendChild(svg); ctx.board.appendChild(wrap);
-  let b, over, lock, level = ctx.level, tally = { w: 0, d: 0, l: 0 }, first = !ctx.store.get("done", false), marks = [], t1, t2;
+  const is2P = ctx.mode === "2p";
+  let b, over, lock, level = ctx.level, tally = { w: 0, d: 0, l: 0 }, first = !ctx.store.get("done", false), marks = [], t1, t2, turn = "X", starter = "X", roundNum = 0;
   const j = () => (Math.random() - 0.5) * 4, C = (i) => [50 + (i % 3) * 100, 50 + ((i / 3) | 0) * 100];
   const win = (p, s) => L.find((l) => l.every((i) => s[i] === p)), free = (s) => s.map((v, i) => (v ? -1 : i)).filter((i) => i >= 0);
   function best(s) { function mm(s, o) { if (win("O", s)) return 1; if (win("X", s)) return -1; const f = free(s); if (!f.length) return 0; let r = o ? -2 : 2; for (const i of f) { s[i] = o ? "O" : "X"; const v = mm(s, !o); s[i] = null; r = o ? Math.max(r, v) : Math.min(r, v); } return r; }
@@ -31,7 +32,11 @@ ARCADE.define("tic-tac-toe", (ctx) => {
   function cpu() { const f = free(b), smart = Math.min(0.96, 0.12 + level * 0.17);
     if (Math.random() < smart) return b.filter(Boolean).length <= 1 && Math.random() < 0.5 ? f[(Math.random() * f.length) | 0] : best(b.slice());
     const w = tactic("O", b); if (w >= 0 && level > 1) return w; return f[(Math.random() * f.length) | 0]; }
-  function score() { ctx.dock.innerHTML = `<div class="tscore"><span id="s1">You ${tally.w}</span><span id="s2">Draws ${tally.d}</span><span id="s3">${NAMES[Math.min(level - 1, 4)]} ${tally.l}</span></div><div class="msg" id="tm"></div><div class="sub" id="ts"></div>`; }
+  function score() {
+    const p1Label = is2P ? `P1 (X) ${tally.w}` : `You ${tally.w}`;
+    const p2Label = is2P ? `P2 (O) ${tally.l}` : `${NAMES[Math.min(level - 1, 4)]} ${tally.l}`;
+    ctx.dock.innerHTML = `<div class="tscore"><span id="s1">${p1Label}</span><span id="s2">Draws ${tally.d}</span><span id="s3">${p2Label}</span></div><div class="msg" id="tm"></div><div class="sub" id="ts"></div>`;
+  }
   const say = (m, s, dots) => { const a = ctx.dock.querySelector("#tm"); if (!a) return; a.innerHTML = m + (dots ? ' <span class="dots"><i></i><i></i><i></i></span>' : ""); ctx.dock.querySelector("#ts").textContent = s || ""; };
   function draw() { svg.innerHTML = ""; marks = [];
     [[100, 22, 100, 278], [200, 22, 200, 278], [22, 100, 278, 100], [22, 200, 278, 200]].forEach(([x1, y1, x2, y2], k) => { const p = el("path", { d: `M${x1 + j()} ${y1 + j()} L${x2 + j()} ${y2 + j()}`, pathLength: 1, class: "gl" }); p.style.animationDelay = k * 70 + "ms"; });
@@ -43,15 +48,41 @@ ARCADE.define("tic-tac-toe", (ctx) => {
   function end() { over = true; const w = win("X", b) || win("O", b);
     if (w) { const [a, , c] = w, [x1, y1] = C(a), [x2, y2] = C(c); const wl = el("path", { d: `M${x1} ${y1} L${x2} ${y2}`, pathLength: 1, class: "wl" }); svg.insertBefore(wl, svg.children[4]); marks.forEach((m, i) => m.m && !w.includes(i) && m.m.classList.add("dim")); w.forEach((i) => marks[i].m.classList.add("pop")); }
     const sel = (n) => ctx.dock.querySelector(n);
+    if (is2P) {
+      if (win("X", b)) { tally.w++; ctx.setScore(tally.w + " - " + tally.l); ctx.sfx("win"); const r = ctx.fx.rectOf(wrap); ctx.fx.burst(r.x, r.y, null, 24, 110);
+        t1 = setTimeout(() => { score(); sel("#s1").classList.add("on"); ctx.actions("Player 1 (X) wins!", "Series: " + tally.w + " – " + tally.l, [{ label: "Rematch", fn: reset }], { mode: "2p", label: "Share link" }); }, 500);
+      } else if (win("O", b)) { tally.l++; ctx.setScore(tally.w + " - " + tally.l); ctx.sfx("win"); const r = ctx.fx.rectOf(wrap); ctx.fx.burst(r.x, r.y, ["#d4755d", "#f2a38f", "#f7de8a"], 24, 110);
+        t1 = setTimeout(() => { score(); sel("#s3").classList.add("on"); ctx.actions("Player 2 (O) wins!", "Series: " + tally.w + " – " + tally.l, [{ label: "Rematch", fn: reset }], { mode: "2p", label: "Share link" }); }, 500);
+      } else { tally.d++; ctx.sfx("tap"); t1 = setTimeout(() => { score(); ctx.actions("A draw. Evenly matched!", "Series: " + tally.w + " – " + tally.l, [{ label: "Rematch", fn: reset }], { mode: "2p", label: "Share link" }); }, 400); }
+      return;
+    }
     if (win("X", b)) { tally.w++; level++; ctx.setLevel(level); ctx.setScore(tally.w + " wins"); ctx.sfx("win"); const r = ctx.fx.rectOf(wrap); ctx.fx.burst(r.x, r.y, null, 26, 120);
-      t1 = setTimeout(() => { score(); sel("#s1").classList.add("on"); ctx.actions("You win! " + NAMES[Math.min(level - 1, 4)] + " is next.", "Level " + level, [{ label: "Next round", fn: reset }]); }, 650);
-    } else if (win("O", b)) { tally.l++; ctx.hx("error"); ctx.sfx("bad"); t1 = setTimeout(() => { score(); ctx.actions("Close, but they got you.", "Same level. You can do this.", [{ label: "Rematch", fn: reset }]); }, 650);
-    } else { tally.d++; ctx.sfx("tap"); t1 = setTimeout(() => { score(); ctx.actions("A draw. Evenly matched!", "", [{ label: "Play again", fn: reset }]); }, 450); } }
-  function play(i) { if (over || lock || b[i]) return; b[i] = "X"; first = false; ctx.store.set("done", true); ctx.hx("tap"); ctx.sfx("place"); mark(i, "X"); svg.querySelectorAll(".gd").forEach((e) => e.remove());
+      t1 = setTimeout(() => { score(); sel("#s1").classList.add("on"); ctx.actions("You win! " + NAMES[Math.min(level - 1, 4)] + " is next.", "Level " + level, [{ label: "Next round", fn: reset }], { mode: "1p", level }); }, 650);
+    } else if (win("O", b)) { tally.l++; ctx.hx("error"); ctx.sfx("bad"); t1 = setTimeout(() => { score(); ctx.actions("Close, but they got you.", "Same level. You can do this.", [{ label: "Rematch", fn: reset }], { mode: "1p", level }); }, 650);
+    } else { tally.d++; ctx.sfx("tap"); t1 = setTimeout(() => { score(); ctx.actions("A draw. Evenly matched!", "", [{ label: "Play again", fn: reset }], { mode: "1p", level }); }, 450); } }
+  function play(i) { if (over || lock || b[i]) return;
+    if (is2P) {
+      b[i] = turn; ctx.hx("tap"); ctx.sfx(turn === "X" ? "place" : "cpu"); mark(i, turn); svg.querySelectorAll(".gd").forEach((e) => e.remove());
+      if (win(turn, b) || !free(b).length) return end();
+      turn = turn === "X" ? "O" : "X";
+      ctx.dock.querySelector("#s1").classList.toggle("on", turn === "X");
+      ctx.dock.querySelector("#s3").classList.toggle("on", turn === "O");
+      say(turn === "X" ? "Player 1's move" : "Player 2's move", turn === "X" ? "Place an X" : "Place an O");
+      return;
+    }
+    b[i] = "X"; first = false; ctx.store.set("done", true); ctx.hx("tap"); ctx.sfx("place"); mark(i, "X"); svg.querySelectorAll(".gd").forEach((e) => e.remove());
     if (win("X", b) || !free(b).length) return end(); lock = true; say("", "", false); ctx.dock.querySelector("#s3").classList.add("on"); ctx.dock.querySelector("#s1").classList.remove("on"); say(NAMES[Math.min(level - 1, 4)] + " is thinking", "", true);
     t2 = setTimeout(() => { const m = cpu(); b[m] = "O"; ctx.sfx("cpu"); mark(m, "O"); lock = false; if (win("O", b) || !free(b).length) return end(); ctx.dock.querySelector("#s3").classList.remove("on"); ctx.dock.querySelector("#s1").classList.add("on"); say("Your move", "You are X"); }, 380 + Math.random() * 260); }
-  function reset() { clearTimeout(t1); clearTimeout(t2); b = Array(9).fill(null); over = false; lock = false; draw(); score(); ctx.dock.querySelector("#s1").classList.add("on"); say("Your move", "You are X. Tap a square.");
+  function reset() { clearTimeout(t1); clearTimeout(t2); b = Array(9).fill(null); over = false; lock = false; draw(); score();
+    if (is2P) {
+      starter = roundNum % 2 === 0 ? "X" : "O"; roundNum++; turn = starter;
+      ctx.dock.querySelector("#s1").classList.toggle("on", turn === "X");
+      ctx.dock.querySelector("#s3").classList.toggle("on", turn === "O");
+      say(turn === "X" ? "Player 1's move" : "Player 2's move", turn === "X" ? "Place an X. Tap a square." : "Place an O. Tap a square.");
+      return;
+    }
+    ctx.dock.querySelector("#s1").classList.add("on"); say("Your move", "You are X. Tap a square.");
     if (first && level <= 1) { const [cx, cy] = C(4); el("rect", { x: cx - 44, y: cy - 44, width: 88, height: 88, rx: 14, class: "gd", "pointer-events": "none" }); } }
-  ctx.setScore("0 wins"); reset();
+  ctx.setScore(is2P ? "0 - 0" : "0 wins"); reset();
   return { destroy() { clearTimeout(t1); clearTimeout(t2); } };
 });
