@@ -128,8 +128,123 @@ const server = http.createServer((req, res) => {
         path: path.join(artifacts, "mobile-viewport.png"),
       });
   }
+  // Arcade lifecycle regression checks: timers & context guards
+  const arcadePage = await b.newPage({ viewport: { width: 1280, height: 900 } });
+  const arcadeErrors = [];
+  arcadePage.on("pageerror", (e) => arcadeErrors.push(e.message + " " + e.stack));
+  await arcadePage.goto("http://localhost:8123/arcade/#snakes");
+  await arcadePage.evaluate(() => {
+    localStorage.setItem("dg1p:snakes:seen", "true");
+    localStorage.setItem("dg1p:mines:seen", "true");
+    localStorage.setItem("dg1p:whack:seen", "true");
+  });
+
+  // 1. Snakes crash -> switch to #mines within 520ms -> #mines dock preserved after 600ms
+  await arcadePage.reload();
+  await arcadePage.locator('#setup [data-l="9"]').click();
+  await arcadePage.locator("#su-go").click();
+  await arcadePage.locator("#board canvas").waitFor();
+  await arcadePage.keyboard.press("ArrowUp");
+  await arcadePage.waitForFunction(
+    () => {
+      const cv = document.querySelector("#board canvas");
+      return cv && cv.style.transform && cv.style.transform !== "";
+    },
+    null,
+    { timeout: 5000 },
+  );
+  await arcadePage.evaluate(() => {
+    location.hash = "mines";
+  });
+  await arcadePage.locator("#su-go").click();
+  await arcadePage.locator("#mnb .cl").first().waitFor();
+  const minesDockBefore = await arcadePage.locator("#dock").innerText();
+  assert.ok(minesDockBefore.includes("Clear every safe tile"));
+  await arcadePage.waitForTimeout(650);
+  const minesDockAfter = await arcadePage.locator("#dock").innerText();
+  assert.equal(minesDockAfter, minesDockBefore);
+  assert.ok(!minesDockAfter.includes("Crash!"));
+  await arcadePage.screenshot({
+    path: path.join(artifacts, "arcade-snakes-to-mines.png"),
+  });
+
+  // 2. Mines long-press pointercancel & leaving #mines within 380ms
+  const minesLeftBefore = await arcadePage.locator("#mnm").innerText();
+  await arcadePage.locator("#mnb .cl").nth(0).dispatchEvent("pointerdown");
+  await arcadePage.locator("#mnb .cl").nth(0).dispatchEvent("pointercancel");
+  await arcadePage.waitForTimeout(450);
+  assert.equal(
+    await arcadePage
+      .locator("#mnb .cl")
+      .nth(0)
+      .evaluate((el) => el.classList.contains("flag")),
+    false,
+  );
+  assert.equal(await arcadePage.locator("#mnm").innerText(), minesLeftBefore);
+
+  await arcadePage.locator("#mnb .cl").nth(1).dispatchEvent("pointerdown");
+  await arcadePage.evaluate(() => {
+    location.hash = "snakes";
+  });
+  await arcadePage.locator("#su-go").click();
+  await arcadePage.locator("#board canvas").waitFor();
+  await arcadePage.waitForTimeout(450);
+  assert.equal(await arcadePage.locator("#dock button").count(), 4);
+
+  // 3. Leaving #whack (active round & bomb timeout) does not mutate new game's #dock
+  await arcadePage.evaluate(() => {
+    location.hash = "whack";
+  });
+  await arcadePage.locator('#setup [data-l="9"]').click();
+  await arcadePage.locator("#su-go").click();
+  await arcadePage.locator(".wh .h").first().waitFor();
+  await arcadePage.waitForFunction(
+    () => !!document.querySelector('.wh .h .m.up circle[r="30"]'),
+    null,
+    { timeout: 10000 },
+  );
+  await arcadePage.evaluate(() => {
+    const bombCircle = document.querySelector('.wh .h .m.up circle[r="30"]');
+    const hole = bombCircle && bombCircle.closest(".h");
+    if (hole) hole.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+    location.hash = "mines";
+  });
+  await arcadePage.locator("#su-go").click();
+  await arcadePage.locator("#mnb .cl").first().waitFor();
+  await arcadePage.waitForTimeout(1150);
+  const dockAfterWhack = await arcadePage.locator("#dock").innerText();
+  assert.ok(dockAfterWhack.includes("Clear every safe tile"));
+  assert.ok(!dockAfterWhack.includes("Time "));
+
+  // 4. Leaving #setup restore flow (#su-imp) cancels the 500ms setup() timer
+  const backupCode = Buffer.from(
+    JSON.stringify({ "dg1p:mines:level": "2", "dg1p:mines:seen": "true" }),
+  ).toString("base64");
+  await arcadePage.locator("#g-level").click();
+  await arcadePage.locator("#setup details.save summary").click();
+  await arcadePage.locator("#su-code").fill(backupCode);
+  await arcadePage.locator("#su-imp").click();
+  assert.equal(await arcadePage.locator("#su-msg").innerText(), "Restored.");
+  await arcadePage.locator("#su-go").click();
+  await arcadePage.waitForTimeout(600);
+  assert.equal(await arcadePage.locator("#setup").isHidden(), true);
+
+  // Also verify route change cancels pending #su-imp timer
+  await arcadePage.locator("#g-level").click();
+  await arcadePage.locator("#setup details.save summary").click();
+  await arcadePage.locator("#su-code").fill(backupCode);
+  await arcadePage.locator("#su-imp").click();
+  await arcadePage.evaluate(() => {
+    location.hash = "snakes";
+  });
+  await arcadePage.waitForTimeout(600);
+  assert.equal(await arcadePage.locator("#setup h3").innerText(), "Snakes");
+
+  assert.equal(arcadeErrors.length, 0);
+  await arcadePage.close();
+
   console.log(
-    "PASS: catalog, search/empty/reset, collections, saved persistence/corruption, all player routes, iframe teardown, 4 responsive widths",
+    "PASS: catalog, search/empty/reset, collections, saved persistence/corruption, all player routes, iframe teardown, 4 responsive widths, arcade timer/context lifecycle",
   );
   await b.close();
   server.close();
