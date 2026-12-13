@@ -101,12 +101,14 @@ body{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-hig
 <script src="/assets/dgames-ui.js"></script>
 <script>
 (() => {
+  const UI=window.DGamesUI;
   const $=id=>document.getElementById(id);
   const canvas=$('game'),ctx=canvas.getContext('2d');
   const scoreEl=$('score'),roundEl=$('round'),comboEl=$('combo'),livesEl=$('lives'),hintEl=$('hint');
   const overlay=$('overlay'),start=$('start'),tutBtn=$('tutBtn'),message=$('message'),refEl=$('ref');
   const guideBtn=$('guideBtn'),helpBtn=$('helpBtn');
   const bins=[...document.querySelectorAll('.bin')];
+  const binsRect=UI.watchRect(document.querySelector('.bins')),hrowRect=UI.watchRect(document.querySelector('.hrow'));
 
   // bit 1 = green, 2 = blue, 4 = red
   const labels=['GREEN','BLUE','RED'];
@@ -169,8 +171,8 @@ body{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-hig
     if(!running)drawBackground(0);
   }
   addEventListener('resize',resize,{passive:true});
-  function beltBot(){const r=document.querySelector('.bins').getBoundingClientRect();return Math.max(160,r.top-30)}
-  function beltTopY(){const r=document.querySelector('.hrow').getBoundingClientRect();return Math.max(90,r.bottom+8)}
+  function beltBot(){const r=binsRect.read();return Math.max(160,r.top-30)}
+  function beltTopY(){const r=hrowRect.read();return Math.max(90,r.bottom+8)}
   function laneY(){return (beltTopY()+beltBot())/2}
   function laneX(i){return W*(i+.5)/3}
 
@@ -187,15 +189,15 @@ body{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-hig
     {t:1,say:'Later the colors drift and get less perfect. Trust the hue, not the label. Last try!',drifty:true}
   ];
 
-  function setHint(html){hintEl.innerHTML=html}
+  function setHint(html){UI.setHtml(hintEl,html)}
   function stageHint(){
     return 'STAGE '+stage+' · '+(stage>=4?'BELT HOT · ':stage>=2?'MIX COLORS · ':'LEARN THE COLORS · ')+'3 MISSES CLOSE THE DESK';
   }
   function setHud(){
-    scoreEl.textContent=fmt(score);
-    roundEl.textContent=String(round).padStart(2,'0');
-    comboEl.textContent='×'+combo;
-    livesEl.textContent='●'.repeat(lives)+'○'.repeat(3-lives);
+    UI.setText(scoreEl,fmt(score));
+    UI.setText(roundEl,String(round).padStart(2,'0'));
+    UI.setText(comboEl,'×'+combo);
+    UI.setText(livesEl,'●'.repeat(lives)+'○'.repeat(3-lives));
     if(tut)return;
     if(parcel&&guideOn){
       const m=mixes[parcel.target];
@@ -218,7 +220,7 @@ body{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-hig
 
   function setGuide(on,user){
     guideOn=on;if(user)guideTouched=true;
-    guideBtn.textContent='GUIDE '+(on?'ON':'OFF');
+    UI.setText(guideBtn,'GUIDE '+(on?'ON':'OFF'));
     guideBtn.setAttribute('aria-pressed',String(on));
     updateGuide();setHud();
   }

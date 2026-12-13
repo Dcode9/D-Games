@@ -98,13 +98,16 @@ body{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-hig
 <script src="/assets/dgames-ui.js"></script>
 <script>
 (() => {
+const UI=window.DGamesUI;
 const $=id=>document.getElementById(id);
 const W=360,H=440,CX=180,CY=220,CORE=34,SR=84;
 const cv=$('cv'),ctx=cv.getContext('2d');
 cv.width=W;cv.height=H;
 const overlay=$('overlay'),start=$('start'),tutBtn=$('tutBtn'),head=$('headline'),msg=$('message'),hintEl=$('hint'),statsBox=$('statsBox'),rules=$('rules');
 const guideBtn=$('guideBtn'),soundBtn=$('soundBtn'),helpBtn=$('helpBtn');
-const kL=$('kL'),kR=$('kR'),kF=$('kF');
+const kL=$('kL'),kR=$('kR'),kF=$('kF'),keyEls=[kL,kR,kF];
+const hudScore=$('hud-score'),hudCore=$('hud-core'),hudWave=$('hud-wave'),hudBest=$('hud-best');
+const cvRect=UI.watchRect(cv);
 const PI2=Math.PI*2;
 function mcol(i,wave){const L=Math.min(8,wave-1);return 'hsl('+((i*40+20+L*16)%360)+' '+Math.max(36,86-L*7)+'% '+(52+L)+'%)'}
 let angle=-Math.PI/2,meteors=[],parts=[],score=0,health=100,wave=1,blocked=0;
@@ -119,6 +122,7 @@ const st=$('stage');
 const ah=st.clientHeight-12,aw=st.clientWidth-16;
 const s=Math.max(.3,Math.min(ah/(H+6),aw/(W+6),1.5));
 cv.style.width=Math.floor(W*s)+'px';cv.style.height=Math.floor(H*s)+'px';
+cvRect.invalidate();
 }
 addEventListener('resize',layout);
 function norm(a){while(a<-Math.PI)a+=PI2;while(a>Math.PI)a-=PI2;return a}
@@ -128,12 +132,12 @@ const v=sp||(1.1+Math.random()*1.3);
 return {x:CX+Math.cos(a)*d,y:CY+Math.sin(a)*d,vx:-Math.cos(a)*v,vy:-Math.sin(a)*v,r:5+Math.random()*7,ci:Math.floor(Math.random()*3),a:a};
 }
 function hud(){
-$('hud-score').textContent=Math.floor(score);$('hud-core').textContent=health;$('hud-wave').textContent=wave;$('hud-best').textContent=best;
+UI.setText(hudScore,Math.floor(score));UI.setText(hudCore,health);UI.setText(hudWave,wave);UI.setText(hudBest,best);
 }
-function setHint(h){hintEl.innerHTML=h}
+function setHint(h){UI.setHtml(hintEl,h)}
 function defHint(){if(tut)return;if(!running){setHint('Press Play to start');return}setHint(guideOn?'The <em>ring</em> marks the rock to block.':'Guide off. Track the rocks yourself.')}
-function setGuide(on,user){guideOn=on;if(user)guideTouched=true;guideBtn.textContent='GUIDE '+(on?'ON':'OFF');guideBtn.setAttribute('aria-pressed',String(on));defHint()}
-function setSound(on){sound=on;soundBtn.textContent='SND '+(on?'ON':'OFF');soundBtn.setAttribute('aria-pressed',String(on))}
+function setGuide(on,user){guideOn=on;if(user)guideTouched=true;UI.setText(guideBtn,'GUIDE '+(on?'ON':'OFF'));guideBtn.setAttribute('aria-pressed',String(on));defHint()}
+function setSound(on){sound=on;UI.setText(soundBtn,'SND '+(on?'ON':'OFF'));soundBtn.setAttribute('aria-pressed',String(on))}
 function reset(){angle=-Math.PI/2;meteors=[];parts=[];score=0;health=100;wave=1;blocked=0;flipCd=0;flash=0;spin=0;hud()}
 function burst(x,y,c,n){for(let i=0;i<(n||8);i++)parts.push({x:x,y:y,vx:(Math.random()-.5)*5,vy:(Math.random()-.5)*5,c:c,l:1})}
 function flip(){
@@ -216,7 +220,7 @@ if(t){
 const d=norm(Math.atan2(t.y-CY,t.x-CX)-angle);
 if(Math.abs(d)>.55){if(Math.abs(d)>2.3&&flipCd<=0)f=true;else if(d<0)l=true;else r=true}
 }
-kL.classList.toggle('guide',l);kR.classList.toggle('guide',r);kF.classList.toggle('guide',f);
+UI.toggleClass(kL,'guide',l);UI.toggleClass(kR,'guide',r);UI.toggleClass(kF,'guide',f);
 if(t){const d=norm(Math.atan2(t.y-CY,t.x-CX)-angle);if(Math.abs(d)<=.55)setHint('Hold still. The shield is <em>on target</em>.');else setHint('Spin <em>'+(f?'FLIP':(d<0?'LEFT':'RIGHT'))+'</em> toward the ring.')}
 else defHint();
 }
@@ -225,9 +229,9 @@ raf=requestAnimationFrame(loop);
 const dt=Math.min(2.4,(now-(last||now))/16.67);last=now;
 if(running&&!paused)step(dt);
 draw();guideKeys();
-const fl=flipCd>0;kF.style.opacity=fl?.6:1;
+const fl=flipCd>0;UI.setStyle(kF,'opacity',fl?'0.6':'1');
 }
-function clearGuides(){document.querySelectorAll('.k').forEach(k=>k.classList.remove('guide'))}
+function clearGuides(){keyEls.forEach(k=>UI.toggleClass(k,'guide',false))}
 function gameOver(){
 running=false;holdL=holdR=false;overlayMode='over';
 const sc=Math.floor(score);if(sc>best){best=sc;localStorage.setItem('orbit-guard-best',best)}
@@ -246,7 +250,7 @@ const STEPS=[
 function startTutorial(){reset();tut={step:0,left:0};running=true;paused=false;overlay.hidden=true;setGuide(true,false);stepInit()}
 function stepInit(){
 clearGuides();meteors=[];tut.acc=0;const s=STEPS[tut.step];setHint(s[0]);
-s[1].split(',').forEach(i=>$(i).classList.add('guide'));
+s[1].split(',').forEach(i=>UI.toggleClass($(i),'guide',true));
 if(tut.step===2){tut.blocks=0;meteors.push(mk(angle+1.7+Math.random()*.6,.9))}
 if(tut.step===3){tut.flipped=false;tut.blocks=0;meteors.push(mk(angle+Math.PI+(Math.random()-.5)*.3,.9))}
 if(tut.step===4){tut.blocks=0;for(let i=0;i<3;i++){const m=mk(Math.random()*PI2,.9);m.x=CX+Math.cos(m.a)*(270+i*90);m.y=CY+Math.sin(m.a)*(270+i*90);meteors.push(m)}}
@@ -286,7 +290,7 @@ else if(k==='ArrowRight'||k==='d'||k==='D'){holdR=false;kR.classList.remove('is-
 });
 function dragTo(cx,cy){
 if(!canAct())return;
-const r=cv.getBoundingClientRect(),s=W/r.width;
+const r=cvRect.read(),s=W/r.width;
 angle=Math.atan2((cy-r.top)*s-CY,(cx-r.left)*s-CX);
 }
 cv.addEventListener('pointermove',e=>{if(e.buttons||e.pointerType==='mouse')dragTo(e.clientX,e.clientY)});

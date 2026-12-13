@@ -86,14 +86,17 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 <script src="/assets/dgames-ui.js"></script>
 <script>
 (() => {
+  const UI=window.DGamesUI;
   const $=id=>document.getElementById(id);
   const canvas=$('canvas'),ctx=canvas.getContext('2d');
   const scoreEl=$('score'),bestEl=$('best'),streakEl=$('streak'),hintEl=$('hint');
   const overlay=$('overlay'),start=$('start'),tutBtn=$('tutBtn'),message=$('message'),keyBtn=$('key');
   const guideBtn=$('guideBtn'),helpBtn=$('helpBtn');
+  const padRect=UI.watchRect(document.querySelector('.padwrap'));
   const BH=34,PERFECT=7;
   let W=0,H=0,dpr=1,raf=0,last=0,state='idle';
-  let score=0,best=+localStorage.getItem('tower-best')||0,streak=0,baseW=0;
+  const bestStore=UI.createBestStore('tower-best');
+  let score=0,best=bestStore.get(),streak=0,baseW=0;
   let blocks=[],debris=[],floats=[],cur=null,dir=1,cam=0,camT=0,shake=0,guideOn=true,guideTouched=false;
   let tut=null,aligned=false;
 
@@ -121,7 +124,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
     if(state==='idle'||state==='menu'){setup();draw()}
   }
   addEventListener('resize',resize);
-  function baseY(){const r=document.querySelector('.padwrap').getBoundingClientRect();return Math.min(H-150,r.top-60)}
+  function baseY(){const r=padRect.read();return Math.min(H-150,r.top-60)}
   function speed(){return tut?150:Math.min(560,190+score*9)}
 
   function setup(){
@@ -135,15 +138,15 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
     dir=Math.random()<.5?1:-1;
     cur={x:dir>0?-p.w:W,wy:p.wy-BH,w:p.w,c:blockColor(blocks.length)};
   }
-  function sync(){scoreEl.textContent=score;bestEl.textContent=best;streakEl.textContent='×'+streak;setHint()}
+  function sync(){UI.setText(scoreEl,score);UI.setText(bestEl,best);UI.setText(streakEl,'×'+streak);setHint()}
   function setHint(html){
-    if(html!=null){hintEl.innerHTML=html;return}
+    if(html!=null){UI.setHtml(hintEl,html);return}
     if(tut)return;
-    hintEl.innerHTML=state==='play'?(guideOn?'Line up the <em>dashed edges</em>. Perfect zone = no cut.':'Guide off. Trust your eyes.'):'Press Play to start';
+    UI.setHtml(hintEl,state==='play'?(guideOn?'Line up the <em>dashed edges</em>. Perfect zone = no cut.':'Guide off. Trust your eyes.'):'Press Play to start');
   }
   function setGuide(on,user){
     guideOn=on;if(user)guideTouched=true;
-    guideBtn.textContent='GUIDE '+(on?'ON':'OFF');guideBtn.setAttribute('aria-pressed',String(on));setHint();
+    UI.setText(guideBtn,'GUIDE '+(on?'ON':'OFF'));guideBtn.setAttribute('aria-pressed',String(on));setHint();
   }
 
   function begin(){
@@ -181,7 +184,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
     }
     if(perfect&&overlap>p.w)c.x=p.x-(overlap-p.w)/2;
     blocks.push({x:c.x,wy:c.wy,w:overlap,c:c.c});
-    score++;best=Math.max(best,score);localStorage.setItem('tower-best',best);
+    score++;if(bestStore.update(score))best=bestStore.get();
     if(!tut&&score===10&&!guideTouched){setGuide(false,false);floatText('GUIDE OFF',W/2,H*.3)}
     if(tut){
       tut.i++;
@@ -197,6 +200,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
   }
   function gameOver(){
     state='over';
+    bestStore.update(score);bestStore.flush();best=bestStore.get();
     if(cur)debris.push({x:cur.x,wy:cur.wy,w:cur.w,h:BH,c:cur.c,vy:0,vx:0});
     cur=null;shake=12;tone(140,.3,'sawtooth',.06);buzz(80);
     message.textContent='Toppled at height '+score+'. Best: '+best+'.';
@@ -210,8 +214,8 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
       if(cur.x+cur.w>W+120)dir=-1;if(cur.x<-120)dir=1;
       const p=blocks[blocks.length-1];
       aligned=Math.abs(cur.x-p.x)<=PERFECT;
-      keyBtn.classList.toggle('now',aligned&&(tut||guideOn));
-    }else{aligned=false;keyBtn.classList.remove('now')}
+      UI.toggleClass(keyBtn,'now',aligned&&(tut||guideOn));
+    }else{aligned=false;UI.toggleClass(keyBtn,'now',false)}
     camT=Math.max(0,H*.4-(blocks[blocks.length-1].wy-BH));
     cam+=(camT-cam)*Math.min(1,dt*6);
     draw();
