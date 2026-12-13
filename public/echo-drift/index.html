@@ -109,7 +109,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
   let W=0,H=0,dpr=1,raf=0,last=0,state='idle';
   let score=0,wave=1,energy=1,chain=0,best=+localStorage.getItem('echo-drift-best')||0;
   let es=[],hs=[],ps=[],floats=[],stars=[],p={x:0,y:0,r:11,vx:0,vy:0};
-  let guideOn=true,guideTouched=false,tut=null,shake=0,flash=0;
+  let guideOn=true,guideTouched=false,tut=null,shake=0,flash=0,overlayMode='menu';
   const keys=new Set();
   let stick={x:0,y:0,id:null};
   let boostHeld=false;
@@ -129,6 +129,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
     c.width=W*dpr;c.height=H*dpr;x.setTransform(dpr,0,0,dpr,0,0);
     stars=Array.from({length:Math.min(60,Math.floor(W*H/9000))},()=>({x:Math.random()*W,y:Math.random()*H,s:.5+Math.random()*1.5,a:.06+Math.random()*.1}));
     if(state==='idle'||state==='menu'){resetWorld();draw(0)}
+    else if(state==='paused'){draw(last/1000)}
   }
   addEventListener('resize',resize);
 
@@ -203,15 +204,32 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
     showStep();
   }
   function endTutorial(){
-    tut=null;state='menu';stickW.classList.remove('guide');boostBtn.classList.remove('guide');
+    tut=null;state='menu';overlayMode='menu';stickW.classList.remove('guide');boostBtn.classList.remove('guide');
     head.textContent='Tutorial done';
     msg.textContent='You can move, collect, dodge and boost. Ready for a real run?';
     start.textContent='Play';overlay.style.display='grid';
   }
 
   /* flow */
+  function clearInputs(){
+    keys.clear();
+    stick.id=null;stick.x=stick.y=0;knob.style.transform='';stickW.classList.remove('drag');
+    boostHeld=false;boostBtn.classList.remove('is-down');
+  }
+  function pauseGame(mode,title,text){
+    if(state==='play'){state='paused';cancelAnimationFrame(raf);clearInputs()}
+    overlayMode=mode;
+    head.textContent=title;msg.textContent=text;
+    start.textContent='Resume';overlay.style.display='grid';
+  }
+  function resumeGame(){
+    if(state!=='paused')return;
+    overlayMode='menu';overlay.style.display='none';
+    state='play';last=performance.now();
+    cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);
+  }
   function begin(){
-    overlay.style.display='none';
+    overlayMode='menu';overlay.style.display='none';
     resetWorld();state='play';last=performance.now();
     cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);
   }
@@ -227,7 +245,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
     tut={i:0,moved:0,boost:0,got:0};begin();setGuide(true,false);showStep();
   }
   function gameOver(){
-    state='over';best=Math.max(best,score);localStorage.setItem('echo-drift-best',best);
+    state='over';overlayMode='over';best=Math.max(best,score);localStorage.setItem('echo-drift-best',best);
     head.textContent='Signal Lost';
     msg.textContent='Score '+score.toLocaleString()+' · Wave '+wave+'. Best '+best.toLocaleString()+'.';
     start.textContent='Drift again';overlay.style.display='grid';hud();
@@ -253,17 +271,29 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
   addEventListener('keydown',e=>{
     const k=e.key.toLowerCase();
     if(['arrowup','arrowdown','arrowleft','arrowright','w','a','s','d',' '].includes(k))e.preventDefault();
-    if(k==='enter'&&state!=='play'){if(!(document.activeElement&&document.activeElement.tagName==='BUTTON'))startGame()}
-    keys.add(k);
+    if(k==='enter'&&state!=='play'){
+      if(!(document.activeElement&&document.activeElement.tagName==='BUTTON')){
+        if((overlayMode==='help'||overlayMode==='pause')&&state==='paused')resumeGame();
+        else startGame();
+      }
+      return;
+    }
+    if(state==='play')keys.add(k);
   },{passive:false});
   addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
-  start.addEventListener('click',startGame);tutBtn.addEventListener('click',startTutorial);
+  start.addEventListener('click',()=>{if((overlayMode==='help'||overlayMode==='pause')&&state==='paused'){resumeGame();return}startGame()});
+  tutBtn.addEventListener('click',startTutorial);
   guideBtn.addEventListener('click',()=>setGuide(!guideOn,true));
   helpBtn.addEventListener('click',()=>{
-    if(state==='play'){state='menu';cancelAnimationFrame(raf)}
-    head.textContent='Echo Drift';msg.textContent='Collect echoes, dodge rings, chain it up.';start.textContent='Play';overlay.style.display='grid';
+    helpBtn.blur();
+    if(state==='play'||state==='paused'){
+      pauseGame('help','Echo Drift','Collect echoes, dodge rings, chain it up.');
+    }else{
+      overlayMode='menu';
+      head.textContent='Echo Drift';msg.textContent='Collect echoes, dodge rings, chain it up.';start.textContent='Play';overlay.style.display='grid';
+    }
   });
-  document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play'){state='menu';cancelAnimationFrame(raf);head.textContent='Paused';msg.textContent='Tap Play to start a fresh run.';overlay.style.display='grid'}});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play'){pauseGame('pause','Paused','Take a breath. Tap Resume to continue.')}});
 
   /* sim */
   function update(dt){

@@ -170,7 +170,7 @@ if(Math.abs(d)<.58){burst(m.x,m.y,'#8fc23a',8);meteors.splice(i,1);score+=10;blo
 }
 if(dist<CORE+m.r*.6){
 burst(m.x,m.y,'#c4503c',12);meteors.splice(i,1);flash=.3;tone(140,.2,'sawtooth',.08);buzz([50,30,80]);
-if(tut){}else{health-=20;if(health<=0){health=0;hud();gameOver();return}}
+if(tut){tutRespawn()}else{health-=20;if(health<=0){health=0;hud();gameOver();return}}
 hud();
 }
 }
@@ -250,6 +250,12 @@ s[1].split(',').forEach(i=>$(i).classList.add('guide'));
 if(tut.step===2){tut.blocks=0;meteors.push(mk(angle+1.7+Math.random()*.6,.9))}
 if(tut.step===3){tut.flipped=false;tut.blocks=0;meteors.push(mk(angle+Math.PI+(Math.random()-.5)*.3,.9))}
 if(tut.step===4){tut.blocks=0;for(let i=0;i<3;i++){const m=mk(Math.random()*PI2,.9);m.x=CX+Math.cos(m.a)*(270+i*90);m.y=CY+Math.sin(m.a)*(270+i*90);meteors.push(m)}}
+}
+function tutRespawn(){
+if(!tut)return;
+if(tut.step===2)meteors.push(mk(angle+1.7+Math.random()*.6,.9));
+else if(tut.step===3)meteors.push(mk(angle+Math.PI+(Math.random()-.5)*.3,.9));
+else if(tut.step===4)meteors.push(mk(Math.random()*PI2,.9));
 }
 function tutBlock(){
 tone(700,.08,'sine',.06);
