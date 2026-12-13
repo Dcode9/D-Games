@@ -1,4 +1,245 @@
 (() => {
+  if (!window.DGamesUI) {
+    const domCache = new WeakMap();
+    const getCache = (el) => {
+      let entry = domCache.get(el);
+      if (!entry) {
+        entry = {
+          text: undefined,
+          html: undefined,
+          classes: Object.create(null),
+          styles: Object.create(null),
+        };
+        domCache.set(el, entry);
+      }
+      return entry;
+    };
+
+    const setText = (el, value) => {
+      if (!el) return false;
+      const next = value == null ? "" : String(value);
+      const cache = getCache(el);
+      if (cache.text === next) return false;
+      cache.text = next;
+      cache.html = undefined;
+      el.textContent = next;
+      return true;
+    };
+
+    const setHtml = (el, value) => {
+      if (!el) return false;
+      const next = value == null ? "" : String(value);
+      const cache = getCache(el);
+      if (cache.html === next) return false;
+      cache.html = next;
+      cache.text = undefined;
+      el.innerHTML = next;
+      return true;
+    };
+
+    const toggleClass = (el, className, force) => {
+      if (!el || !className) return false;
+      const next = Boolean(force);
+      const cache = getCache(el);
+      if (cache.classes[className] === undefined) {
+        const current = el.classList.contains(className);
+        cache.classes[className] = current;
+        if (current === next) return false;
+      } else if (cache.classes[className] === next) {
+        return false;
+      }
+      cache.classes[className] = next;
+      el.classList.toggle(className, next);
+      return true;
+    };
+
+    const setStyle = (el, prop, value) => {
+      if (!el || !prop) return false;
+      const next = value == null ? "" : String(value);
+      const cache = getCache(el);
+      if (cache.styles[prop] === next) return false;
+      cache.styles[prop] = next;
+      el.style[prop] = next;
+      return true;
+    };
+
+    const EMPTY_RECT = Object.freeze({
+      top: 0,
+      right: 0,
+      bottom: 0,
+      left: 0,
+      width: 0,
+      height: 0,
+      x: 0,
+      y: 0,
+    });
+
+    const rectInvalidators = new Set();
+    const roTargets = new WeakMap();
+    let sharedRO = null;
+    let rectListenersBound = false;
+
+    const invalidateAllRects = () => {
+      rectInvalidators.forEach((fn) => fn());
+    };
+
+    const ensureRectListeners = () => {
+      if (rectListenersBound) return;
+      rectListenersBound = true;
+      window.addEventListener("resize", invalidateAllRects, { passive: true });
+      window.addEventListener("orientationchange", invalidateAllRects, {
+        passive: true,
+      });
+      document.addEventListener("fullscreenchange", invalidateAllRects);
+    };
+
+    const ensureResizeObserver = () => {
+      if (sharedRO || typeof ResizeObserver !== "function") return sharedRO;
+      sharedRO = new ResizeObserver((entries) => {
+        for (let i = 0; i < entries.length; i++) {
+          const set = roTargets.get(entries[i].target);
+          if (set) set.forEach((fn) => fn());
+        }
+      });
+      return sharedRO;
+    };
+
+    const watchRect = (el) => {
+      if (!el || typeof el.getBoundingClientRect !== "function") {
+        return {
+          read: () => EMPTY_RECT,
+          invalidate: () => {},
+          dispose: () => {},
+        };
+      }
+      ensureRectListeners();
+      let cached = null;
+      let disposed = false;
+      const invalidate = () => {
+        cached = null;
+      };
+      rectInvalidators.add(invalidate);
+      const ro = ensureResizeObserver();
+      if (ro) {
+        let targetSet = roTargets.get(el);
+        if (!targetSet) {
+          targetSet = new Set();
+          roTargets.set(el, targetSet);
+          ro.observe(el);
+        }
+        targetSet.add(invalidate);
+      }
+      return {
+        read: () => {
+          if (!cached) cached = el.getBoundingClientRect();
+          return cached;
+        },
+        invalidate,
+        dispose: () => {
+          if (disposed) return;
+          disposed = true;
+          cached = null;
+          rectInvalidators.delete(invalidate);
+          const targetSet = roTargets.get(el);
+          if (targetSet) {
+            targetSet.delete(invalidate);
+            if (targetSet.size === 0) {
+              roTargets.delete(el);
+              if (sharedRO) sharedRO.unobserve(el);
+            }
+          }
+        },
+      };
+    };
+
+    const bestFlushers = new Set();
+    let bestListenersBound = false;
+
+    const flushAllBest = () => {
+      bestFlushers.forEach((fn) => fn());
+    };
+
+    const ensureBestListeners = () => {
+      if (bestListenersBound) return;
+      bestListenersBound = true;
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) flushAllBest();
+      });
+    };
+
+    const createBestStore = (key, initialValue) => {
+      let saved = 0;
+      try {
+        const raw = window.localStorage.getItem(key);
+        if (raw !== null) {
+          const parsed = Number(raw);
+          if (Number.isFinite(parsed)) saved = parsed;
+        }
+      } catch (_) {}
+      const initNum = Number(initialValue);
+      let best = Math.max(saved, Number.isFinite(initNum) ? initNum : 0);
+      let dirty = false;
+
+      const flush = () => {
+        if (!dirty) return false;
+        dirty = false;
+        try {
+          window.localStorage.setItem(key, String(best));
+          return true;
+        } catch (_) {
+          dirty = true;
+          return false;
+        }
+      };
+
+      ensureBestListeners();
+      bestFlushers.add(flush);
+
+      return {
+        get: () => best,
+        update: (score) => {
+          const next = Number(score);
+          if (Number.isFinite(next) && next > best) {
+            best = next;
+            dirty = true;
+            return true;
+          }
+          return false;
+        },
+        flush,
+      };
+    };
+
+    window.addEventListener(
+      "pagehide",
+      () => {
+        flushAllBest();
+        if (sharedRO) {
+          sharedRO.disconnect();
+          sharedRO = null;
+        }
+        rectInvalidators.clear();
+        if (rectListenersBound) {
+          window.removeEventListener("resize", invalidateAllRects);
+          window.removeEventListener("orientationchange", invalidateAllRects);
+          document.removeEventListener("fullscreenchange", invalidateAllRects);
+          rectListenersBound = false;
+        }
+      },
+      { once: true },
+    );
+
+    window.DGamesUI = {
+      setText,
+      setHtml,
+      toggleClass,
+      setStyle,
+      watchRect,
+      createBestStore,
+      _invalidateRects: invalidateAllRects,
+    };
+  }
+
   if (window.__DGAMES_CHROME__) return;
   window.__DGAMES_CHROME__ = true;
 
@@ -9,6 +250,9 @@
     skinLink.rel = "stylesheet";
     skinLink.href = "/assets/dgames-game-skin.css?v=20261011";
     skinLink.dataset.dgamesSkin = "true";
+    skinLink.addEventListener("load", () => {
+      window.DGamesUI?._invalidateRects?.();
+    });
     document.head.appendChild(skinLink);
   }
 
@@ -103,23 +347,24 @@
 
   const updateMeter = () => {
     if (document.hidden) return;
+    const ui = window.DGamesUI;
     const energyNode = document.querySelector("#energy");
     if (energyNode) {
       const match = (energyNode.style.width || "").match(/([0-9.]+)/);
       if (match) lastWidth = Math.max(4, Math.min(100, Number(match[1])));
-      meterLabel.textContent = "ENERGY";
+      ui.setText(meterLabel, "ENERGY");
     } else {
       const health = readNumber(["#health", "#hud-health"]);
       if (health !== null && health <= 100) {
         lastWidth = Math.max(4, Math.min(100, health));
-        meterLabel.textContent = "SHIELD";
+        ui.setText(meterLabel, "SHIELD");
       } else {
         const score = readNumber(["#score", "#hud-score", "#s"]);
         lastWidth = score === null ? 68 : 45 + (Math.abs(score) % 55);
-        meterLabel.textContent = "RUN";
+        ui.setText(meterLabel, "RUN");
       }
     }
-    fill.style.width = lastWidth + "%";
+    ui.setStyle(fill, "width", lastWidth + "%");
   };
 
   const setReady = () => {

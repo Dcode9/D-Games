@@ -99,18 +99,22 @@ body{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-hig
 <script src="/assets/dgames-ui.js"></script>
 <script>
 (() => {
+const UI=window.DGamesUI;
 const $=id=>document.getElementById(id);
 const W=360,H=480;
 const cv=$('cv'),ctx=cv.getContext('2d');
 cv.width=W;cv.height=H;
 const overlay=$('overlay'),start=$('start'),tutBtn=$('tutBtn'),head=$('headline'),msg=$('message'),hintEl=$('hint'),statsBox=$('statsBox'),rules=$('rules');
 const guideBtn=$('guideBtn'),soundBtn=$('soundBtn'),helpBtn=$('helpBtn');
-const kL=$('kL'),kR=$('kR'),kU=$('kU'),kD=$('kD');
+const kL=$('kL'),kR=$('kR'),kU=$('kU'),kD=$('kD'),keyEls=[kL,kR,kU,kD];
+const hudScore=$('hud-score'),hudShield=$('hud-shield'),hudSector=$('hud-sector'),hudWeapon=$('hud-weapon');
+const cvRect=UI.watchRect(cv);
 const BASEH={scout:190,interceptor:38,heavy:280};
 function ecol(type,sec){const L=Math.min(8,sec-1);return 'hsl('+((BASEH[type]+L*14)%360)+' '+Math.max(34,84-L*7)+'% '+(50+L)+'%)'}
 let ship,bullets,eb,enemies,caps,parts,stars=[];
 let score=0,kills=0,sector=1,running=false,paused=false,frame=0,lastShot=0,lastHit=0,hold={L:0,R:0,U:0,D:0};
-let best=+localStorage.getItem('neon-galaxy-best')||0;
+const bestStore=UI.createBestStore('neon-galaxy-best');
+let best=bestStore.get();
 let guideOn=true,guideTouched=false,sound=true,tut=null,raf=0,overlayMode='menu',flash=0;
 for(let i=0;i<60;i++)stars.push({x:Math.random()*W,y:Math.random()*H,s:Math.random()<.2?2:1,v:.4+Math.random()*1.6});
 let ac=null;
@@ -121,6 +125,7 @@ const st=$('stage');
 const ah=st.clientHeight-12,aw=st.clientWidth-16;
 const s=Math.max(.3,Math.min(ah/(H+6),aw/(W+6),1.5));
 cv.style.width=Math.floor(W*s)+'px';cv.style.height=Math.floor(H*s)+'px';
+cvRect.invalidate();
 }
 addEventListener('resize',layout);
 function reset(){
@@ -130,13 +135,13 @@ score=0;kills=0;sector=1;frame=0;lastHit=0;flash=0;
 hud();
 }
 function hud(){
-$('hud-score').textContent=score;$('hud-shield').textContent=Math.max(0,Math.round(ship.shield));$('hud-sector').textContent=sector;
-$('hud-weapon').textContent=['PULSE','DUAL','TRIPLE','SPREAD'][ship.wl-1]||'SPREAD';
+UI.setText(hudScore,score);UI.setText(hudShield,Math.max(0,Math.round(ship.shield)));UI.setText(hudSector,sector);
+UI.setText(hudWeapon,['PULSE','DUAL','TRIPLE','SPREAD'][ship.wl-1]||'SPREAD');
 }
-function setHint(h){hintEl.innerHTML=h}
+function setHint(h){UI.setHtml(hintEl,h)}
 function defHint(){if(tut)return;if(!running){setHint('Press Play to start');return}setHint(guideOn?'<em>Rings</em> mark bullets and capsules.':'Guide off. Dodge on instinct.')}
-function setGuide(on,user){guideOn=on;if(user)guideTouched=true;guideBtn.textContent='GUIDE '+(on?'ON':'OFF');guideBtn.setAttribute('aria-pressed',String(on));defHint()}
-function setSound(on){sound=on;soundBtn.textContent='SND '+(on?'ON':'OFF');soundBtn.setAttribute('aria-pressed',String(on))}
+function setGuide(on,user){guideOn=on;if(user)guideTouched=true;UI.setText(guideBtn,'GUIDE '+(on?'ON':'OFF'));guideBtn.setAttribute('aria-pressed',String(on));defHint()}
+function setSound(on){sound=on;UI.setText(soundBtn,'SND '+(on?'ON':'OFF'));soundBtn.setAttribute('aria-pressed',String(on))}
 function spawn(forceType,x){
 const types=['scout','interceptor','heavy'];
 const type=forceType||types[Math.floor(Math.random()*(sector>2?3:2))];
@@ -187,7 +192,7 @@ tone(160,.1,'square',.06);burst(en.x+en.w/2,en.y+en.h/2,ecol(en.type,sector),16)
 score+=en.type==='heavy'?100:en.type==='interceptor'?50:25;kills++;
 if(!tut&&Math.random()<.22)caps.push({x:en.x+en.w/2,y:en.y+en.h/2,t:Math.random()<.6?'weapon':'shield',vy:1.6});
 enemies.splice(j,1);
-if(score>best){best=score;localStorage.setItem('neon-galaxy-best',best)}
+if(bestStore.update(score))best=bestStore.get();
 if(tut)tutKill();
 else if(kills%15===0){sector++;tone(440,.15,'triangle',.08);tone(660,.18,'triangle',.06);if(sector>=3&&!guideTouched&&guideOn)setGuide(false,false)}
 hud();
@@ -274,7 +279,7 @@ function guideKeys(){
 if(!running||tut)return;
 const t=guideOn?threat():null;
 let side=0;if(t){side=ship.x<t.x?-1:1;if(t.x<40)side=1;if(t.x>W-40)side=-1}
-kL.classList.toggle('guide',side<0);kR.classList.toggle('guide',side>0);
+UI.toggleClass(kL,'guide',side<0);UI.toggleClass(kR,'guide',side>0);
 if(t)setHint('Dodge <em>'+(side<0?'LEFT':'RIGHT')+'</em>. Ring marks the shot.');
 else if(!tut)defHint();
 }
@@ -283,9 +288,10 @@ raf=requestAnimationFrame(loop);
 if(running&&!paused)update(now);
 draw();guideKeys();
 }
-function clearGuides(){document.querySelectorAll('.k').forEach(k=>k.classList.remove('guide'))}
+function clearGuides(){keyEls.forEach(k=>UI.toggleClass(k,'guide',false))}
 function gameOver(){
 running=false;hold={L:0,R:0,U:0,D:0};
+bestStore.update(score);bestStore.flush();best=bestStore.get();
 overlayMode='over';head.textContent='Ship lost';msg.textContent='Shield depleted.';
 statsBox.hidden=false;statsBox.innerHTML='<div><span>Score</span><b>'+score+'</b></div><div><span>Kills</span><b>'+kills+'</b></div><div><span>Sector</span><b>'+sector+'</b></div><div><span>Best</span><b>'+best+'</b></div>';
 rules.hidden=true;start.textContent='Play again';tutBtn.hidden=false;overlay.hidden=false;clearGuides();
@@ -304,7 +310,7 @@ reset();tut={step:0,kills:0};running=true;paused=false;overlay.hidden=true;setGu
 }
 function stepInit(){
 clearGuides();const s=STEPS[tut.step];setHint(s[0]);
-s[1].split(',').forEach(i=>$(i).classList.add('guide'));
+s[1].split(',').forEach(i=>UI.toggleClass($(i),'guide',true));
 if(tut.step===4){tut.kills=0;tutSpawnScout()}
 if(tut.step===5){enemies=[];tutCap()}
 }
@@ -350,7 +356,7 @@ else if(e.key==='p'||e.key==='P')togglePause();
 addEventListener('keyup',e=>{const d=KM[e.key];if(d){hold[d]=0;KE[d].classList.remove('is-down')}});
 function dragTo(cx,cy){
 if(!running||paused)return;
-const r=cv.getBoundingClientRect(),s=W/r.width;
+const r=cvRect.read(),s=W/r.width;
 ship.tx=Math.max(16,Math.min(W-16,(cx-r.left)*s));ship.ty=Math.max(24,Math.min(H-24,(cy-r.top)*s-30));
 }
 cv.addEventListener('pointermove',e=>{if(e.buttons||e.pointerType==='mouse')dragTo(e.clientX,e.clientY)});

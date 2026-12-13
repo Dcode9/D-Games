@@ -98,13 +98,16 @@ body{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-hig
 <script src="/assets/dgames-ui.js"></script>
 <script>
 (() => {
+const UI=window.DGamesUI;
 const $=id=>document.getElementById(id);
 const W=400,H=500;
 const cv=$('cv'),ctx=cv.getContext('2d');
 cv.width=W;cv.height=H;
 const overlay=$('overlay'),start=$('start'),tutBtn=$('tutBtn'),head=$('headline'),msg=$('message'),hintEl=$('hint'),statsBox=$('statsBox'),rules=$('rules');
 const guideBtn=$('guideBtn'),soundBtn=$('soundBtn'),helpBtn=$('helpBtn');
-const kL=$('kL'),kR=$('kR'),kF=$('kF');
+const kL=$('kL'),kR=$('kR'),kF=$('kF'),kFb=$('kFb'),kFs=$('kFs'),keyEls=[kL,kR,kF];
+const hudScore=$('hud-score'),hudLives=$('hud-lives'),hudLevel=$('hud-level'),hudBest=$('hud-best');
+const cvRect=UI.watchRect(cv);
 const CAPS={multi:['M','#3b72d8'],wide:['W','#8fc23a'],laser:['Z','#c4503c'],shield:['S','#e0a526']};
 function bcol(r,lv){
 const L=Math.min(8,lv-1);
@@ -112,7 +115,8 @@ return 'hsl('+((r*52+L*16)%360)+' '+Math.max(36,86-L*7)+'% '+(52+L)+'%)';
 }
 let paddle,balls,bricks,caps,lasers,parts;
 let score=0,lives=3,level=1,broken=0,combo=0,maxCombo=0;
-let best=+localStorage.getItem('neon-breakout-best')||0;
+const bestStore=UI.createBestStore('neon-breakout-best');
+let best=bestStore.get();
 let running=false,paused=false,stuck=true,shield=false,laserT=0,wideT=0,holdL=false,holdR=false,lastShot=0,hits=0;
 let guideOn=true,guideTouched=false,sound=true,tut=null,raf=0,overlayMode='menu';
 let ac=null;
@@ -123,6 +127,7 @@ const st=$('stage');
 const ah=st.clientHeight-12,aw=st.clientWidth-16;
 const s=Math.max(.3,Math.min(ah/(H+6),aw/(W+6),1.4));
 cv.style.width=Math.floor(W*s)+'px';cv.style.height=Math.floor(H*s)+'px';
+cvRect.invalidate();
 }
 window.addEventListener('resize',layout);
 const PAT=[
@@ -151,17 +156,17 @@ score=0;lives=3;level=1;broken=0;combo=0;maxCombo=0;wideT=0;laserT=0;shield=fals
 build(1,tutMode);roundReset();hud();
 }
 function hud(){
-$('hud-score').textContent=score;$('hud-lives').textContent=lives;$('hud-level').textContent=level;$('hud-best').textContent=best;
+UI.setText(hudScore,score);UI.setText(hudLives,lives);UI.setText(hudLevel,level);UI.setText(hudBest,best);
 }
-function setHint(h){hintEl.innerHTML=h}
+function setHint(h){UI.setHtml(hintEl,h)}
 function defHint(){
 if(tut)return;
 if(!running){setHint('Press Play to start');return}
 if(stuck){setHint('Press <em>LAUNCH</em> to serve the ball.');return}
 setHint(guideOn?'The <em>marker</em> shows where the ball lands.':'Guide off. Track the ball yourself.');
 }
-function setGuide(on,user){guideOn=on;if(user)guideTouched=true;guideBtn.textContent='GUIDE '+(on?'ON':'OFF');guideBtn.setAttribute('aria-pressed',String(on));defHint()}
-function setSound(on){sound=on;soundBtn.textContent='SND '+(on?'ON':'OFF');soundBtn.setAttribute('aria-pressed',String(on))}
+function setGuide(on,user){guideOn=on;if(user)guideTouched=true;UI.setText(guideBtn,'GUIDE '+(on?'ON':'OFF'));guideBtn.setAttribute('aria-pressed',String(on));defHint()}
+function setSound(on){sound=on;UI.setText(soundBtn,'SND '+(on?'ON':'OFF'));soundBtn.setAttribute('aria-pressed',String(on))}
 function launch(){
 if(!stuck||!balls.length)return false;
 stuck=false;
@@ -201,7 +206,7 @@ bk.alive=false;broken++;
 burst(bk.x+bk.w/2,bk.y+bk.h/2,bcol(bk.row,level));
 if(!tut&&Math.random()<.26){const t=Object.keys(CAPS);spawnCap(bk.x+bk.w/2-11,bk.y,t[Math.floor(Math.random()*t.length)])}
 }
-function scoreUp(n){score+=n;if(score>best){best=score;localStorage.setItem('neon-breakout-best',best)}hud()}
+function scoreUp(n){score+=n;if(bestStore.update(score))best=bestStore.get();hud()}
 function predict(){
 const b=balls[0];
 if(!b||stuck)return null;
@@ -331,10 +336,10 @@ if(q.l<=0)parts.splice(i,1);else{ctx.fillStyle=q.c;ctx.globalAlpha=q.l;ctx.fillR
 }
 function updFire(){
 const lz=laserT>0&&!stuck;
-$('kFb').innerHTML=lz?'&#10022;':'&#9650;';$('kFs').textContent=lz?'FIRE':'LAUNCH';
+UI.setHtml(kFb,lz?'&#10022;':'&#9650;');UI.setText(kFs,lz?'FIRE':'LAUNCH');
 if(!tut){
 const need=running&&guideOn&&(stuck||lz);
-kF.classList.toggle('guide',!!need);
+UI.toggleClass(kF,'guide',!!need);
 }
 }
 function loop(){
@@ -342,9 +347,10 @@ raf=requestAnimationFrame(loop);
 if(running&&!paused)update();
 draw();updFire();
 }
-function clearGuides(){document.querySelectorAll('.k').forEach(k=>k.classList.remove('guide'))}
+function clearGuides(){keyEls.forEach(k=>UI.toggleClass(k,'guide',false))}
 function gameOver(win){
 running=false;holdL=holdR=false;
+bestStore.update(score);bestStore.flush();best=bestStore.get();
 overlayMode='over';
 head.textContent=win?'Victory':'Game over';
 msg.textContent=win?'All five sectors cleared.':'Out of lives.';
@@ -369,7 +375,7 @@ function stepInit(){
 clearGuides();
 const s=STEPS[tut.step];
 setHint(s[0]);
-if(s[1])s[1].split(',').forEach(i=>$(i).classList.add('guide'));
+if(s[1])s[1].split(',').forEach(i=>UI.toggleClass($(i),'guide',true));
 if(tut.step===3){if(!stuck&&hits>=1)tutNext()}
 if(tut.step===4)tutSpawnCap();
 }
@@ -420,7 +426,7 @@ else if(k==='ArrowRight'||k==='d'||k==='D'){holdR=false;kR.classList.remove('is-
 });
 function dragTo(cx){
 if(!canAct())return;
-const r=cv.getBoundingClientRect(),s=W/r.width;
+const r=cvRect.read(),s=W/r.width;
 paddle.x=Math.max(0,Math.min(W-paddle.w,(cx-r.left)*s-paddle.w/2));
 }
 cv.addEventListener('pointermove',e=>{if(e.buttons||e.pointerType==='mouse')dragTo(e.clientX)});

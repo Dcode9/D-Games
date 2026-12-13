@@ -59,6 +59,7 @@ body{touch-action:none;user-select:none}
 <script src="/assets/dgames-ui.js"></script>
 <script>
 (()=> {
+const UI=window.DGamesUI;
 const c=document.getElementById('game'),x=c.getContext('2d'),overlay=document.getElementById('overlay'),start=document.getElementById('start'),msg=document.getElementById('message');
 const distEl=document.getElementById('distance'),ribEl=document.getElementById('ribbons'),comboEl=document.getElementById('combo'),healthEl=document.getElementById('health'),hintEl=document.getElementById('hint');
 const btns=[...document.querySelectorAll('.control')];
@@ -67,7 +68,7 @@ let kite={px:.5,py:.56,vx:0,vy:0},gates=[],ribbonBits=[],particles=[],wind=0,gus
 const keys={left:false,right:false,lift:false};
 function resize(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;c.width=W*dpr;c.height=H*dpr;c.style.width=W+'px';c.style.height=H+'px';x.setTransform(dpr,0,0,dpr,0,0)} addEventListener('resize',resize,{passive:true});resize();
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n)),fmt=n=>String(Math.floor(n)).padStart(5,'0');
-function hud(){distEl.textContent=fmt(distance);ribEl.textContent=String(ribbons).padStart(2,'0');comboEl.textContent='×'+combo;healthEl.textContent='●'.repeat(health)+'○'.repeat(3-health);hintEl.textContent=distance<900?'KEEP THE KITE IN THE WIND · PASS THE OPEN GATES · COLLECT RIBBONS':distance<2200?'WIND RISING · GATES SHIFT FASTER · KEEP YOUR MOMENTUM':'STORM FRONT · GUSTS ARE STRONG · SURVIVE FOR A NEW BEST';}
+function hud(){UI.setText(distEl,fmt(distance));UI.setText(ribEl,String(ribbons).padStart(2,'0'));UI.setText(comboEl,'×'+combo);UI.setText(healthEl,'●'.repeat(health)+'○'.repeat(3-health));UI.setText(hintEl,distance<900?'KEEP THE KITE IN THE WIND · PASS THE OPEN GATES · COLLECT RIBBONS':distance<2200?'WIND RISING · GATES SHIFT FASTER · KEEP YOUR MOMENTUM':'STORM FRONT · GUSTS ARE STRONG · SURVIVE FOR A NEW BEST');}
 function reset(){distance=0;ribbons=0;combo=1;health=3;kite={px:.5,py:.56,vx:0,vy:0};gates=[];ribbonBits=[];particles=[];wind=0;gust=0;spawn=.4;world=0;invuln=0;hud();for(let i=0;i<4;i++)addGate(i*.95+.8)}
 function addGate(delay=0){const gap=.25+Math.random()*.18;const center=.24+Math.random()*(.52);gates.push({z:delay+Math.random()*.15,center,gap,width:.09+Math.random()*.04,scored:false,hit:false});}
 function addRibbon(){ribbonBits.push({z:1.2+Math.random()*.8,px:.16+Math.random()*.68,py:.28+Math.random()*.48,taken:false});}

@@ -99,11 +99,13 @@ body{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-hig
 <script src="/assets/dgames-ui.js"></script>
 <script>
 (() => {
+const UI=window.DGamesUI;
 const $=id=>document.getElementById(id);
 const cv=$('cv'),ctx=cv.getContext('2d');
 const overlay=$('overlay'),start=$('start'),tutBtn=$('tutBtn'),head=$('headline'),msg=$('message'),hintEl=$('hint'),statsBox=$('statsBox'),rules=$('rules');
 const guideBtn=$('guideBtn'),soundBtn=$('soundBtn'),helpBtn=$('helpBtn');
-const kL=$('kL'),kR=$('kR'),kB=$('kB');
+const kL=$('kL'),kR=$('kR'),kB=$('kB'),keyEls=[kL,kR,kB];
+const hudScore=$('hud-score'),hudSpeed=$('hud-speed'),hudBest=$('hud-best');
 let W=innerWidth,H=innerHeight,dpr=1,K=.8,CY=300,HALF=300;
 let running=false,paused=false,score=0,speed=18,px=0,segs=[],last=performance.now(),raf=0;
 let best=+localStorage.getItem('cyber-road-best')||0;
@@ -130,12 +132,12 @@ return {z:z,o:o,i:i,passed:false};
 function seed(){segs=[];for(let i=0;i<65;i++)segs.push(seg(i,i*100))}
 let counter=65;
 function project(x,y,z){const s=300/Math.max(100,z-200);return {x:x*HALF*s+W/2,y:(y+400)*s*K+CY,s:s}}
-function hud(){$('hud-score').textContent=String(dist()).padStart(4,'0');$('hud-speed').textContent=Math.round(speed*3);$('hud-best').textContent=String(best).padStart(4,'0')}
-function setHint(h){hintEl.innerHTML=h}
+function hud(){UI.setText(hudScore,String(dist()).padStart(4,'0'));UI.setText(hudSpeed,Math.round(speed*3));UI.setText(hudBest,String(best).padStart(4,'0'))}
+function setHint(h){UI.setHtml(hintEl,h)}
 function defHint(){if(tut)return;if(!running){setHint('Press Play to start');return}
 setHint(guideOn?'The <em>ring</em> marks the block to dodge.':'Guide off. Read the road yourself.')}
-function setGuide(on,user){guideOn=on;if(user)guideTouched=true;guideBtn.textContent='GUIDE '+(on?'ON':'OFF');guideBtn.setAttribute('aria-pressed',String(on));defHint()}
-function setSound(on){sound=on;soundBtn.textContent='SND '+(on?'ON':'OFF');soundBtn.setAttribute('aria-pressed',String(on))}
+function setGuide(on,user){guideOn=on;if(user)guideTouched=true;UI.setText(guideBtn,'GUIDE '+(on?'ON':'OFF'));guideBtn.setAttribute('aria-pressed',String(on));defHint()}
+function setSound(on){sound=on;UI.setText(soundBtn,'SND '+(on?'ON':'OFF'));soundBtn.setAttribute('aria-pressed',String(on))}
 function reset(){
 score=0;speed=tut?14:18;px=0;counter=65;seed();flash=0;hud();
 }
@@ -197,7 +199,7 @@ if(!running||tut)return;
 const n=guideOn?nearest():null;
 let side=0;
 if(n){side=(px<n.o)?-1:1;if(n.o>.7)side=-1;if(n.o<-.7)side=1}
-kL.classList.toggle('guide',side<0);kR.classList.toggle('guide',side>0);
+UI.toggleClass(kL,'guide',side<0);UI.toggleClass(kR,'guide',side>0);
 if(n&&!tut)setHint('Steer <em>'+(side<0?'LEFT':'RIGHT')+'</em> around the ring.');
 else if(running&&!tut)defHint();
 }
@@ -248,7 +250,7 @@ if(holdB){ctx.fillStyle='#ff3b2f';ctx.fillRect(p.x-sz*.42,p.y-sz*.25,sz*.2,sz*.0
 ctx.restore();
 guideKeys();
 }
-function clearGuides(){document.querySelectorAll('.k').forEach(k=>k.classList.remove('guide'))}
+function clearGuides(){keyEls.forEach(k=>UI.toggleClass(k,'guide',false))}
 const STEPS=[
 ['Hold <em>LEFT</em> until the car reaches the left edge.','kL'],
 ['Now hold <em>RIGHT</em> to cross to the other edge.','kR'],
@@ -260,7 +262,7 @@ tut={step:0,passes:0};reset();running=true;paused=false;overlay.hidden=true;setG
 }
 function stepInit(){
 clearGuides();const s=STEPS[tut.step];setHint(s[0]);
-if(s[1])$(s[1]).classList.add('guide');
+if(s[1])UI.toggleClass($(s[1]),'guide',true);
 if(tut.step===2){tut.passes=0;tutRespawn()}
 }
 function tutRespawn(){
