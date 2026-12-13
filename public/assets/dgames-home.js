@@ -14,19 +14,6 @@
       mini: true,
     },
     {
-      id: "snakes",
-      title: "Snakes",
-      category: "arcade",
-      genre: "Classic",
-      tag: "Mini",
-      desc: "Swipe to steer, eat berries, outgrow your own tail. Speeds up as you go.",
-      img: "/assets/covers/arcade-snakes.svg",
-      url: "/arcade/?embed=1#snakes",
-      time: "2-5 min",
-      players: "1",
-      mini: true,
-    },
-    {
       id: "memory",
       title: "Memory",
       category: "puzzle",
@@ -144,51 +131,15 @@
       mini: true,
     },
     {
-      id: "simon",
-      title: "Simon",
-      category: "puzzle",
-      genre: "Memory",
-      tag: "Mini",
-      desc: "Watch, listen, repeat. Chains grow longer and faster.",
-      img: "/assets/covers/arcade-simon.svg",
-      url: "/arcade/?embed=1#simon",
-      time: "2-5 min",
-      players: "1",
-      mini: true,
-    },
-    {
-      id: "imposter",
-      title: "Imposter",
-      category: "classic",
-      genre: "Party",
-      tag: "Social",
-      desc: "Pass the phone, trade clues, and catch the one player who doesn't know the secret word.",
-      img: "/assets/covers/imposter.svg",
-      url: "/imposter/",
-      players: "party",
-      time: "5–12 min",
-    },
-    {
-      id: "kite-run",
-      title: "Kite Run",
+      id: "parcel-sort",
+      title: "Parcel Sort",
       category: "arcade",
-      genre: "Skill",
-      tag: "Wind",
-      desc: "Ride the gusts, steer your kite through gates, and stretch every flight.",
-      img: "/assets/covers/kite-run.svg",
-      url: "/kite-run/",
+      genre: "Sorting",
+      tag: "Streak",
+      desc: "Read each parcel and route it to the matching bay before the belt carries it away.",
+      img: "/assets/covers/parcel-sort.svg",
+      url: "/parcel-sort/",
       time: "2–6 min",
-    },
-    {
-      id: "letter-loom",
-      title: "Letter Loom",
-      category: "classic",
-      genre: "Typing",
-      tag: "Words",
-      desc: "Weave each target word before the thread snaps; longer words arrive as your streak grows.",
-      img: "/assets/covers/letter-loom.svg",
-      url: "/letter-loom/",
-      time: "2–5 min",
     },
     {
       id: "flockkeeper",
@@ -202,14 +153,14 @@
       time: "3–7 min",
     },
     {
-      id: "pulse-memory",
-      title: "Pulse Memory",
-      category: "classic",
-      genre: "Memory",
-      tag: "Recall",
-      desc: "Watch the pulse, then repeat the pattern as the grid grows and your streak gets longer.",
-      img: "/assets/covers/pulse-memory.svg",
-      url: "/pulse-memory/",
+      id: "kite-run",
+      title: "Kite Run",
+      category: "arcade",
+      genre: "Skill",
+      tag: "Wind",
+      desc: "Ride the gusts, steer your kite through gates, and stretch every flight.",
+      img: "/assets/covers/kite-run.svg",
+      url: "/kite-run/",
       time: "2–6 min",
     },
     {
@@ -224,14 +175,26 @@
       time: "2–7 min",
     },
     {
-      id: "parcel-sort",
-      title: "Parcel Sort",
-      category: "arcade",
-      genre: "Sorting",
-      tag: "Streak",
-      desc: "Read each parcel and route it to the matching bay before the belt carries it away.",
-      img: "/assets/covers/parcel-sort.svg",
-      url: "/parcel-sort/",
+      id: "letter-loom",
+      title: "Letter Loom",
+      category: "classic",
+      genre: "Typing",
+      tag: "Words",
+      desc: "Weave each target word before the thread snaps; longer words arrive as your streak grows.",
+      img: "/assets/covers/letter-loom.svg",
+      url: "/letter-loom/",
+      time: "2–5 min",
+    },
+    {
+      id: "pulse-memory",
+      title: "Pulse Memory",
+      category: "classic",
+      genre: "Memory",
+      tag: "Recall",
+      keywords: "simon",
+      desc: "Watch the pulse, then repeat the pattern as the grid grows and your streak gets longer.",
+      img: "/assets/covers/pulse-memory.svg",
+      url: "/pulse-memory/",
       time: "2–6 min",
     },
     {
@@ -244,6 +207,18 @@
       img: "/assets/covers/echo-drift.svg",
       url: "/echo-drift/",
       time: "2–5 min",
+    },
+    {
+      id: "imposter",
+      title: "Imposter",
+      category: "classic",
+      genre: "Party",
+      tag: "Social",
+      desc: "Pass the phone, trade clues, and catch the one player who doesn't know the secret word.",
+      img: "/assets/covers/imposter.svg",
+      url: "/imposter/",
+      players: "party",
+      time: "5–12 min",
     },
     {
       id: "neon-tetris",
@@ -378,14 +353,39 @@
       desc: "A work-in-progress slot. Not playable yet.",
     },
   ];
+  const LEGACY_IDS = {
+    snakes: "snake",
+    simon: "pulse-memory",
+  };
+  const migrateId = (id) => LEGACY_IDS[id] || id;
+  const FEATURED_IDS = [
+    "parcel-sort",
+    "flockkeeper",
+    "kite-run",
+    "circuit-stitch",
+    "letter-loom",
+    "pulse-memory",
+    "echo-drift",
+    "imposter",
+  ];
+  const FEATURED_GAMES = FEATURED_IDS.map((id) =>
+    GAMES.find((g) => g.id === id && !g.mini),
+  ).filter(Boolean);
   function readFavorites() {
     try {
       const value = JSON.parse(
         localStorage.getItem("dgames-favorites") || "[]",
       );
-      return Array.isArray(value)
-        ? [...new Set(value)].filter((id) => GAMES.some((g) => g.id === id))
-        : [];
+      if (!Array.isArray(value)) return [];
+      const migrated = [...new Set(value.map(migrateId))].filter((id) =>
+        GAMES.some((g) => g.id === id),
+      );
+      if (value.some((id) => id in LEGACY_IDS)) {
+        try {
+          localStorage.setItem("dgames-favorites", JSON.stringify(migrated));
+        } catch {}
+      }
+      return migrated;
     } catch {
       return [];
     }
@@ -394,7 +394,16 @@
   function readRecent() {
     try {
       const v = JSON.parse(localStorage.getItem("dgames-recent") || "[]");
-      return Array.isArray(v) ? v.filter((id) => GAMES.some((g) => g.id === id)).slice(0, 6) : [];
+      if (!Array.isArray(v)) return [];
+      const migrated = [...new Set(v.map(migrateId))]
+        .filter((id) => GAMES.some((g) => g.id === id))
+        .slice(0, 6);
+      if (v.some((id) => id in LEGACY_IDS)) {
+        try {
+          localStorage.setItem("dgames-recent", JSON.stringify(migrated));
+        } catch {}
+      }
+      return migrated;
     } catch {
       return [];
     }
@@ -427,6 +436,7 @@
     players: "all",
     search: "",
     featuredIndex: 0,
+    showAllOriginals: false,
     recent: readRecent(),
     favorites: readFavorites(),
     modalGame: null,
@@ -479,17 +489,17 @@
         (state.players === "all" ||
           (state.players === "1" ? playersOf(game) === "1" : playersOf(game) !== "1")) &&
         (!query ||
-          [game.title, game.genre, game.desc, game.tag, game.category, PLAYER_WORDS(game)].some(
+          [game.title, game.genre, game.desc, game.tag, game.category, game.keywords || "", PLAYER_WORDS(game)].some(
             (value) => value.toLowerCase().includes(query),
           )),
     );
   }
   const SECTIONS = [
-    ["Solo mini-games", "Quick one-player rounds that get harder as you climb.", (g) => playersOf(g) === "1" && g.mini],
     ["Arcade & action", "Reflexes, rhythm and high scores.", (g) => playersOf(g) === "1" && !g.mini && ["arcade", "action"].includes(g.category)],
     ["Puzzle & brain", "Slow down and think it through.", (g) => playersOf(g) === "1" && !g.mini && g.category === "puzzle"],
     ["Classics", "Old favourites, freshly painted.", (g) => playersOf(g) === "1" && !g.mini && g.category === "classic"],
     ["Multiplayer & party", "Pass the phone or gather the table.", (g) => playersOf(g) !== "1"],
+    ["Quick mini-games", "Quick one-player rounds that get harder as you climb.", (g) => playersOf(g) === "1" && g.mini],
   ];
   function createCard(game, i) {
     const lv = levelOf(game);
@@ -556,9 +566,18 @@
   }
   function renderGames() {
     const list = filteredGames();
-    const solo = GAMES.filter((g) => playersOf(g) === "1" && g.mini);
+    const originals = GAMES.filter((g) => !g.mini);
+    const visibleOriginals = state.showAllOriginals ? originals : originals.slice(0, 9);
+    $("#home-games-grid").innerHTML = visibleOriginals.map(createCard).join("");
+    const toggle = $("#originals-toggle");
+    if (toggle) {
+      toggle.setAttribute("aria-expanded", String(state.showAllOriginals));
+      toggle.innerHTML = state.showAllOriginals
+        ? 'Show fewer'
+        : 'Show all ' + originals.length + ' <span aria-hidden="true">' + icon("arrow") + '</span>';
+    }
+    const solo = GAMES.filter((g) => playersOf(g) === "1" && g.mini).slice(0, 6);
     $("#home-solo-grid").innerHTML = solo.map(createCard).join("");
-    $("#home-games-grid").innerHTML = GAMES.filter((g) => !g.mini).slice(0, 6).map(createCard).join("");
     const recent = state.recent.map(gameById).filter(Boolean);
     $("#recent-section").hidden = !recent.length;
     $("#home-recent-grid").innerHTML = recent.map(createCard).join("");
@@ -602,7 +621,8 @@
     wireCards($("#favorites-grid"));
   }
   function renderFeatured() {
-    const game = GAMES[state.featuredIndex % GAMES.length];
+    const pool = FEATURED_GAMES.length ? FEATURED_GAMES : GAMES.filter((g) => !g.mini);
+    const game = pool[state.featuredIndex % pool.length];
     const art = $(".dg-featured-art"), copy = $(".dg-featured-copy");
     const apply = () => {
       $("#featured-image").src = game.img;
@@ -611,7 +631,7 @@
       $("#featured-desc").textContent = game.desc;
       $("#featured-genre").textContent = game.genre + " \u2022 " + (playersOf(game) === "1" ? "1 player" : "Multiplayer");
       $("#featured-time").textContent = game.time;
-      $("#featured-tag").textContent = game.mini ? "Mini" : game.tag;
+      $("#featured-tag").textContent = game.mini ? "Mini" : "Original";
       $("#featured-play").dataset.gameId = game.id;
       art.classList.remove("is-swap");
       copy.classList.remove("is-swap");
@@ -625,13 +645,15 @@
   }
   function startRotation() {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const pool = FEATURED_GAMES.length ? FEATURED_GAMES : GAMES.filter((g) => !g.mini);
+    if (pool.length <= 1) return;
     let paused = false;
     const f = $(".dg-featured");
     f.addEventListener("pointerenter", () => (paused = true));
     f.addEventListener("pointerleave", () => (paused = false));
     setInterval(() => {
       if (paused || state.view !== "home" || state.modalGame || document.hidden) return;
-      state.featuredIndex = (state.featuredIndex + 1) % GAMES.length;
+      state.featuredIndex = (state.featuredIndex + 1) % pool.length;
       renderFeatured();
     }, 6500);
   }
@@ -823,6 +845,10 @@
         $("#search-shell").classList.add("is-open");
         $("#search-input").focus();
       }
+    });
+    $("#originals-toggle")?.addEventListener("click", () => {
+      state.showAllOriginals = !state.showAllOriginals;
+      renderGames();
     });
     $('[data-view-action="plays"]')?.addEventListener("click", () =>
       setView("plays"),

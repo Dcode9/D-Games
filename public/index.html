@@ -19,7 +19,7 @@
     </a>
     <nav class="dg-sidebar-nav">
       <button type="button" class="dg-nav-item is-active" data-view="home"><span class="dg-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m3 10 9-7 9 7"/><path d="M5 9.5V21h14V9.5"/><path d="M9 21v-7h6v7"/></svg></span><span>Home</span></button>
-      <button type="button" class="dg-nav-item" data-view="plays"><span class="dg-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></svg></span><span>Games</span><span class="dg-count" id="plays-count">11</span></button>
+      <button type="button" class="dg-nav-item" data-view="plays"><span class="dg-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></svg></span><span>Games</span><span class="dg-count" id="plays-count">27</span></button>
       <button type="button" class="dg-nav-item" data-view="upcoming"><span class="dg-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg></span><span>Upcoming</span></button>
       <button type="button" class="dg-nav-item" data-view="favorites"><span class="dg-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m12 4 2.6 5.3 5.9.9-4.3 4.2 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.2 5.9-.9L12 4Z"/></svg></span><span>Saved</span><span class="dg-count" id="saved-count">0</span></button>
     </nav>
@@ -67,14 +67,14 @@
         <article class="dg-featured">
           <div class="dg-featured-art">
             <img id="featured-image" src="/assets/covers/parcel-sort.svg" width="640" height="420" alt="" fetchpriority="high">
-            <span id="featured-tag" class="dg-featured-tag">Featured</span>
+            <span id="featured-tag" class="dg-featured-tag">Original</span>
           </div>
           <div class="dg-featured-copy">
             <div class="dg-eyebrow">Your next little obsession</div>
             <h1 id="featured-title">Parcel Sort</h1>
             <p id="featured-desc"></p>
             <div class="dg-featured-meta">
-              <span id="featured-genre">Arcade</span><span aria-hidden="true">•</span><span id="featured-time">3–8 min</span>
+              <span id="featured-genre">Sorting • 1 player</span><span aria-hidden="true">•</span><span id="featured-time">2–6 min</span>
             </div>
             <div class="dg-featured-actions">
               <button id="featured-play" class="dg-primary-btn" type="button">Let's play <span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 12h13M13 6l6 6-6 6"/></svg></span></button>
@@ -88,13 +88,13 @@
         </section>
 
         <section class="dg-section">
-          <div class="dg-section-header"><h2>1 Player games</h2><button type="button" class="dg-text-btn" data-players-action="1">See all <span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 12h13M13 6l6 6-6 6"/></svg></span></button></div>
-          <div id="home-solo-grid" class="dg-game-grid"></div>
+          <div class="dg-section-header"><h2>Originals</h2><button type="button" class="dg-text-btn" id="originals-toggle" aria-expanded="false">Show all 17 <span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 12h13M13 6l6 6-6 6"/></svg></span></button></div>
+          <div id="home-games-grid" class="dg-game-grid"></div>
         </section>
 
         <section class="dg-section">
-          <div class="dg-section-header"><h2>Pick up &amp; play</h2><button type="button" class="dg-text-btn" data-view-action="plays">See all <span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 12h13M13 6l6 6-6 6"/></svg></span></button></div>
-          <div id="home-games-grid" class="dg-game-grid"></div>
+          <div class="dg-section-header"><h2>Quick mini-games</h2><button type="button" class="dg-text-btn" data-view-action="plays">See all 10 <span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 12h13M13 6l6 6-6 6"/></svg></span></button></div>
+          <div id="home-solo-grid" class="dg-game-grid"></div>
         </section>
 
         <section class="dg-section">
@@ -111,7 +111,7 @@
       <section id="view-plays" class="dg-view" aria-labelledby="games-heading">
         <div class="dg-page-heading">
           <div><span class="dg-eyebrow">Library</span><h1 id="games-heading">All games</h1></div>
-          <span id="result-count" class="dg-result-count">11 games</span>
+          <span id="result-count" class="dg-result-count">27 games</span>
         </div>
         <div class="dg-mobile-filters" aria-label="Game genres">
           <button type="button" class="dg-filter-chip is-active" data-category="all">All</button>
