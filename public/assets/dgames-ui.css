@@ -119,10 +119,16 @@
   transition: transform .12s ease, box-shadow .12s ease, background .12s ease;
 }
 .dg-btn:hover { background: #f7f2e7; }
+.dg-btn.is-muted,
+.dg-btn[aria-pressed="true"] {
+  background: #e4ded0;
+  border-color: var(--dg-ink);
+}
 .dg-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 rgba(34,41,42,.10); }
 .dg-btn:focus-visible { outline: 3px solid var(--dg-olive); outline-offset: 2px; }
 .dg-btn-label { display: inline-flex; align-items: center; gap: 6px; }
-.dg-btn-glyph { font-size: 14px; }
+.dg-btn-glyph { font-size: 14px; display: inline-flex; align-items: center; justify-content: center; }
+.dg-btn-glyph svg { width: 16px; height: 16px; display: block; }
 .dg-bottom {
   position: absolute;
   left: max(14px, env(safe-area-inset-left));
@@ -245,7 +251,7 @@
   .dg-mark { width: 25px; height: 25px; }
   .dg-title { max-width: 44vw; font-size: 9px; }
   .dg-live { font-size: 6px; }
-  .dg-btn { min-width: 37px; min-height: 37px; padding: 0 8px; }
+  .dg-btn { min-width: 42px; min-height: 42px; padding: 0 8px; }
   .dg-btn-label span:last-child { display: none; }
   .dg-status { max-width: 57vw; padding: 8px 9px; }
   .dg-status-main { font-size: 8px; }
