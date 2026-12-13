@@ -19,7 +19,7 @@
     </a>
     <nav class="dg-sidebar-nav">
       <button type="button" class="dg-nav-item is-active" data-view="home"><span class="dg-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m3 10 9-7 9 7"/><path d="M5 9.5V21h14V9.5"/><path d="M9 21v-7h6v7"/></svg></span><span>Home</span></button>
-      <button type="button" class="dg-nav-item" data-view="plays"><span class="dg-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></svg></span><span>Games</span><span class="dg-count" id="plays-count">11</span></button>
+      <button type="button" class="dg-nav-item" data-view="plays"><span class="dg-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></svg></span><span>Games</span><span class="dg-count" id="plays-count">29</span></button>
       <button type="button" class="dg-nav-item" data-view="upcoming"><span class="dg-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg></span><span>Upcoming</span></button>
       <button type="button" class="dg-nav-item" data-view="favorites"><span class="dg-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m12 4 2.6 5.3 5.9.9-4.3 4.2 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.2 5.9-.9L12 4Z"/></svg></span><span>Saved</span><span class="dg-count" id="saved-count">0</span></button>
     </nav>
@@ -111,7 +111,7 @@
       <section id="view-plays" class="dg-view" aria-labelledby="games-heading">
         <div class="dg-page-heading">
           <div><span class="dg-eyebrow">Library</span><h1 id="games-heading">All games</h1></div>
-          <span id="result-count" class="dg-result-count">11 games</span>
+          <span id="result-count" class="dg-result-count">29 games</span>
         </div>
         <div class="dg-mobile-filters" aria-label="Game genres">
           <button type="button" class="dg-filter-chip is-active" data-category="all">All</button>
@@ -166,6 +166,7 @@
   <div class="dg-modal-stage"><div id="player-status" class="dg-player-status" role="status" hidden>Loading your game...</div><iframe id="game-iframe" title="D'Games player" allow="autoplay; fullscreen; gamepad" allowfullscreen></iframe></div>
 </div>
 <div id="toast" class="dg-toast" role="status" aria-live="polite"></div>
+<script src="/assets/dgames-catalog.js" defer></script>
 <script src="/assets/dgames-home.js" defer></script>
 <script src="/haptics.js" defer></script></body>
 </html>

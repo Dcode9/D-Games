@@ -3,7 +3,11 @@ const fs = require("fs");
 const http = require("http");
 const path = require("path");
 const assert = require("assert");
+const { GAMES, playersOf } = require("../public/assets/dgames-catalog.js");
 const root = path.resolve(__dirname, "../public");
+const totalGames = GAMES.length;
+const onePlayerCount = GAMES.filter((g) => playersOf(g) === "1").length;
+const puzzleCount = GAMES.filter((g) => g.category === "puzzle").length;
 const artifacts = process.env.ARTIFACTS_DIR || "/tmp/dgames-test";
 fs.mkdirSync(artifacts, { recursive: true });
 const server = http.createServer((req, res) => {
@@ -36,11 +40,12 @@ const server = http.createServer((req, res) => {
   let errors = [];
   page.on("pageerror", (e) => errors.push(e.message + " " + e.stack));
   await page.goto("http://localhost:8123");
-  await page
-    .getByRole("button", { name: "See all", exact: false })
-    .first()
-    .click();
-  assert.equal(await page.locator("#all-games-grid .dg-game-card").count(), 11);
+  await page.locator('[data-players-action="1"]').click();
+  assert.equal(await page.locator("#all-games-sections").isVisible(), false);
+  assert.equal(
+    await page.locator("#all-games-grid .dg-game-card").count(),
+    onePlayerCount,
+  );
   await page.screenshot({
     path: path.join(artifacts, "library.png"),
     fullPage: true,
@@ -48,17 +53,37 @@ const server = http.createServer((req, res) => {
   await page.getByRole("searchbox").fill("no-such-game");
   assert.equal(await page.locator("#all-games-grid .dg-game-card").count(), 0);
   await page.getByRole("button", { name: "Clear filters" }).click();
-  await page.locator("#all-games-grid .dg-save-btn").first().click();
+  assert.equal(await page.locator("#all-games-grid").isVisible(), false);
+  assert.equal(
+    await page.locator("#all-games-sections .dg-game-card").count(),
+    totalGames,
+  );
+  await page.locator("#all-games-sections .dg-save-btn").first().click();
   assert.equal(await page.locator("#saved-count").innerText(), "1");
   await page.reload();
   assert.equal(await page.locator("#saved-count").innerText(), "1");
-  await page.locator(".dg-album").nth(1).click();
-  assert.equal(await page.locator("#all-games-grid .dg-game-card").count(), 3);
+  await page.locator('.dg-album[data-collection="puzzle"]').click();
+  assert.equal(await page.locator("#all-games-sections").isVisible(), false);
+  assert.equal(
+    await page.locator("#all-games-grid .dg-game-card").count(),
+    puzzleCount,
+  );
   await page.getByRole("searchbox").fill("");
   await page.locator('.dg-sidebar [data-category="all"]').click();
+  assert.equal(await page.locator("#all-games-grid").isVisible(), false);
+  assert.equal(
+    await page.locator("#all-games-sections .dg-game-card").count(),
+    totalGames,
+  );
   let gameResults = [];
-  for (let i = 0; i < 11; i++) {
-    await page.locator("#all-games-grid .dg-game-launch").nth(i).click();
+  let checked3xo = false;
+  for (let i = 0; i < GAMES.length; i++) {
+    const game = GAMES[i];
+    await page
+      .locator(
+        `#all-games-sections .dg-game-card[data-game-id="${game.id}"] .dg-game-launch`,
+      )
+      .click();
     await page.locator("#game-iframe").waitFor();
     let f;
     for (let n = 0; n < 30; n++) {
@@ -72,21 +97,24 @@ const server = http.createServer((req, res) => {
     const title = await f.title();
     const start = f
       .locator(
-        "button#start, #startBtn, #btn-start, #start-btn, #btn-play, #play",
+        "button#start, button#startBtn, button#btn-start, button#start-btn, button#btn-play, button#play, button#intro-go",
       )
       .filter({ visible: true });
     if (await start.count()) {
       await start.first().click();
       await page.waitForTimeout(400);
     }
-    if (i === 10) {
+    if (game.id === "3xo") {
       assert.equal(await f.locator("#board button").count(), 25);
       await f.locator("#board button").first().click();
       assert.equal(await f.locator("#board button").first().innerText(), "△");
+      checked3xo = true;
     }
     let canvases = await f.locator("canvas").count();
-    gameResults.push({ title, canvases });
-    await page.screenshot({ path: path.join(artifacts, "game-" + i + ".png") });
+    gameResults.push({ id: game.id, title, canvases });
+    await page.screenshot({
+      path: path.join(artifacts, "game-" + game.id + ".png"),
+    });
     await f.evaluate(() =>
       parent.postMessage({ type: "dgames:home" }, location.origin),
     );
@@ -97,6 +125,8 @@ const server = http.createServer((req, res) => {
     );
   }
   console.log(JSON.stringify({ errors, gameResults }, null, 2));
+  assert.equal(checked3xo, true);
+  assert.equal(gameResults.length, totalGames);
   assert.equal(errors.length, 0);
   await page.locator('.dg-sidebar [data-view="home"]').click();
   await page.locator("#featured-play").click();

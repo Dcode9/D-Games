@@ -1,6 +1,6 @@
 # D'Games
 
-An instant-play browser arcade with eleven games, illustrated SVG covers, search, saved favorites, and genre collections.
+An instant-play browser arcade with 29 games, illustrated SVG covers, search, saved favorites, and genre collections.
 
 ## Run locally
 
@@ -20,14 +20,14 @@ npm run build:styles
 CHROME_BIN=/path/to/chrome npm test
 ```
 
-The smoke suite uses Playwright with an installed Chrome, serves the site on port 8123, and writes screenshots to `/tmp/dgames-test` (override with `ARTIFACTS_DIR`). It checks all catalog routes, starts games, checks 3XO board interaction, exercises search, empty/reset states, genre collections, favorites persistence and corrupted-storage recovery, player close/restart, and responsive widths.
+The smoke suite uses Playwright with an installed Chrome, reads the shared catalog manifest (`public/assets/dgames-catalog.js`), serves the site on port 8123, and writes screenshots to `/tmp/dgames-test` (override with `ARTIFACTS_DIR`). It checks filtered and unfiltered library views, launches all 29 catalog games by ID, starts games, checks 3XO board interaction, exercises search, empty/reset states, genre collections, favorites persistence and corrupted-storage recovery, player close/restart, and responsive widths.
 
 `game-utilities.css` is checked in. Tailwind is used only at development time, not shipped as a runtime JavaScript compiler. Rebuild the styles if you change utility classes in the four classic games.
 
 ## Redesign scope
 
 - Warm paper surfaces, lime accents, responsive sidebar/bottom navigation.
-- Original local SVG covers for all eleven catalog games, with fixed image dimensions and lazy loading.
+- Original local SVG covers for all 29 catalog games, with fixed image dimensions and lazy loading.
 - Honest collections based on the catalog, not placeholder artwork or invented game counts.
 - Player focus handling, loading feedback, source-checked Home messages, iframe teardown on close, and no duplicate embedded game navigation.
 - Local compiled styles and system-font fallbacks for classic games.
