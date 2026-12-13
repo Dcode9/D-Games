@@ -100,7 +100,8 @@ body{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-hig
 (() => {
 const $=id=>document.getElementById(id);
 const W=360,H=440,CX=180,CY=220,CORE=34,SR=84;
-const cv=$('cv'),ctx=cv.getContext('2d');
+const cv=$('cv'),ctx=cv.getContext('2d',{alpha:false});
+const bgCache=window.createStaticBgCache();
 cv.width=W;cv.height=H;
 const overlay=$('overlay'),start=$('start'),tutBtn=$('tutBtn'),head=$('headline'),msg=$('message'),hintEl=$('hint'),statsBox=$('statsBox'),rules=$('rules');
 const guideBtn=$('guideBtn'),soundBtn=$('soundBtn'),helpBtn=$('helpBtn');
@@ -178,13 +179,15 @@ for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.x+=p.vx;p.y+=p.vy;p.l-=.04
 if(tut&&tut.step<2){tut.acc=(tut.acc||0);if(tut.step===0&&holdL)tut.acc+=sp;if(tut.step===1&&holdR)tut.acc+=sp;if(tut.acc>1.6)tutNext()}
 }
 function draw(){
-ctx.fillStyle='#eee8d9';ctx.fillRect(0,0,W,H);
-ctx.strokeStyle='#242a2a12';ctx.lineWidth=1;
-for(let x=0;x<=W;x+=40){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke()}
-for(let y=0;y<=H;y+=40){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}
-ctx.strokeStyle='#242a2a22';ctx.lineWidth=1.5;
-for(let r=100;r<260;r+=60){ctx.beginPath();ctx.arc(CX,CY,r,0,PI2);ctx.stroke()}
-ctx.beginPath();ctx.arc(CX,CY,SR,0,PI2);ctx.setLineDash([3,6]);ctx.strokeStyle='#242a2a40';ctx.stroke();ctx.setLineDash([]);
+bgCache.blit(ctx,W,H,1,0,c=>{
+c.fillStyle='#eee8d9';c.fillRect(0,0,W,H);
+c.strokeStyle='#242a2a12';c.lineWidth=1;
+for(let x=0;x<=W;x+=40){c.beginPath();c.moveTo(x,0);c.lineTo(x,H);c.stroke()}
+for(let y=0;y<=H;y+=40){c.beginPath();c.moveTo(0,y);c.lineTo(W,y);c.stroke()}
+c.strokeStyle='#242a2a22';c.lineWidth=1.5;
+for(let r=100;r<260;r+=60){c.beginPath();c.arc(CX,CY,r,0,PI2);c.stroke()}
+c.beginPath();c.arc(CX,CY,SR,0,PI2);c.setLineDash([3,6]);c.strokeStyle='#242a2a40';c.stroke();c.setLineDash([]);
+});
 const hp=health/100;
 ctx.beginPath();ctx.arc(CX,CY,CORE+10,0,PI2);ctx.fillStyle='#8fc23a30';ctx.fill();
 ctx.beginPath();ctx.arc(CX,CY,CORE,0,PI2);ctx.fillStyle=flash>0?'#c4503c':'#8fc23a';ctx.fill();ctx.lineWidth=3;ctx.strokeStyle='#242a2a';ctx.stroke();

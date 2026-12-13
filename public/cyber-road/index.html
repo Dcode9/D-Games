@@ -100,7 +100,8 @@ body{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-hig
 <script>
 (() => {
 const $=id=>document.getElementById(id);
-const cv=$('cv'),ctx=cv.getContext('2d');
+const cv=$('cv'),ctx=cv.getContext('2d',{alpha:false});
+const bgCache=window.createStaticBgCache();
 const overlay=$('overlay'),start=$('start'),tutBtn=$('tutBtn'),head=$('headline'),msg=$('message'),hintEl=$('hint'),statsBox=$('statsBox'),rules=$('rules');
 const guideBtn=$('guideBtn'),soundBtn=$('soundBtn'),helpBtn=$('helpBtn');
 const kL=$('kL'),kR=$('kR'),kB=$('kB');
@@ -213,15 +214,21 @@ ctx.setLineDash([6,5]);ctx.strokeStyle='#c4503c';ctx.beginPath();ctx.arc(p.x,p.y
 }
 function draw(){
 const P=pal();
+if(shake>0){
+ctx.fillStyle=P.sky;ctx.fillRect(0,0,W,H);
+ctx.fillStyle='#e6dfca';ctx.fillRect(0,CY-10,W,H);
+}
 ctx.save();
 if(shake>0)ctx.translate((Math.random()-.5)*8,(Math.random()-.5)*8);
-ctx.fillStyle=P.sky;ctx.fillRect(0,0,W,H);
-ctx.strokeStyle='#242a2a14';ctx.lineWidth=1;
-for(let x=0;x<W;x+=32){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,CY);ctx.stroke()}
-for(let y=0;y<CY;y+=32){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}
-ctx.beginPath();ctx.arc(W/2,CY-10,Math.min(90,W*.22),Math.PI,0);ctx.fillStyle=P.sun;ctx.fill();ctx.lineWidth=3;ctx.strokeStyle='#242a2a';ctx.stroke();
-ctx.fillStyle='#e6dfca';ctx.fillRect(0,CY-10,W,H);
-ctx.fillStyle='#242a2a';ctx.fillRect(0,CY-12,W,3);
+bgCache.blit(ctx,W,H,dpr,stage()+'|'+CY,c=>{
+c.fillStyle=P.sky;c.fillRect(0,0,W,H);
+c.strokeStyle='#242a2a14';c.lineWidth=1;
+for(let x=0;x<W;x+=32){c.beginPath();c.moveTo(x,0);c.lineTo(x,CY);c.stroke()}
+for(let y=0;y<CY;y+=32){c.beginPath();c.moveTo(0,y);c.lineTo(W,y);c.stroke()}
+c.beginPath();c.arc(W/2,CY-10,Math.min(90,W*.22),Math.PI,0);c.fillStyle=P.sun;c.fill();c.lineWidth=3;c.strokeStyle='#242a2a';c.stroke();
+c.fillStyle='#e6dfca';c.fillRect(0,CY-10,W,H);
+c.fillStyle='#242a2a';c.fillRect(0,CY-12,W,3);
+});
 const n=guideOn&&running?nearest():null;
 for(let i=segs.length-1;i>=0;i--){
 const s=segs[i];if(s.z<300)continue;

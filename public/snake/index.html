@@ -101,7 +101,8 @@ body{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-hig
 (() => {
 const $=id=>document.getElementById(id);
 const G=20,S=22,SIZE=G*S;
-const cv=$('cv'),ctx=cv.getContext('2d');
+const cv=$('cv'),ctx=cv.getContext('2d',{alpha:false});
+const bgCache=window.createStaticBgCache();
 let dpr=Math.min(2,window.devicePixelRatio||1);
 cv.width=SIZE*dpr;cv.height=SIZE*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
 const overlay=$('overlay'),start=$('start'),tutBtn=$('tutBtn'),head=$('headline'),msg=$('message'),hintEl=$('hint'),statsBox=$('statsBox'),rules=$('rules');
@@ -150,8 +151,10 @@ if(bonusT>0){bonusT--;if(bonusT===0)bonus=null}
 hud()}
 function upBest(){if(!tut&&score>best){best=score;localStorage.setItem('neon-snake-best',best)}}
 function draw(){
-ctx.fillStyle='#eee8d9';ctx.fillRect(0,0,SIZE,SIZE);
-ctx.strokeStyle='#242a2a14';ctx.lineWidth=1;for(let i=0;i<=G;i++){ctx.beginPath();ctx.moveTo(i*S,0);ctx.lineTo(i*S,SIZE);ctx.stroke();ctx.beginPath();ctx.moveTo(0,i*S);ctx.lineTo(SIZE,i*S);ctx.stroke()}
+bgCache.blit(ctx,SIZE,SIZE,dpr,0,c=>{
+c.fillStyle='#eee8d9';c.fillRect(0,0,SIZE,SIZE);
+c.strokeStyle='#242a2a14';c.lineWidth=1;for(let i=0;i<=G;i++){c.beginPath();c.moveTo(i*S,0);c.lineTo(i*S,SIZE);c.stroke();c.beginPath();c.moveTo(0,i*S);c.lineTo(SIZE,i*S);c.stroke()}
+});
 if(guideOn&&running&&!paused){const t=performance.now()/1000;ctx.strokeStyle='#242a2a';ctx.lineWidth=2.5;ctx.setLineDash([4,3]);ctx.beginPath();ctx.arc(food.x*S+S/2,food.y*S+S/2,S/2+3+Math.sin(t*6)*2,0,Math.PI*2);ctx.stroke();ctx.setLineDash([])}
 ctx.fillStyle='#c4503c';ctx.beginPath();ctx.arc(food.x*S+S/2,food.y*S+S/2,S/2-3,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#242a2a';ctx.lineWidth=1.5;ctx.stroke();
 if(bonus){const bx=bonus.x*S+S/2,by=bonus.y*S+S/2;ctx.fillStyle=bonus.type==='gem'?'#e8a317':'#8a4fc4';ctx.beginPath();ctx.arc(bx,by,S/2-3,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.fillStyle='#fff';ctx.font='900 11px ui-monospace,monospace';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(bonus.type==='gem'?'*':'x',bx,by+1)}

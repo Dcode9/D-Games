@@ -1,4 +1,55 @@
 (() => {
+  if (!window.createStaticBgCache) {
+    const createStaticBgCache = () => {
+      let canvas = null;
+      let ctx = null;
+      let lastW = 0;
+      let lastH = 0;
+      let lastDpr = 0;
+      let lastKey;
+
+      const get = (width, height, dpr, key, drawFn) => {
+        const w = Math.max(1, Math.round(width));
+        const h = Math.max(1, Math.round(height));
+        const scale = dpr || 1;
+        const pw = Math.max(1, Math.round(w * scale));
+        const ph = Math.max(1, Math.round(h * scale));
+        if (!canvas) {
+          canvas = document.createElement("canvas");
+          ctx = canvas.getContext("2d", { alpha: false });
+        }
+        if (lastW !== w || lastH !== h || lastDpr !== scale || lastKey !== key) {
+          if (canvas.width !== pw) canvas.width = pw;
+          if (canvas.height !== ph) canvas.height = ph;
+          ctx.setTransform(scale, 0, 0, scale, 0, 0);
+          ctx.globalAlpha = 1;
+          ctx.setLineDash([]);
+          drawFn(ctx, w, h);
+          lastW = w;
+          lastH = h;
+          lastDpr = scale;
+          lastKey = key;
+        }
+        return canvas;
+      };
+
+      const blit = (targetCtx, width, height, dpr, key, drawFn, dx, dy) => {
+        const bg = get(width, height, dpr, key, drawFn);
+        targetCtx.drawImage(bg, dx || 0, dy || 0, width, height);
+        return bg;
+      };
+
+      const invalidate = () => {
+        lastKey = Symbol();
+      };
+
+      return { get, blit, invalidate };
+    };
+
+    window.createStaticBgCache = createStaticBgCache;
+    window.DGamesBgCache = { create: createStaticBgCache };
+  }
+
   if (window.__DGAMES_CHROME__) return;
   window.__DGAMES_CHROME__ = true;
 

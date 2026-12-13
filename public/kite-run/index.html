@@ -59,7 +59,7 @@ body{touch-action:none;user-select:none}
 <script src="/assets/dgames-ui.js"></script>
 <script>
 (()=> {
-const c=document.getElementById('game'),x=c.getContext('2d'),overlay=document.getElementById('overlay'),start=document.getElementById('start'),msg=document.getElementById('message');
+const c=document.getElementById('game'),x=c.getContext('2d',{alpha:false}),bgCache=window.createStaticBgCache(),overlay=document.getElementById('overlay'),start=document.getElementById('start'),msg=document.getElementById('message');
 const distEl=document.getElementById('distance'),ribEl=document.getElementById('ribbons'),comboEl=document.getElementById('combo'),healthEl=document.getElementById('health'),hintEl=document.getElementById('hint');
 const btns=[...document.querySelectorAll('.control')];
 let W=0,H=0,dpr=1,raf=0,last=0,running=false,distance=0,ribbons=0,combo=1,health=3,best=+localStorage.getItem('kite-run-best')||0;
@@ -91,10 +91,8 @@ for(const r of ribbonBits){r.z-=dt*gateSpeed*1.05;if(!r.taken&&r.z<.14&&r.z>-.08
 for(const p of particles){p.x+=p.vx*dt;p.y+=p.vy*dt;p.a-=dt*2.5}particles=particles.filter(p=>p.a>0);hud();
 }
 function draw(){
-x.fillStyle='#d9d1be';x.fillRect(0,0,W,H);const horizon=H*.18;
-x.fillStyle='#eee8d9';x.fillRect(0,horizon,W,H-horizon);x.globalAlpha=.14;x.strokeStyle='#242a2a';x.lineWidth=1;
-for(let yy=horizon;yy<H;yy+=34){x.beginPath();x.moveTo(0,yy);x.lineTo(W,yy);x.stroke()}for(let xx=0;xx<W;xx+=42){x.beginPath();x.moveTo(xx,horizon);x.lineTo(xx,H);x.stroke()}x.globalAlpha=1;
-x.fillStyle='#c5bba6';x.fillRect(0,horizon-2,W,5);
+const horizon=H*.18;
+bgCache.blit(x,W,H,dpr,0,g=>{g.fillStyle='#d9d1be';g.fillRect(0,0,W,H);g.fillStyle='#eee8d9';g.fillRect(0,horizon,W,H-horizon);g.globalAlpha=.14;g.strokeStyle='#242a2a';g.lineWidth=1;for(let yy=horizon;yy<H;yy+=34){g.beginPath();g.moveTo(0,yy);g.lineTo(W,yy);g.stroke()}for(let xx=0;xx<W;xx+=42){g.beginPath();g.moveTo(xx,horizon);g.lineTo(xx,H);g.stroke()}g.globalAlpha=1;g.fillStyle='#c5bba6';g.fillRect(0,horizon-2,W,5)});
 for(const g of gates){const s=project(g.z),cx=g.center*W,gw=g.gap*W*s,yy=horizon+(H-horizon)*(.16+.68*(1-s));const thick=10+26*s;x.fillStyle='#718466';x.globalAlpha=.9;x.fillRect(cx-gw/2-thick,yy-thick/2,thick,thick);x.fillRect(cx+gw/2,yy-thick/2,thick,thick);x.globalAlpha=1;x.strokeStyle='#242a2a55';x.lineWidth=2;x.strokeRect(cx-gw/2-thick,yy-thick/2,thick,thick);x.strokeRect(cx+gw/2,yy-thick/2,thick,thick)}
 for(const r of ribbonBits){const s=project(r.z),rx=r.px*W,ry=horizon+(H-horizon)*r.py;x.globalAlpha=.7+s*.3;x.strokeStyle='#a85d49';x.lineWidth=4*s;x.beginPath();x.moveTo(rx-9*s,ry);x.quadraticCurveTo(rx,ry-13*s,rx+9*s,ry);x.stroke();x.globalAlpha=1}
 const kx=kite.px*W,ky=kite.py*H;x.save();x.translate(kx,ky);x.rotate(kite.vx*.45);x.globalAlpha=invuln>0&&Math.floor(invuln*12)%2?0.35:1;x.fillStyle='#a85d49';x.strokeStyle='#242a2a';x.lineWidth=3;x.beginPath();x.moveTo(0,-20);x.lineTo(20,7);x.lineTo(0,2);x.lineTo(-20,7);x.closePath();x.fill();x.stroke();x.beginPath();x.moveTo(0,2);x.lineTo(0,35);x.stroke();x.strokeStyle='#55758a';x.beginPath();x.moveTo(0,35);x.quadraticCurveTo(-12,48,3,60);x.quadraticCurveTo(17,70,5,82);x.stroke();x.restore();
