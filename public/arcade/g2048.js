@@ -41,8 +41,13 @@ ARCADE.define("2048", (ctx) => {
     e.textContent = t.v;
   }
   function tiles() { const out = []; grid.forEach((v, i) => { if (v) out.push({ id: v.id, i, v: v.v, merged: v.merged, fresh: v.fresh }); }); return out; }
-  function draw() { tiles().forEach(renderTile); grid.forEach((v) => { if (v) { v.merged = false; v.fresh = false; } });
-    wrap.querySelector("#g48m").textContent = moves; }
+  function draw() {
+    const live = new Set();
+    tiles().forEach((t) => { live.add(String(t.id)); renderTile(t); });
+    holder.querySelectorAll(".tl").forEach((e) => { if (!live.has(e.dataset.t)) e.remove(); });
+    grid.forEach((v) => { if (v) { v.merged = false; v.fresh = false; } });
+    wrap.querySelector("#g48m").textContent = moves;
+  }
   function spawn() { const free = grid.map((v, i) => (v ? -1 : i)).filter((i) => i >= 0); if (!free.length) return;
     const i = free[(Math.random() * free.length) | 0]; grid[i] = { id: ++uid, v: Math.random() < 0.9 ? 2 : 4, fresh: true }; }
   function snapshot() { return { g: grid.map((v) => (v ? { id: v.id, v: v.v } : null)), score, moves }; }
@@ -56,7 +61,6 @@ ARCADE.define("2048", (ctx) => {
     for (let a = 0; a < N; a++) { const idx = [];
       for (let b = 0; b < N; b++) idx.push(dx !== 0 ? a * N + (dx > 0 ? N - 1 - b : b) : (dy > 0 ? N - 1 - b : b) * N + a);
       lines.push(idx); }
-    const keep = {};
     for (const line of lines) {
       const vals = line.map((i) => grid[i]).filter(Boolean); let wi = 0;
       const merged = [];
@@ -70,7 +74,6 @@ ARCADE.define("2048", (ctx) => {
       line.forEach((cell, k) => {
         const nv = k < vals.length ? vals[k] : null;
         if ((grid[cell] ? grid[cell].v : 0) !== (nv ? nv.v : 0) || (nv && grid[cell] && grid[cell].id !== nv.id)) moved = true;
-        if (nv) keep[nv.id] = cell;
         grid[cell] = nv;
       });
     }

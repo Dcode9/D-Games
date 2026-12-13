@@ -52,10 +52,11 @@ ARCADE.define("slide", (ctx) => {
     if (over) return;
     const i = tiles.indexOf(v);
     if (!neighbors(blank).includes(i)) { ctx.sfx("tap"); return; }
-    tiles[blank] = v; tiles[i] = 0; blank = i; moves++;
+    const target = blank;
+    tiles[target] = v; tiles[i] = 0; blank = i; moves++;
     wrap.querySelector("#slm").textContent = moves;
     ctx.sfx("place"); ctx.hx("tap");
-    place(v, blank);
+    place(v, target);
     if (tiles.every((x, idx) => x === (idx + 1) % (N * N))) win();
   }
   function win() {

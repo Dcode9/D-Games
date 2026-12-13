@@ -28,6 +28,7 @@ ARCADE.define("simon", (ctx) => {
   </div>`;
   ctx.board.appendChild(wrap);
   const pads = [...wrap.querySelectorAll(".pad")];
+  const chainEl = wrap.querySelector("#scn");
   ctx.setScore("Best " + best);
   const later = (fn, ms) => timers.push(setTimeout(() => { if (alive) fn(); }, ms));
   function lit(p, dur) {
@@ -37,6 +38,7 @@ ARCADE.define("simon", (ctx) => {
   }
   function playback() {
     accepting = false;
+    chainEl.textContent = seq.length;
     ctx.say("Watch...", "Chain of " + seq.length);
     const gap = SPEED(level);
     seq.forEach((p, k) => later(() => lit(p, gap * 0.62), 500 + k * gap));
