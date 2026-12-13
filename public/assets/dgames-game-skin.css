@@ -245,6 +245,31 @@ body.dg-retro-skin #overlay button:not(.action-btn) {
   body.dg-retro-skin .hud { max-width: calc(100vw - 18px); }
   body.dg-retro-skin .mini { min-width: 38px; padding-left: 7px; padding-right: 7px; }
 }
+
+/* Reclaim reserved standalone chrome top offsets when embedded inside Instant Play. */
+body.dg-retro-skin.dg-embedded .ui {
+  padding-top: 10px !important;
+}
+body.dg-retro-skin.dg-embedded .top {
+  margin-top: 10px !important;
+}
+body.dg-retro-skin.dg-embedded .ui .top {
+  margin-top: 0 !important;
+}
+body.dg-retro-skin.dg-embedded .hud {
+  top: 10px !important;
+}
+body.dg-retro-skin.dg-embedded .hud + .hint,
+body.dg-retro-skin.dg-embedded .hud + .legend {
+  top: 64px !important;
+}
+body.dg-retro-skin.dg-embedded .shell {
+  padding-top: 14px !important;
+}
+body.dg-retro-skin.dg-embedded .game {
+  padding-top: 12px !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   body.dg-retro-skin *,
   body.dg-retro-skin *::before,

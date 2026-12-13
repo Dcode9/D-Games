@@ -716,38 +716,25 @@
     window.scrollTo({ top: 0, behavior: "instant" });
     if (view === "favorites") renderFavorites();
   }
-  function toggleFavorite(id, event) {
-    event?.stopPropagation();
-    state.favorites = isFavorite(id)
-      ? state.favorites.filter((value) => value !== id)
-      : [id, ...state.favorites];
-    saveFavorites();
-    renderGames();
-    renderFavorites();
-    $(
-      '[data-game-id="' + id + '"] .dg-save-btn',
-      $("#view-" + state.view),
-    )?.focus({ preventScroll: true });
-    toast(isFavorite(id) ? "Saved" : "Removed");
+  function syncModalSave() {
+    const btn = $("#modal-save");
+    if (!btn || !state.modalGame) return;
+    const saved = isFavorite(state.modalGame.id);
+    btn.classList.toggle("is-on", saved);
+    btn.setAttribute("aria-pressed", String(saved));
+    btn.setAttribute(
+      "aria-label",
+      (saved ? "Remove saved " : "Save ") + state.modalGame.title,
+    );
   }
-  function openGame(id) {
-    const game = gameById(id);
-    if (!game) return;
-    state.recent = [id, ...state.recent.filter((v) => v !== id)].slice(0, 6);
-    try {
-      localStorage.setItem("dgames-recent", JSON.stringify(state.recent));
-    } catch {}
-    state.modalGame = game;
-    state.lastFocus = document.activeElement;
-    $("#modal-title").textContent = game.title;
-    $("#modal-genre").textContent = game.genre + " · " + game.time;
-    $("#player-status").hidden = false;
-    $("#game-iframe").title = game.title;
-    $("#game-iframe").src = game.url;
-    $("#game-modal").classList.add("is-open");
-    document.body.classList.add("modal-open");
-    $(".dg-app").inert = true;
-    $("#modal-close").focus();
+  function resetModalTelemetry() {
+    $(".dg-modal-bar")?.classList.remove("has-telemetry");
+    const tel = $("#modal-telemetry");
+    if (tel) tel.hidden = true;
+    const help = $("#modal-help");
+    if (help) help.hidden = true;
+  }
+  function startLoadTimer() {
     clearTimeout(loadTimer);
     loadTimer = setTimeout(() => {
       if (state.modalGame) {
@@ -757,9 +744,64 @@
       }
     }, 15000);
   }
+  function sendCommand(action) {
+    if (!state.modalGame || !frame.contentWindow) return;
+    try {
+      frame.contentWindow.postMessage(
+        { type: "dgames:command", action },
+        location.origin,
+      );
+    } catch {}
+  }
+  function toggleFavorite(id, event) {
+    event?.stopPropagation();
+    state.favorites = isFavorite(id)
+      ? state.favorites.filter((value) => value !== id)
+      : [id, ...state.favorites];
+    saveFavorites();
+    renderGames();
+    renderFavorites();
+    syncModalSave();
+    if (!state.modalGame) {
+      $(
+        '[data-game-id="' + id + '"] .dg-save-btn',
+        $("#view-" + state.view),
+      )?.focus({ preventScroll: true });
+    }
+    toast(isFavorite(id) ? "Saved" : "Removed");
+  }
+  function openGame(id) {
+    const game = gameById(id);
+    if (!game) return;
+    const wasOpen = Boolean(state.modalGame);
+    clearTimeout(ackTimer);
+    pendingRestart = false;
+    state.recent = [id, ...state.recent.filter((v) => v !== id)].slice(0, 6);
+    try {
+      localStorage.setItem("dgames-recent", JSON.stringify(state.recent));
+    } catch {}
+    if (!wasOpen) state.lastFocus = document.activeElement;
+    state.modalGame = game;
+    resetModalTelemetry();
+    syncModalSave();
+    $("#modal-title").textContent = game.title;
+    $("#modal-genre").textContent = game.genre + " · " + game.time;
+    $("#player-status").textContent = "Loading your game...";
+    $("#player-status").hidden = false;
+    $("#game-iframe").title = game.title;
+    $("#game-iframe").src = game.url;
+    $("#game-modal").classList.add("is-open");
+    document.body.classList.add("modal-open");
+    $(".dg-app").inert = true;
+    if (!wasOpen) $("#modal-close").focus();
+    startLoadTimer();
+  }
   function closeGame() {
     $(".dg-app").inert = false;
     clearTimeout(loadTimer);
+    clearTimeout(ackTimer);
+    pendingRestart = false;
+    resetModalTelemetry();
     if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
     $("#game-modal").classList.remove("is-open");
     $("#game-iframe").src = "about:blank";
@@ -770,13 +812,29 @@
     state.modalGame = null;
     renderGames();
   }
+  function nextGame() {
+    if (!state.modalGame || GAMES.length < 2) return;
+    const idx = GAMES.findIndex((g) => g.id === state.modalGame.id);
+    const next = GAMES[(idx + 1 + GAMES.length) % GAMES.length];
+    if (next) openGame(next.id);
+  }
   function reloadGame() {
-    const frame = $("#game-iframe"),
-      current = frame.src;
-    frame.src = "about:blank";
-    requestAnimationFrame(() => {
-      if (state.modalGame) frame.src = current;
-    });
+    if (!state.modalGame) return;
+    const current = frame.src || state.modalGame.url;
+    clearTimeout(ackTimer);
+    pendingRestart = true;
+    sendCommand("restart");
+    ackTimer = setTimeout(() => {
+      if (!pendingRestart || !state.modalGame) return;
+      pendingRestart = false;
+      $("#player-status").textContent = "Loading your game...";
+      $("#player-status").hidden = false;
+      startLoadTimer();
+      frame.src = "about:blank";
+      requestAnimationFrame(() => {
+        if (state.modalGame) frame.src = current;
+      });
+    }, 150);
   }
   function toggleFullscreen() {
     const modal = $("#game-modal");
@@ -837,7 +895,13 @@
       openGame($("#featured-play").dataset.gameId),
     );
     $("#modal-close").addEventListener("click", closeGame);
+    $("#modal-save").addEventListener("click", () => {
+      if (state.modalGame) toggleFavorite(state.modalGame.id);
+    });
+    $("#modal-next").addEventListener("click", nextGame);
     $("#modal-reload").addEventListener("click", reloadGame);
+    $("#modal-help").addEventListener("click", () => sendCommand("open-help"));
+    $("#modal-level").addEventListener("click", () => sendCommand("open-setup"));
     $("#modal-fullscreen").addEventListener("click", toggleFullscreen);
     $("#game-modal").addEventListener("click", (event) => {
       if (event.target === $("#game-modal")) closeGame();
@@ -860,7 +924,7 @@
       }
     });
   }
-  let loadTimer;
+  let loadTimer, ackTimer, pendingRestart = false;
   const frame = $("#game-iframe");
   frame.addEventListener("load", () => {
     if (!state.modalGame) return;
@@ -875,19 +939,48 @@
   });
   window.addEventListener("message", (event) => {
     if (
-      event.source === frame.contentWindow &&
-      event.origin === location.origin &&
-      event.data?.type === "dgames:home"
+      event.source !== frame.contentWindow ||
+      event.origin !== location.origin ||
+      !event.data?.type
     )
+      return;
+    const msg = event.data;
+    if (msg.type === "dgames:home") {
       closeGame();
+    } else if (msg.type === "dgames:ready") {
+      if (!state.modalGame) return;
+      clearTimeout(loadTimer);
+      $("#player-status").hidden = true;
+      frame.contentWindow?.focus();
+    } else if (msg.type === "dgames:telemetry") {
+      if (!state.modalGame) return;
+      $(".dg-modal-bar")?.classList.add("has-telemetry");
+      $("#modal-telemetry").hidden = false;
+      if (msg.level != null) {
+        const lvl = $("#modal-level");
+        lvl.textContent = "Lv " + msg.level;
+        lvl.hidden = msg.supportsSetup === false;
+      }
+      if (msg.score != null) {
+        $("#modal-score").textContent = String(msg.score);
+      }
+      $("#modal-help").hidden = !msg.supportsHelp;
+    } else if (msg.type === "dgames:ack") {
+      if (msg.action === "restart" && pendingRestart) {
+        pendingRestart = false;
+        clearTimeout(ackTimer);
+      }
+    }
   });
   document.addEventListener("keydown", (event) => {
     if (state.modalGame && event.key === "Tab") {
-      const buttons = $$("button", $("#game-modal"));
-      if (event.shiftKey && document.activeElement === buttons[0]) {
+      const buttons = $$("button:not([hidden])", $("#game-modal")).filter(
+        (b) => b.offsetParent !== null,
+      );
+      if (buttons.length && event.shiftKey && document.activeElement === buttons[0]) {
         event.preventDefault();
         buttons.at(-1).focus();
-      } else if (!event.shiftKey && document.activeElement === frame) {
+      } else if (buttons.length && !event.shiftKey && document.activeElement === frame) {
         event.preventDefault();
         buttons[0].focus();
       }

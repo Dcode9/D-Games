@@ -70,3 +70,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 .save summary{cursor:pointer;font-weight:700;color:var(--muted);text-align:center}
 .save textarea{width:100%;border:2px solid var(--line);border-radius:14px;padding:8px;font:12px ui-monospace,monospace;background:var(--surface);user-select:text}
 .save .two{display:flex;gap:8px;margin-top:8px}.save .two .btn{flex:1}
+body.is-embed header.bar{display:none}
+body.is-embed .screen{padding-top:0}
+body.is-embed .fit{width:min(100%,calc(100dvh - 180px))}
+body.is-embed .ttt{width:min(100%,calc(100dvh - 200px))}

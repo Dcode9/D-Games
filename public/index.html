@@ -155,12 +155,22 @@
 <div id="game-modal" class="dg-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
   <div class="dg-modal-bar">
     <div class="dg-modal-left">
-      <button id="modal-close" class="dg-modal-icon" type="button" aria-label="Back to games"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 6 8 12l6 6M9 12h10"/></svg></button>
-      <div class="dg-modal-heading"><strong id="modal-title">Game</strong><span id="modal-genre">Instant play</span></div>
+      <button id="modal-close" class="dg-modal-icon" type="button" aria-label="Back to games"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg></button>
+      <div class="dg-modal-heading">
+        <strong id="modal-title">Game</strong>
+        <span id="modal-genre">Instant play</span>
+        <div id="modal-telemetry" class="dg-modal-telemetry" hidden>
+          <button id="modal-level" class="dg-modal-pill dg-modal-level" type="button" aria-label="Change level or difficulty">Lv 1</button>
+          <span id="modal-score" class="dg-modal-pill dg-modal-score">0</span>
+        </div>
+      </div>
     </div>
     <div class="dg-modal-actions">
-      <button id="modal-reload" class="dg-modal-icon" type="button" aria-label="Restart game"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 11a8 8 0 1 0 1 4"/><path d="M20 5v6h-6"/></svg></button>
-      <button id="modal-fullscreen" class="dg-modal-icon" type="button" aria-label="Enter fullscreen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 4H4v4M16 4h4v4M20 16v4h-4M4 16v4h4"/></svg></button>
+      <button id="modal-save" class="dg-modal-icon" type="button" aria-pressed="false" aria-label="Save game"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 4 2.6 5.3 5.9.9-4.3 4.2 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.2 5.9-.9L12 4Z"/></svg></button>
+      <button id="modal-next" class="dg-modal-icon" type="button" aria-label="Next game"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></svg></button>
+      <button id="modal-reload" class="dg-modal-icon" type="button" aria-label="Restart game"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0 1 4"/><path d="M20 5v6h-6"/></svg></button>
+      <button id="modal-help" class="dg-modal-icon" type="button" aria-label="How to play" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></button>
+      <button id="modal-fullscreen" class="dg-modal-icon" type="button" aria-label="Enter fullscreen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4H4v4M16 4h4v4M20 16v4h-4M4 16v4h4"/></svg></button>
     </div>
   </div>
   <div class="dg-modal-stage"><div id="player-status" class="dg-player-status" role="status" hidden>Loading your game...</div><iframe id="game-iframe" title="D'Games player" allow="autoplay; fullscreen; gamepad" allowfullscreen></iframe></div>
