@@ -111,7 +111,8 @@ body{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-hig
 const $=id=>document.getElementById(id);
 const COLS=10,ROWS=20;
 let BLOCK=24;
-const bc=$('board'),ctx=bc.getContext('2d');
+const bc=$('board'),ctx=bc.getContext('2d',{alpha:false});
+const bgCache=window.createStaticBgCache();
 const hc=$('holdC').getContext('2d'),nc=$('nextC').getContext('2d');
 const overlay=$('overlay'),start=$('start'),tutBtn=$('tutBtn'),head=$('headline'),msg=$('message'),hintEl=$('hint');
 const guideBtn=$('guideBtn'),soundBtn=$('soundBtn'),helpBtn=$('helpBtn');
@@ -252,13 +253,15 @@ c.fillStyle='rgba(0,0,0,.18)';c.fillRect(px+1,py+S-4,S-2,3);c.fillRect(px+S-4,py
 c.strokeStyle='#242a2a';c.lineWidth=1.5;c.strokeRect(px+1.5,py+1.5,S-3,S-3);
 }
 function draw(){
+if(shake>0){ctx.fillStyle='#eee8d9';ctx.fillRect(0,0,bc.width,bc.height)}
 ctx.save();
-ctx.clearRect(0,0,bc.width,bc.height);
 if(shake>0){ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);shake=Math.max(0,shake-.5)}
-ctx.fillStyle='#eee8d9';ctx.fillRect(0,0,bc.width,bc.height);
-ctx.strokeStyle='rgba(36,42,42,.10)';ctx.lineWidth=1;
-for(let x=1;x<COLS;x++){ctx.beginPath();ctx.moveTo(x*BLOCK,0);ctx.lineTo(x*BLOCK,bc.height);ctx.stroke()}
-for(let y=1;y<ROWS;y++){ctx.beginPath();ctx.moveTo(0,y*BLOCK);ctx.lineTo(bc.width,y*BLOCK);ctx.stroke()}
+bgCache.blit(ctx,bc.width,bc.height,1,BLOCK,c=>{
+c.fillStyle='#eee8d9';c.fillRect(0,0,bc.width,bc.height);
+c.strokeStyle='rgba(36,42,42,.10)';c.lineWidth=1;
+for(let x=1;x<COLS;x++){c.beginPath();c.moveTo(x*BLOCK,0);c.lineTo(x*BLOCK,bc.height);c.stroke()}
+for(let y=1;y<ROWS;y++){c.beginPath();c.moveTo(0,y*BLOCK);c.lineTo(bc.width,y*BLOCK);c.stroke()}
+});
 // tutorial target highlights
 if(tut&&tut.col!=null){ctx.fillStyle='rgba(143,194,58,.28)';ctx.fillRect(tut.col*BLOCK,0,BLOCK*tut.cw,bc.height);ctx.strokeStyle='#5e8a1f';ctx.lineWidth=2;ctx.setLineDash([6,4]);ctx.strokeRect(tut.col*BLOCK+1,1,BLOCK*tut.cw-2,bc.height-2);ctx.setLineDash([])}
 if(tut&&tut.gap){ctx.fillStyle='rgba(143,194,58,.45)';ctx.fillRect(tut.gap[0]*BLOCK,(ROWS-1)*BLOCK,(tut.gap[1]-tut.gap[0]+1)*BLOCK,BLOCK)}

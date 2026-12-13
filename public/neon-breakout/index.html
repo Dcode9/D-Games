@@ -100,7 +100,8 @@ body{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-hig
 (() => {
 const $=id=>document.getElementById(id);
 const W=400,H=500;
-const cv=$('cv'),ctx=cv.getContext('2d');
+const cv=$('cv'),ctx=cv.getContext('2d',{alpha:false});
+const bgCache=window.createStaticBgCache();
 cv.width=W;cv.height=H;
 const overlay=$('overlay'),start=$('start'),tutBtn=$('tutBtn'),head=$('headline'),msg=$('message'),hintEl=$('hint'),statsBox=$('statsBox'),rules=$('rules');
 const guideBtn=$('guideBtn'),soundBtn=$('soundBtn'),helpBtn=$('helpBtn');
@@ -294,11 +295,12 @@ ctx.strokeStyle='#242a2a';ctx.lineWidth=1.5;ctx.strokeRect(b.x+.75,b.y+.75,b.w-1
 if(b.max>1&&b.hp===b.max){ctx.fillStyle='#242a2a';ctx.fillRect(b.x+b.w/2-3,b.y+b.h/2-1,6,2)}
 }
 function draw(){
-ctx.clearRect(0,0,W,H);
-ctx.fillStyle='#eee8d9';ctx.fillRect(0,0,W,H);
-ctx.strokeStyle='#242a2a14';ctx.lineWidth=1;
-for(let x=0;x<=W;x+=40){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke()}
-for(let y=0;y<=H;y+=40){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}
+bgCache.blit(ctx,W,H,1,0,c=>{
+c.fillStyle='#eee8d9';c.fillRect(0,0,W,H);
+c.strokeStyle='#242a2a14';c.lineWidth=1;
+for(let x=0;x<=W;x+=40){c.beginPath();c.moveTo(x,0);c.lineTo(x,H);c.stroke()}
+for(let y=0;y<=H;y+=40){c.beginPath();c.moveTo(0,y);c.lineTo(W,y);c.stroke()}
+});
 if(shield){ctx.fillStyle='#e0a526';ctx.fillRect(0,H-5,W,5)}
 bricks.forEach(b=>{if(b.alive)brickDraw(b)});
 caps.forEach(p=>{
