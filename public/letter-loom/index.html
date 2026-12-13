@@ -18,9 +18,10 @@ body{touch-action:none;user-select:none}
 #streak{color:var(--brick)}
 .hint{margin-top:8px;padding:5px 9px;border:1px solid #242a2a28;border-radius:7px;background:#eee8d9d9;color:#606762;font:800 7px/1 ui-monospace,monospace;letter-spacing:.06em}
 .board{position:absolute;top:26%;left:50%;transform:translateX(-50%);width:min(680px,calc(100% - 24px));pointer-events:none;text-align:center}
-.prompt{font:900 clamp(32px,9vw,62px)/1 ui-monospace,monospace;letter-spacing:.16em;min-height:1.15em;text-transform:uppercase}
-.prompt span{display:inline-block;min-width:.62em;border-bottom:3px solid #242a2a55;margin:0 .03em;color:var(--ink)}
+.prompt{font:900 clamp(32px,9vw,62px)/1 ui-monospace,monospace;letter-spacing:.12em;min-height:1.15em;text-transform:uppercase;white-space:nowrap}
+.prompt span{display:inline-block;min-width:.62em;border-bottom:3px solid #242a2a55;margin:0 .03em;color:var(--ink);transition:color .1s,border-color .1s,background-color .1s}
 .prompt .typed{color:var(--olive);border-color:var(--olive)}
+.prompt .current{color:var(--brick);border-color:var(--brick);background:#eee8d9b8;border-radius:6px 6px 0 0}
 .timer{height:7px;margin:18px auto 0;width:min(520px,90%);border:1px solid #242a2a45;border-radius:99px;overflow:hidden;background:#eee8d9}
 .timer i{display:block;height:100%;width:100%;transform-origin:left;background:var(--blue)}
 .message{margin-top:12px;min-height:18px;color:var(--muted);font:800 8px/1.4 ui-monospace,monospace;letter-spacing:.04em}
@@ -34,7 +35,7 @@ body{touch-action:none;user-select:none}
 .panel h1{margin:11px 0 8px;font:900 clamp(38px,10vw,54px)/.9 Inter,sans-serif;letter-spacing:-.06em}
 .panel p{margin:0 auto;color:#666d68;font-size:12px;line-height:1.55;max-width:350px}
 #start{width:100%;min-height:48px;margin-top:18px;border:2px solid var(--ink);border-radius:11px;background:var(--ink);color:var(--paper2);font:900 10px/1 ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;cursor:pointer}
-@media(max-width:520px){.top{margin-top:max(74px,calc(env(safe-area-inset-top) + 66px));gap:4px}.stat{min-width:61px}.stat b{font-size:15px}.hint{max-width:calc(100% - 24px);text-align:center;line-height:1.35}.board{top:27%}.prompt{font-size:clamp(28px,10vw,44px);letter-spacing:.1em}.timer{margin-top:14px}.keys{grid-template-columns:repeat(7,1fr);gap:4px}.key{min-height:46px}}
+@media(max-width:520px){.top{margin-top:max(74px,calc(env(safe-area-inset-top) + 66px));gap:4px}.stat{min-width:61px}.stat b{font-size:15px}.hint{max-width:calc(100% - 24px);text-align:center;line-height:1.35}.board{top:27%}.prompt{font-size:clamp(22px,7.2vw,40px);letter-spacing:.04em}.timer{margin-top:14px}.keys{grid-template-columns:repeat(7,1fr);gap:4px}.key{min-height:46px}}
 @media(orientation:landscape) and (max-height:560px){.top{margin-top:55px}.board{top:28%}.prompt{font-size:clamp(25px,7vw,44px)}.hint{display:none}.keys{bottom:8px}.key{min-height:38px}}
 </style>
 </head>
@@ -51,14 +52,15 @@ body{touch-action:none;user-select:none}
 <script>
 (()=> {
 const promptEl=document.getElementById('prompt'),timerEl=document.getElementById('timer'),messageEl=document.getElementById('message'),scoreEl=document.getElementById('score'),roundEl=document.getElementById('round'),streakEl=document.getElementById('streak'),livesEl=document.getElementById('lives'),hintEl=document.getElementById('hint'),keysEl=document.getElementById('keys'),overlay=document.getElementById('overlay'),start=document.getElementById('start');
-const WORDS=['EMBER','ORBIT','PAPER','RIPPLE','CABIN','LANTERN','SIGNAL','VELVET','GARDEN','COMET','PIXEL','HARBOR','THUNDER','MEADOW','COPPER','WINDOW','PUZZLE','ROCKET','VIOLET','MARBLE','PLANET','BREEZE','FOREST','MAGNET','QUARTZ','SILVER','CANVAS','CACTUS','TUNNEL','SPRINT'],ALPHABET='ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+const WORDS=['LOOM','SILK','MIST','GLOW','FERN','TIDE','DUSK','WREN','KNOT','EMBER','ORBIT','PAPER','CABIN','COMET','PIXEL','SPARK','CEDAR','FLINT','RIPPLE','SIGNAL','VELVET','GARDEN','HARBOR','MEADOW','COPPER','WINDOW','PUZZLE','LANTERN','THUNDER','COMPASS','FEATHER','ORCHARD','CRYSTAL','JOURNAL','SPARROW','BLOSSOM','TAPESTRY','STARDUST','DAYBREAK','SUNLIGHT','TWILIGHT','PENDULUM','LABYRINTH','CLOCKWORK','SUNFLOWER','DRIFTWOOD','MOONLIGHT','WATERFALL','LIGHTHOUSE','WILDFLOWER','BLACKSMITH','EVERGREENS','SANDCASTLE','WINDCHIMES'],ALPHABET='ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
 let running=false,score=0,round=1,streak=1,lives=3,typed='',target='',timeLeft=0,timeLimit=0,last=0,raf=0,best=+localStorage.getItem('letter-loom-best')||0;
 function fmt(n){return String(Math.max(0,Math.floor(n))).padStart(5,'0')}
-function pickWord(){const min=Math.min(4,2+Math.floor((round-1)/4));const pool=WORDS.filter(w=>w.length>=min);return pool[Math.floor(Math.random()*pool.length)]}
+function pickWord(){const [min,max]=round<5?[4,5]:round<10?[6,7]:[8,10];let pool=WORDS.filter(w=>w.length>=min&&w.length<=max);if(!pool.length)pool=WORDS;const fresh=pool.length>1?pool.filter(w=>w!==target):pool;return fresh[Math.floor(Math.random()*fresh.length)]}
+function calcTimeLimit(len,r=round,s=streak){const reaction=Math.max(.75,1.35-(r-1)*.03-(s-1)*.025);const perChar=Math.max(.26,.52-(r-1)*.015-(s-1)*.012);return Math.max(1.8,reaction+len*perChar)}
 function hud(){scoreEl.textContent=fmt(score);roundEl.textContent=String(round).padStart(2,'0');streakEl.textContent='×'+streak;livesEl.textContent='●'.repeat(lives)+'○'.repeat(3-lives);hintEl.textContent=round<5?'TYPE THE WORD BEFORE THE THREAD RUNS OUT · WRONG KEYS COST A LIFE':round<10?'WORDS GROW LONGER · STREAKS SPEED UP THE LOOM':'MASTER MODE · LONG WORDS · TIGHT THREAD · NO ROOM FOR HESITATION'}
-function render(){promptEl.innerHTML=[...target].map((ch,i)=>'<span class="'+(i<typed.length?'typed':'')+'">'+(i<typed.length?ch:'·')+'</span>').join('');const next=typed.length<target.length?target[typed.length]:'';document.querySelectorAll('.key').forEach(k=>k.classList.toggle('is-next',k.dataset.letter===next));timerEl.style.transform='scaleX('+Math.max(0,timeLeft/timeLimit)+')'}
+function render(){promptEl.innerHTML=[...target].map((ch,i)=>{const cls=i<typed.length?'typed':i===typed.length?'current':'';return '<span'+(cls?' class="'+cls+'"':'')+'>'+ch+'</span>'}).join('');const next=typed.length<target.length?target[typed.length]:'';document.querySelectorAll('.key').forEach(k=>k.classList.toggle('is-next',k.dataset.letter===next));timerEl.style.transform='scaleX('+Math.max(0,timeLeft/timeLimit)+')'}
 function buildKeyboard(){keysEl.innerHTML=ALPHABET.map(ch=>'<button class="key" type="button" data-letter="'+ch+'" aria-label="Letter '+ch+'">'+ch+'</button>').join('');document.querySelectorAll('.key').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();press(b.dataset.letter);b.classList.add('is-used');setTimeout(()=>b.classList.remove('is-used'),90)}))}
-function newRound(){target=pickWord();typed='';timeLimit=Math.max(1.65,3.9-target.length*.13-round*.035);timeLeft=timeLimit;messageEl.textContent='WEAVE '+target.length+' LETTERS · NEXT LETTER IS MARKED';render();hud()}
+function newRound(){target=pickWord();typed='';timeLimit=calcTimeLimit(target.length,round,streak);timeLeft=timeLimit;timerEl.dataset.limit=timeLimit.toFixed(3);messageEl.textContent='WEAVE '+target.length+' LETTERS · NEXT LETTER IS MARKED';render();hud()}
 function reset(){score=0;round=1;streak=1;lives=3;newRound();hud()}
 function startGame(){overlay.style.display='none';running=true;reset();last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)}
 function finish(success){if(success){const speedBonus=Math.floor(80*(timeLeft/timeLimit));const gained=10*streak+speedBonus;score+=gained;streak=Math.min(9,streak+1);round++;messageEl.textContent='CLEAN WEAVE · +'+gained+' POINTS';newRound()}else{lives--;streak=1;if(lives<=0){endGame();return}messageEl.textContent='SNAP! ONE LIFE LOST · NEXT WORD';newRound()}}

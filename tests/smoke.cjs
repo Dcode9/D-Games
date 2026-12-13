@@ -128,8 +128,102 @@ const server = http.createServer((req, res) => {
         path: path.join(artifacts, "mobile-viewport.png"),
       });
   }
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("http://localhost:8123/letter-loom/");
+  const readLoomState = () =>
+    page.evaluate(() => {
+      const spans = [...document.querySelectorAll("#prompt span")];
+      const nextKey = document.querySelector(".key.is-next");
+      const timer = document.getElementById("timer");
+      return {
+        word: spans.map((s) => s.textContent).join(""),
+        typedCount: spans.filter((s) => s.classList.contains("typed")).length,
+        currentChars: spans
+          .filter((s) => s.classList.contains("current"))
+          .map((s) => s.textContent),
+        nextKey: nextKey ? nextKey.dataset.letter : null,
+        round: document.getElementById("round").textContent,
+        limit: Number(timer.dataset.limit),
+      };
+    });
+  await page.locator("#start").click();
+  let state = await readLoomState();
+  assert.match(state.word, /^[A-Z]{4,5}$/);
+  assert.equal(state.typedCount, 0);
+  assert.deepEqual(state.currentChars, [state.word[0]]);
+  assert.equal(state.nextKey, state.word[0]);
+  await page.keyboard.press(state.word[0]);
+  const afterFirst = await readLoomState();
+  assert.equal(afterFirst.typedCount, 1);
+  assert.deepEqual(afterFirst.currentChars, [state.word[1]]);
+  assert.equal(afterFirst.nextKey, state.word[1]);
+  const limitsByLen = new Map();
+  for (let tries = 0; tries < 40 && limitsByLen.size < 2; tries++) {
+    await page.keyboard.press("Escape");
+    await page.locator("#start").click();
+    const s = await readLoomState();
+    assert.match(s.word, /^[A-Z]{4,5}$/);
+    limitsByLen.set(s.word.length, s.limit);
+  }
+  assert.ok(
+    limitsByLen.has(4) && limitsByLen.has(5),
+    "Expected both 4-letter and 5-letter words on round 1",
+  );
+  assert.ok(
+    limitsByLen.get(5) > limitsByLen.get(4),
+    "Longer words must receive more time on the same round",
+  );
+  let prevWord = "";
+  const tierLengths = { short: [], medium: [], long: [] };
+  for (let r = 1; r <= 12; r++) {
+    const s = await readLoomState();
+    assert.equal(s.round, String(r).padStart(2, "0"));
+    assert.match(s.word, /^[A-Z]+$/);
+    assert.notEqual(s.word, prevWord);
+    assert.deepEqual(s.currentChars, [s.word[0]]);
+    assert.equal(s.nextKey, s.word[0]);
+    if (r < 5) {
+      assert.ok(s.word.length >= 4 && s.word.length <= 5);
+      tierLengths.short.push(s.word.length);
+    } else if (r < 10) {
+      assert.ok(s.word.length >= 6 && s.word.length <= 7);
+      tierLengths.medium.push(s.word.length);
+    } else {
+      assert.ok(s.word.length >= 8 && s.word.length <= 10);
+      tierLengths.long.push(s.word.length);
+    }
+    if (r === 12) {
+      for (const width of [390, 320]) {
+        await page.setViewportSize({ width, height: 844 });
+        const overflow = await page.evaluate(() => {
+          const prompt = document.getElementById("prompt");
+          const board = document.querySelector(".board");
+          return (
+            document.documentElement.scrollWidth > innerWidth ||
+            prompt.scrollWidth > board.clientWidth + 1
+          );
+        });
+        assert.equal(
+          overflow,
+          false,
+          `Letter Loom overflowed horizontally on ${width}px with word ${s.word}`,
+        );
+      }
+      break;
+    }
+    prevWord = s.word;
+    for (const ch of s.word) {
+      await page.keyboard.press(ch);
+    }
+  }
+  assert.ok(
+    Math.min(...tierLengths.long) > Math.max(...tierLengths.medium) &&
+      Math.min(...tierLengths.medium) > Math.max(...tierLengths.short),
+    "Word lengths must increase across tiers",
+  );
+  assert.equal(errors.length, 0);
   console.log(
-    "PASS: catalog, search/empty/reset, collections, saved persistence/corruption, all player routes, iframe teardown, 4 responsive widths",
+    "PASS: catalog, search/empty/reset, collections, saved persistence/corruption, all player routes, iframe teardown, 4 responsive widths, letter-loom gameplay",
   );
   await b.close();
   server.close();
