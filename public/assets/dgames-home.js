@@ -391,6 +391,25 @@
     }
   }
 
+  const MUTE_KEY = "dgames-muted";
+  const ARCADE_SOUND_KEY = "dg1p:sound";
+  function readMuted() {
+    try {
+      const v = localStorage.getItem(MUTE_KEY);
+      if (v === "1" || v === "true") return true;
+      if (v === "0" || v === "false") return false;
+      return localStorage.getItem(ARCADE_SOUND_KEY) === "off";
+    } catch {
+      return false;
+    }
+  }
+  function writeMuted(muted) {
+    try {
+      localStorage.setItem(MUTE_KEY, muted ? "1" : "0");
+      localStorage.setItem(ARCADE_SOUND_KEY, muted ? "off" : "on");
+    } catch {}
+  }
+
   function readRecent() {
     try {
       const v = JSON.parse(localStorage.getItem("dgames-recent") || "[]");
@@ -419,6 +438,10 @@
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m7 7 10 10M17 7 7 17"/></svg>',
     fullscreen:
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 4H4v4M16 4h4v4M20 16v4h-4M4 16v4h4"/></svg>',
+    soundOn:
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>',
+    soundOff:
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><line x1="22" x2="16" y1="9" y2="15"/><line x1="16" x2="22" y1="9" y2="15"/></svg>',
   };
   const icon = (name) => ICONS[name] || "";
   const state = {
@@ -429,6 +452,7 @@
     featuredIndex: 0,
     recent: readRecent(),
     favorites: readFavorites(),
+    muted: readMuted(),
     modalGame: null,
     lastFocus: null,
   };
@@ -464,6 +488,36 @@
     el.classList.add("is-visible");
     clearTimeout(toast.timer);
     toast.timer = setTimeout(() => el.classList.remove("is-visible"), 1500);
+  }
+  function renderMuteButton() {
+    const btn = $("#modal-mute");
+    if (!btn) return;
+    btn.innerHTML = icon(state.muted ? "soundOff" : "soundOn");
+    btn.classList.toggle("is-muted", state.muted);
+    btn.setAttribute("aria-pressed", String(state.muted));
+    btn.setAttribute("aria-label", state.muted ? "Unmute sound" : "Mute sound");
+  }
+  function postMuteToFrame() {
+    if (!state.modalGame) return;
+    try {
+      $("#game-iframe")?.contentWindow?.postMessage(
+        { type: "dgames:mute", muted: state.muted },
+        location.origin,
+      );
+    } catch {}
+  }
+  function setMuted(muted, { persist = true, broadcast = true, notify = false } = {}) {
+    state.muted = Boolean(muted);
+    if (persist) writeMuted(state.muted);
+    renderMuteButton();
+    if (broadcast) postMuteToFrame();
+    if (notify) {
+      toast(
+        state.muted
+          ? "Sound muted for all games"
+          : "Sound unmuted for all games",
+      );
+    }
   }
   function dailyGame() {
     if (!GAMES.length) return null;
@@ -741,6 +795,8 @@
     state.lastFocus = document.activeElement;
     $("#modal-title").textContent = game.title;
     $("#modal-genre").textContent = game.genre + " · " + game.time;
+    state.muted = readMuted();
+    renderMuteButton();
     $("#player-status").hidden = false;
     $("#game-iframe").title = game.title;
     $("#game-iframe").src = game.url;
@@ -837,6 +893,9 @@
       openGame($("#featured-play").dataset.gameId),
     );
     $("#modal-close").addEventListener("click", closeGame);
+    $("#modal-mute")?.addEventListener("click", () =>
+      setMuted(!state.muted, { persist: true, broadcast: true, notify: true }),
+    );
     $("#modal-reload").addEventListener("click", reloadGame);
     $("#modal-fullscreen").addEventListener("click", toggleFullscreen);
     $("#game-modal").addEventListener("click", (event) => {
@@ -866,6 +925,7 @@
     if (!state.modalGame) return;
     clearTimeout(loadTimer);
     $("#player-status").hidden = true;
+    postMuteToFrame();
     frame.contentWindow?.focus();
     try {
       frame.contentDocument.addEventListener("keydown", (event) => {
@@ -875,11 +935,31 @@
   });
   window.addEventListener("message", (event) => {
     if (
-      event.source === frame.contentWindow &&
-      event.origin === location.origin &&
-      event.data?.type === "dgames:home"
+      event.source !== frame.contentWindow ||
+      event.origin !== location.origin
     )
-      closeGame();
+      return;
+    if (event.data?.type === "dgames:home") closeGame();
+    else if (event.data?.type === "dgames:mute") {
+      setMuted(Boolean(event.data.muted), {
+        persist: true,
+        broadcast: false,
+        notify: false,
+      });
+    }
+  });
+  window.addEventListener("storage", (event) => {
+    if (
+      event.key === MUTE_KEY ||
+      event.key === ARCADE_SOUND_KEY ||
+      event.key === null
+    ) {
+      setMuted(readMuted(), {
+        persist: false,
+        broadcast: true,
+        notify: false,
+      });
+    }
   });
   document.addEventListener("keydown", (event) => {
     if (state.modalGame && event.key === "Tab") {
@@ -912,6 +992,7 @@
       active ? "Exit fullscreen" : "Enter fullscreen",
     );
   });
+  renderMuteButton();
   renderFeatured();
   renderGames();
   renderFavorites();

@@ -44,8 +44,57 @@
   ];
   const MAXL = 12, reg = {};
   // ---- shared craft: sound, particles, floating text
-  let AC = null; const soundOn = () => { try { return localStorage.getItem("dg1p:sound") !== "off"; } catch (e) { return true; } };
-  function tone(f, d, type, v, when, slide) { if (!soundOn()) return; try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === "suspended") AC.resume(); const t = AC.currentTime + (when || 0), o = AC.createOscillator(), g = AC.createGain(); o.type = type || "sine"; o.frequency.setValueAtTime(f, t); if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + d); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v || 0.12, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + d + 0.02); } catch (e) {} }
+  const MUTE_KEY = "dgames-muted", SOUND_KEY = "dg1p:sound";
+  const SOUND_ICON_ON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>';
+  const SOUND_ICON_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><line x1="22" x2="16" y1="9" y2="15"/><line x1="16" x2="22" y1="9" y2="15"/></svg>';
+  let AC = null;
+  const readMuted = () => {
+    try {
+      const m = localStorage.getItem(MUTE_KEY);
+      if (m === "1" || m === "true") return true;
+      if (m === "0" || m === "false") return false;
+      return localStorage.getItem(SOUND_KEY) === "off";
+    } catch (e) { return false; }
+  };
+  let mutedState = readMuted();
+  const soundOn = () => !mutedState;
+  function syncSoundControls() {
+    const gBtn = $("#g-sound");
+    if (gBtn) {
+      gBtn.innerHTML = mutedState ? SOUND_ICON_OFF : SOUND_ICON_ON;
+      gBtn.classList.toggle("is-muted", mutedState);
+      gBtn.setAttribute("aria-pressed", String(mutedState));
+      gBtn.setAttribute("aria-label", mutedState ? "Unmute sound" : "Mute sound");
+    }
+    const suBtn = $("#su-snd");
+    if (suBtn) {
+      suBtn.textContent = "Sound: " + (mutedState ? "Off" : "On");
+      suBtn.setAttribute("aria-pressed", String(mutedState));
+      suBtn.setAttribute("aria-label", mutedState ? "Unmute sound" : "Mute sound");
+    }
+  }
+  function applyMuted(muted) {
+    mutedState = Boolean(muted);
+    if (AC && AC.state !== "closed") {
+      try {
+        const p = mutedState ? AC.suspend && AC.suspend() : AC.resume && AC.resume();
+        if (p && p.catch) p.catch(() => {});
+      } catch (e) {}
+    }
+    syncSoundControls();
+  }
+  function setMuted(muted, broadcast = true) {
+    mutedState = Boolean(muted);
+    try {
+      localStorage.setItem(MUTE_KEY, mutedState ? "1" : "0");
+      localStorage.setItem(SOUND_KEY, mutedState ? "off" : "on");
+    } catch (e) {}
+    applyMuted(mutedState);
+    if (broadcast && window.parent && window.parent !== window) {
+      try { window.parent.postMessage({ type: "dgames:mute", muted: mutedState }, location.origin); } catch (e) {}
+    }
+  }
+  function tone(f, d, type, v, when, slide) { if (!soundOn()) return; try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === "suspended") { const p = AC.resume(); if (p && p.catch) p.catch(() => {}); } const t = AC.currentTime + (when || 0), o = AC.createOscillator(), g = AC.createGain(); o.type = type || "sine"; o.frequency.setValueAtTime(f, t); if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + d); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v || 0.12, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + d + 0.02); } catch (e) {} }
   const SFX = {
     tap: () => tone(520, 0.07, "triangle", 0.09), place: () => tone(330, 0.1, "triangle", 0.12, 0, 260), cpu: () => tone(247, 0.12, "triangle", 0.1, 0, 200),
     good: () => { tone(660, 0.1, "sine", 0.1); tone(880, 0.14, "sine", 0.1, 0.07); }, bad: () => tone(180, 0.22, "sawtooth", 0.07, 0, 110),
@@ -150,16 +199,16 @@
         `<p class="lab">Choose difficulty</p><div class="seg" role="group" aria-label="Difficulty">${DIFFS.map(([n, l]) => `<button type="button" class="${pick === l ? "on" : ""}" data-l="${l}">${n}</button>`).join("")}</div>` +
         `<p class="lab">Or start at any level</p><div class="step"><button type="button" id="su-m" aria-label="Lower level">&minus;</button><b>Level ${pick}</b><button type="button" id="su-p" aria-label="Higher level">+</button></div>` +
         `<button class="btn ${max > 1 ? "alt" : ""} big" id="su-go" type="button">${max > 1 ? "Start at Level " + pick : "Play"}</button>` +
-        `<button type="button" class="btn alt small" id="su-snd" style="margin-top:12px">Sound: ${soundOn() ? "On" : "Off"}</button><details class="save"><summary>Progress saved on this device</summary><p class="muted">Back up your levels as a code and restore them on another device.</p><textarea id="su-code" rows="3" aria-label="Backup code" placeholder="Paste a backup code here"></textarea><div class="two"><button type="button" class="btn alt small" id="su-exp">Copy my code</button><button type="button" class="btn alt small" id="su-imp">Restore code</button></div><p id="su-msg" class="muted"></p></details></div>`;
+        `<button type="button" class="btn alt small" id="su-snd" aria-pressed="${mutedState}" aria-label="${mutedState ? "Unmute sound" : "Mute sound"}" style="margin-top:12px">Sound: ${soundOn() ? "On" : "Off"}</button><details class="save"><summary>Progress saved on this device</summary><p class="muted">Back up your levels as a code and restore them on another device.</p><textarea id="su-code" rows="3" aria-label="Backup code" placeholder="Paste a backup code here"></textarea><div class="two"><button type="button" class="btn alt small" id="su-exp">Copy my code</button><button type="button" class="btn alt small" id="su-imp">Restore code</button></div><p id="su-msg" class="muted"></p></details></div>`;
       el.querySelectorAll(".seg button").forEach((b) => (b.onclick = () => { pick = +b.dataset.l; hx("select"); draw(); }));
       $("#su-m").onclick = () => { pick = Math.max(1, pick - 1); hx("tap"); draw(); };
       $("#su-p").onclick = () => { pick = Math.min(MAXL, pick + 1); hx("tap"); draw(); };
       const go = (l) => { set(g.id, "level", l); if (l > get(g.id, "max", 1)) set(g.id, "max", l); el.hidden = true; hx("tap"); then(); };
       $("#su-go").onclick = () => go(pick);
       if ($("#su-cont")) $("#su-cont").onclick = () => go(cur);
-      $("#su-snd").onclick = () => { try { localStorage.setItem("dg1p:sound", soundOn() ? "off" : "on"); } catch (e) {} hx("tap"); SFX.tap(); draw(); };
+      $("#su-snd").onclick = () => { setMuted(!mutedState); hx("tap"); SFX.tap(); };
       $("#su-exp").onclick = () => { const o = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith("dg1p:")) o[k] = localStorage.getItem(k); } const code = btoa(unescape(encodeURIComponent(JSON.stringify(o)))); $("#su-code").value = code; try { navigator.clipboard.writeText(code); $("#su-msg").textContent = "Copied. Keep it somewhere safe."; } catch (e) { $("#su-msg").textContent = "Select and copy the code above."; } };
-      $("#su-imp").onclick = () => { try { const o = JSON.parse(decodeURIComponent(escape(atob($("#su-code").value.trim())))); Object.keys(o).filter((k) => k.startsWith("dg1p:")).forEach((k) => localStorage.setItem(k, o[k])); $("#su-msg").textContent = "Restored."; setTimeout(() => { setup(g, then); }, 500); } catch (e) { $("#su-msg").textContent = "That code did not work."; } };
+      $("#su-imp").onclick = () => { try { const o = JSON.parse(decodeURIComponent(escape(atob($("#su-code").value.trim())))); Object.keys(o).filter((k) => k.startsWith("dg1p:")).forEach((k) => localStorage.setItem(k, o[k])); if (SOUND_KEY in o) setMuted(o[SOUND_KEY] === "off"); $("#su-msg").textContent = "Restored."; setTimeout(() => { setup(g, then); }, 500); } catch (e) { $("#su-msg").textContent = "That code did not work."; } };
     };
     el.hidden = false; draw();
   }
@@ -173,9 +222,21 @@
     if (!get(g.id, "seen", false)) { set(g.id, "seen", true); intro(g, go); } else go();
   }
   $("#back").onclick = () => { if (EMBED) parent.postMessage({ type: "dgames:home" }, location.origin); else location.href = "/?section=1p"; };
+  $("#g-sound").onclick = () => { setMuted(!mutedState); hx("tap"); SFX.tap(); };
   $("#g-restart").onclick = () => cur && start(cur);
   $("#g-help").onclick = () => { if (!cur) return; token++; stop(); intro(cur, () => start(cur)); };
   $("#g-level").onclick = () => { if (!cur) return; token++; stop(); setup(cur, () => start(cur)); };
+  window.addEventListener("message", (event) => {
+    if (event.origin === location.origin && event.data && event.data.type === "dgames:mute") {
+      applyMuted(Boolean(event.data.muted));
+    }
+  });
+  window.addEventListener("storage", (event) => {
+    if (event.key === MUTE_KEY || event.key === SOUND_KEY || event.key === null) {
+      applyMuted(readMuted());
+    }
+  });
+  syncSoundControls();
   window.addEventListener("hashchange", route);
   route();
 })();
