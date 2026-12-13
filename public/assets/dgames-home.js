@@ -402,13 +402,47 @@
   const playersOf = (g) => g.players || "1";
   const PLAYER_WORDS = (g) =>
     playersOf(g) === "1" ? "1 player solo single" : "multiplayer party friends " + playersOf(g) + " players";
-  function levelOf(g) {
+  const levelCache = new Map();
+  function readLevel(g) {
     if (!g.mini) return 0;
     try {
-      return Number(JSON.parse(localStorage.getItem("dg1p:" + g.id + ":max")) || JSON.parse(localStorage.getItem("dg1p:" + g.id + ":level")) || 0);
+      return Number(
+        JSON.parse(localStorage.getItem("dg1p:" + g.id + ":max")) ||
+          JSON.parse(localStorage.getItem("dg1p:" + g.id + ":level")) ||
+          0,
+      );
     } catch {
       return 0;
     }
+  }
+  function levelOf(g) {
+    if (!g || !g.mini) return 0;
+    if (!levelCache.has(g.id)) {
+      levelCache.set(g.id, readLevel(g));
+    }
+    return levelCache.get(g.id);
+  }
+  function refreshLevel(g) {
+    if (!g || !g.mini) return;
+    const prev = levelCache.has(g.id) ? levelCache.get(g.id) : null;
+    const next = readLevel(g);
+    levelCache.set(g.id, next);
+    if (prev === next) return;
+    $$('.dg-game-card[data-game-id="' + g.id + '"] .dg-game-art').forEach((art) => {
+      let badge = $(".dg-lv", art);
+      if (next > 1) {
+        if (!badge) {
+          badge = document.createElement("span");
+          badge.className = "dg-lv";
+          const img = $("img", art);
+          if (img) img.insertAdjacentElement("afterend", badge);
+          else art.prepend(badge);
+        }
+        badge.textContent = "Lv " + next;
+      } else if (badge) {
+        badge.remove();
+      }
+    });
   }
   const ICONS = {
     star: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m12 4 2.6 5.3 5.9.9-4.3 4.2 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.2 5.9-.9L12 4Z"/></svg>',
@@ -491,12 +525,14 @@
     ["Classics", "Old favourites, freshly painted.", (g) => playersOf(g) === "1" && !g.mini && g.category === "classic"],
     ["Multiplayer & party", "Pass the phone or gather the table.", (g) => playersOf(g) !== "1"],
   ];
-  function createCard(game, i) {
+  function createCard(game, i, entering) {
     const lv = levelOf(game);
     return (
-      '<article class="dg-game-card" style="--i:' +
-      ((i || 0) % 12) +
-      '" data-game-id="' +
+      '<article class="dg-game-card' +
+      (entering ? " is-entering" : "") +
+      '"' +
+      (entering ? ' style="--i:' + ((i || 0) % 12) + '"' : "") +
+      ' data-game-id="' +
       esc(game.id) +
       '"><button class="dg-game-launch" type="button" aria-label="Play ' +
       esc(game.title) +
@@ -545,23 +581,42 @@
       "</div></div>"
     );
   }
-  function wireCards(root) {
-    $$(".dg-game-card", root).forEach((card) => {
-      const id = card.dataset.gameId;
-      $(".dg-game-launch", card).addEventListener("click", () => openGame(id));
-      $(".dg-save-btn", card).addEventListener("click", (event) =>
-        toggleFavorite(id, event),
-      );
+  function bindCards() {
+    $("#content-scroll").addEventListener("click", (event) => {
+      const saveBtn = event.target.closest(".dg-save-btn");
+      if (saveBtn) {
+        const card = saveBtn.closest(".dg-game-card");
+        if (card) toggleFavorite(card.dataset.gameId, event);
+        return;
+      }
+      const launchBtn = event.target.closest(".dg-game-launch");
+      if (launchBtn) {
+        const card = launchBtn.closest(".dg-game-card");
+        if (card) openGame(card.dataset.gameId);
+      }
     });
   }
-  function renderGames() {
-    const list = filteredGames();
+  function renderHomeStaticGrids(entering = false) {
     const solo = GAMES.filter((g) => playersOf(g) === "1" && g.mini);
-    $("#home-solo-grid").innerHTML = solo.map(createCard).join("");
-    $("#home-games-grid").innerHTML = GAMES.filter((g) => !g.mini).slice(0, 6).map(createCard).join("");
+    $("#home-solo-grid").innerHTML = solo
+      .map((g, i) => createCard(g, i, entering))
+      .join("");
+    $("#home-games-grid").innerHTML = GAMES.filter((g) => !g.mini)
+      .slice(0, 6)
+      .map((g, i) => createCard(g, i, entering))
+      .join("");
+    $("#plays-count").textContent = GAMES.length;
+    $("#saved-count").textContent = state.favorites.length;
+  }
+  function renderRecent(entering = false) {
     const recent = state.recent.map(gameById).filter(Boolean);
     $("#recent-section").hidden = !recent.length;
-    $("#home-recent-grid").innerHTML = recent.map(createCard).join("");
+    $("#home-recent-grid").innerHTML = recent
+      .map((g, i) => createCard(g, i, entering))
+      .join("");
+  }
+  function renderLibrary(entering = false) {
+    const list = filteredGames();
     const filtered = state.category !== "all" || state.players !== "all" || state.search;
     const sec = $("#all-games-sections"), flat = $("#all-games-grid");
     if (!filtered) {
@@ -573,7 +628,7 @@
         if (!items.length) return "";
         return (
           '<section class="dg-section dg-group"><div class="dg-section-header"><div><h2>' + esc(title) + '</h2><p class="dg-group-desc">' + esc(desc) + '</p></div><span class="dg-result-count">' + items.length + '</span></div><div class="dg-game-grid">' +
-          items.map((g) => createCard(g, n++)).join("") + "</div></section>"
+          items.map((g) => createCard(g, n++, entering)).join("") + "</div></section>"
         );
       }).join("");
     } else {
@@ -581,25 +636,21 @@
       sec.innerHTML = "";
       flat.hidden = false;
       flat.innerHTML = list.length
-        ? list.map(createCard).join("")
+        ? list.map((g, i) => createCard(g, i, entering)).join("")
         : emptyState("Nothing here yet", "Try another search, genre or player count.", true);
     }
-    ["#home-recent-grid", "#home-solo-grid", "#home-games-grid", "#all-games-sections", "#all-games-grid"].forEach((q) => wireCards($(q)));
     $("#result-count").textContent = list.length + " " + (list.length === 1 ? "game" : "games");
-    $("#plays-count").textContent = GAMES.length;
-    $("#saved-count").textContent = state.favorites.length;
   }
   function renderFavorites() {
     const list = state.favorites.map(gameById).filter(Boolean);
     $("#favorites-count").textContent = list.length + " saved";
     $("#saved-count").textContent = list.length;
     $("#favorites-grid").innerHTML = list.length
-      ? list.map(createCard).join("")
+      ? list.map((g, i) => createCard(g, i, false)).join("")
       : emptyState(
           "Nothing saved",
           "Tap the star on any game to keep it here.",
         );
-    wireCards($("#favorites-grid"));
   }
   function renderFeatured() {
     const game = GAMES[state.featuredIndex % GAMES.length];
@@ -638,7 +689,7 @@
   function setPlayers(value) {
     state.players = value;
     $$("[data-players]").forEach((b) => b.classList.toggle("is-active", b.dataset.players === value));
-    renderGames();
+    renderLibrary();
     if (state.view !== "plays") setView("plays");
   }
   function renderAlbums() {
@@ -694,7 +745,7 @@
         button.dataset.category === category,
       ),
     );
-    renderGames();
+    renderLibrary();
     if (state.view !== "plays") setView("plays");
   }
   function setView(view) {
@@ -722,13 +773,23 @@
       ? state.favorites.filter((value) => value !== id)
       : [id, ...state.favorites];
     saveFavorites();
-    renderGames();
-    renderFavorites();
-    $(
-      '[data-game-id="' + id + '"] .dg-save-btn',
-      $("#view-" + state.view),
-    )?.focus({ preventScroll: true });
-    toast(isFavorite(id) ? "Saved" : "Removed");
+    const saved = isFavorite(id);
+    const game = gameById(id);
+    const label = (saved ? "Remove saved " : "Save ") + (game ? game.title : "");
+    $$('[data-game-id="' + id + '"] .dg-save-btn').forEach((button) => {
+      button.classList.toggle("is-on", saved);
+      button.setAttribute("aria-pressed", String(saved));
+      button.setAttribute("aria-label", label);
+    });
+    $("#saved-count").textContent = state.favorites.length;
+    if (state.view === "favorites") renderFavorites();
+    const trigger = event?.target?.closest?.(".dg-save-btn");
+    const focusTarget =
+      trigger && trigger.isConnected
+        ? trigger
+        : $('[data-game-id="' + id + '"] .dg-save-btn', $("#view-" + state.view));
+    focusTarget?.focus({ preventScroll: true });
+    toast(saved ? "Saved" : "Removed");
   }
   function openGame(id) {
     const game = gameById(id);
@@ -758,17 +819,25 @@
     }, 15000);
   }
   function closeGame() {
+    const closedGame = state.modalGame;
+    const lastFocus = state.lastFocus;
     $(".dg-app").inert = false;
     clearTimeout(loadTimer);
     if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
     $("#game-modal").classList.remove("is-open");
     $("#game-iframe").src = "about:blank";
     document.body.classList.remove("modal-open");
-    if (state.lastFocus && state.lastFocus.focus)
-      state.lastFocus.focus({ preventScroll: true });
     state.lastFocus = null;
     state.modalGame = null;
-    renderGames();
+    if (closedGame) refreshLevel(closedGame);
+    renderRecent();
+    if (lastFocus && lastFocus.isConnected && lastFocus.focus) {
+      lastFocus.focus({ preventScroll: true });
+    } else if (closedGame) {
+      $(
+        '#home-recent-grid [data-game-id="' + closedGame.id + '"] .dg-game-launch',
+      )?.focus({ preventScroll: true });
+    }
   }
   function reloadGame() {
     const frame = $("#game-iframe"),
@@ -796,13 +865,13 @@
       input.value = "";
       state.search = "";
       $("#search-clear").hidden = true;
-      renderGames();
+      renderLibrary();
       input.focus();
     });
     input.addEventListener("input", (event) => {
       state.search = event.target.value.trim();
       $("#search-clear").hidden = !state.search;
-      renderGames();
+      renderLibrary();
       if (state.search && state.view !== "plays") setView("plays");
     });
   }
@@ -856,7 +925,7 @@
             button.dataset.category === "all",
           ),
         );
-        renderGames();
+        renderLibrary();
       }
     });
   }
@@ -913,10 +982,13 @@
     );
   });
   renderFeatured();
-  renderGames();
+  renderHomeStaticGrids(true);
+  renderRecent(true);
+  renderLibrary(true);
   renderFavorites();
   renderAlbums();
   renderUpcoming();
+  bindCards();
   bindSearch();
   bindNavigation();
   startRotation();
