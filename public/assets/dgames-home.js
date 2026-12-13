@@ -426,12 +426,48 @@
     category: "all",
     players: "all",
     search: "",
+    searchReturnView: null,
     featuredIndex: 0,
     recent: readRecent(),
     favorites: readFavorites(),
     modalGame: null,
     lastFocus: null,
   };
+  let enteringTimer;
+  function viewLabel(view) {
+    return view === "home"
+      ? "Home"
+      : view === "plays"
+        ? "Games"
+        : view === "favorites"
+          ? "Saved"
+          : "Upcoming";
+  }
+  function clearEntering() {
+    clearTimeout(enteringTimer);
+    $$(".dg-view.is-entering").forEach((panel) =>
+      panel.classList.remove("is-entering"),
+    );
+  }
+  function triggerEntering(view) {
+    clearEntering();
+    const panel = $("#view-" + view);
+    if (!panel) return;
+    panel.classList.add("is-entering");
+    enteringTimer = setTimeout(() => {
+      panel.classList.remove("is-entering");
+    }, 900);
+  }
+  function updateSearchBackButton() {
+    const btn = $("#search-back-btn");
+    if (!btn) return;
+    const show =
+      state.view === "plays" && Boolean(state.search) && Boolean(state.searchReturnView);
+    btn.hidden = !show;
+    if (show) {
+      btn.textContent = "← Back to " + viewLabel(state.searchReturnView);
+    }
+  }
   const $ = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
   const gameById = (id) => GAMES.find((game) => game.id === id);
@@ -545,61 +581,117 @@
       "</div></div>"
     );
   }
+  function wireCard(card) {
+    const id = card.dataset.gameId;
+    $(".dg-game-launch", card).addEventListener("click", () => openGame(id));
+    $(".dg-save-btn", card).addEventListener("click", (event) =>
+      toggleFavorite(id, event),
+    );
+  }
   function wireCards(root) {
-    $$(".dg-game-card", root).forEach((card) => {
-      const id = card.dataset.gameId;
-      $(".dg-game-launch", card).addEventListener("click", () => openGame(id));
-      $(".dg-save-btn", card).addEventListener("click", (event) =>
-        toggleFavorite(id, event),
-      );
+    $$(".dg-game-card", root).forEach(wireCard);
+  }
+  function createCardElement(game, i) {
+    const tpl = document.createElement("template");
+    tpl.innerHTML = createCard(game, i);
+    const card = tpl.content.firstElementChild;
+    wireCard(card);
+    return card;
+  }
+  function reconcileGrid(container, games, emptyHtml) {
+    if (!games.length) {
+      container.innerHTML = emptyHtml || "";
+      return;
+    }
+    const existingEmpty = container.querySelector(".dg-empty");
+    if (existingEmpty) existingEmpty.remove();
+    const existing = new Map();
+    Array.from(container.children).forEach((child) => {
+      if (child.classList.contains("dg-game-card") && child.dataset.gameId) {
+        existing.set(child.dataset.gameId, child);
+      } else {
+        child.remove();
+      }
+    });
+    const nextIds = new Set(games.map((g) => g.id));
+    existing.forEach((node, id) => {
+      if (!nextIds.has(id)) node.remove();
+    });
+    games.forEach((game, idx) => {
+      let card = existing.get(game.id);
+      if (card) {
+        card.style.setProperty("--i", String(idx % 12));
+      } else {
+        card = createCardElement(game, idx);
+      }
+      if (container.children[idx] !== card) {
+        container.insertBefore(card, container.children[idx] || null);
+      }
     });
   }
-  function renderGames() {
-    const list = filteredGames();
-    const solo = GAMES.filter((g) => playersOf(g) === "1" && g.mini);
-    $("#home-solo-grid").innerHTML = solo.map(createCard).join("");
-    $("#home-games-grid").innerHTML = GAMES.filter((g) => !g.mini).slice(0, 6).map(createCard).join("");
+  function renderRecentGrid() {
     const recent = state.recent.map(gameById).filter(Boolean);
     $("#recent-section").hidden = !recent.length;
-    $("#home-recent-grid").innerHTML = recent.map(createCard).join("");
+    reconcileGrid($("#home-recent-grid"), recent, "");
+  }
+  function renderHomeGrids() {
+    const solo = GAMES.filter((g) => playersOf(g) === "1" && g.mini);
+    reconcileGrid($("#home-solo-grid"), solo, "");
+    reconcileGrid(
+      $("#home-games-grid"),
+      GAMES.filter((g) => !g.mini).slice(0, 6),
+      "",
+    );
+    renderRecentGrid();
+  }
+  function renderLibrary() {
+    const list = filteredGames();
     const filtered = state.category !== "all" || state.players !== "all" || state.search;
     const sec = $("#all-games-sections"), flat = $("#all-games-grid");
     if (!filtered) {
       flat.hidden = true;
       sec.hidden = false;
-      let n = 0;
-      sec.innerHTML = SECTIONS.map(([title, desc, test]) => {
-        const items = list.filter(test);
-        if (!items.length) return "";
-        return (
-          '<section class="dg-section dg-group"><div class="dg-section-header"><div><h2>' + esc(title) + '</h2><p class="dg-group-desc">' + esc(desc) + '</p></div><span class="dg-result-count">' + items.length + '</span></div><div class="dg-game-grid">' +
-          items.map((g) => createCard(g, n++)).join("") + "</div></section>"
-        );
-      }).join("");
+      if (!sec.children.length) {
+        let n = 0;
+        sec.innerHTML = SECTIONS.map(([title, desc, test]) => {
+          const items = list.filter(test);
+          if (!items.length) return "";
+          return (
+            '<section class="dg-section dg-group"><div class="dg-section-header"><div><h2>' + esc(title) + '</h2><p class="dg-group-desc">' + esc(desc) + '</p></div><span class="dg-result-count">' + items.length + '</span></div><div class="dg-game-grid">' +
+            items.map((g) => createCard(g, n++)).join("") + "</div></section>"
+          );
+        }).join("");
+        wireCards(sec);
+      }
     } else {
       sec.hidden = true;
-      sec.innerHTML = "";
       flat.hidden = false;
-      flat.innerHTML = list.length
-        ? list.map(createCard).join("")
-        : emptyState("Nothing here yet", "Try another search, genre or player count.", true);
+      reconcileGrid(
+        flat,
+        list,
+        emptyState("Nothing here yet", "Try another search, genre or player count.", true),
+      );
     }
-    ["#home-recent-grid", "#home-solo-grid", "#home-games-grid", "#all-games-sections", "#all-games-grid"].forEach((q) => wireCards($(q)));
     $("#result-count").textContent = list.length + " " + (list.length === 1 ? "game" : "games");
     $("#plays-count").textContent = GAMES.length;
     $("#saved-count").textContent = state.favorites.length;
+  }
+  function renderGames() {
+    renderHomeGrids();
+    renderLibrary();
   }
   function renderFavorites() {
     const list = state.favorites.map(gameById).filter(Boolean);
     $("#favorites-count").textContent = list.length + " saved";
     $("#saved-count").textContent = list.length;
-    $("#favorites-grid").innerHTML = list.length
-      ? list.map(createCard).join("")
-      : emptyState(
-          "Nothing saved",
-          "Tap the star on any game to keep it here.",
-        );
-    wireCards($("#favorites-grid"));
+    reconcileGrid(
+      $("#favorites-grid"),
+      list,
+      emptyState(
+        "Nothing saved",
+        "Tap the star on any game to keep it here.",
+      ),
+    );
   }
   function renderFeatured() {
     const game = GAMES[state.featuredIndex % GAMES.length];
@@ -636,9 +728,10 @@
     }, 6500);
   }
   function setPlayers(value) {
+    clearEntering();
     state.players = value;
     $$("[data-players]").forEach((b) => b.classList.toggle("is-active", b.dataset.players === value));
-    renderGames();
+    renderLibrary();
     if (state.view !== "plays") setView("plays");
   }
   function renderAlbums() {
@@ -663,10 +756,19 @@
       }),
     );
   }
-  function clearSearch() {
+  function clearSearch(options = {}) {
+    clearEntering();
     state.search = "";
     $("#search-input").value = "";
     $("#search-clear").hidden = true;
+    const returnView = options.restoreView ? state.searchReturnView : null;
+    state.searchReturnView = null;
+    renderLibrary();
+    if (returnView && returnView !== state.view) {
+      setView(returnView, { fromSearch: true });
+    }
+    updateSearchBackButton();
+    if (options.focusInput) $("#search-input").focus();
   }
   function upcomingMarkup(limit) {
     return UPCOMING.slice(0, limit)
@@ -687,6 +789,7 @@
     $("#home-upcoming-grid").innerHTML = upcomingMarkup(2);
   }
   function setCategory(category) {
+    clearEntering();
     state.category = category;
     $$("[data-category]").forEach((button) =>
       button.classList.toggle(
@@ -694,10 +797,14 @@
         button.dataset.category === category,
       ),
     );
-    renderGames();
+    renderLibrary();
     if (state.view !== "plays") setView("plays");
   }
-  function setView(view) {
+  function setView(view, options = {}) {
+    const prevView = state.view;
+    if (!options.fromSearch) {
+      state.searchReturnView = null;
+    }
     state.view = view;
     $$(".dg-view").forEach((panel) =>
       panel.classList.toggle("is-active", panel.id === "view-" + view),
@@ -705,30 +812,44 @@
     $$("[data-view]").forEach((button) =>
       button.classList.toggle("is-active", button.dataset.view === view),
     );
-    $("#page-title").textContent =
-      view === "home"
-        ? "Home"
-        : view === "plays"
-          ? "Games"
-          : view === "favorites"
-            ? "Saved"
-            : "Upcoming";
+    $("#page-title").textContent = viewLabel(view);
     window.scrollTo({ top: 0, behavior: "instant" });
     if (view === "favorites") renderFavorites();
+    updateSearchBackButton();
+    if (!options.fromSearch && view !== prevView) {
+      triggerEntering(view);
+    } else if (options.fromSearch) {
+      clearEntering();
+    }
   }
   function toggleFavorite(id, event) {
     event?.stopPropagation();
+    clearEntering();
     state.favorites = isFavorite(id)
       ? state.favorites.filter((value) => value !== id)
       : [id, ...state.favorites];
     saveFavorites();
-    renderGames();
-    renderFavorites();
-    $(
-      '[data-game-id="' + id + '"] .dg-save-btn',
-      $("#view-" + state.view),
-    )?.focus({ preventScroll: true });
-    toast(isFavorite(id) ? "Saved" : "Removed");
+    const saved = isFavorite(id);
+    const game = gameById(id);
+    const label = (saved ? "Remove saved " : "Save ") + (game ? game.title : "");
+    $$('[data-game-id="' + id + '"] .dg-save-btn').forEach((btn) => {
+      btn.classList.toggle("is-on", saved);
+      btn.setAttribute("aria-pressed", String(saved));
+      btn.setAttribute("aria-label", label);
+    });
+    $("#saved-count").textContent = state.favorites.length;
+    $("#favorites-count").textContent = state.favorites.length + " saved";
+    if (state.view === "favorites" && !saved) {
+      const favGrid = $("#favorites-grid");
+      favGrid.querySelector('[data-game-id="' + id + '"]')?.remove();
+      if (!state.favorites.length) {
+        favGrid.innerHTML = emptyState(
+          "Nothing saved",
+          "Tap the star on any game to keep it here.",
+        );
+      }
+    }
+    toast(saved ? "Saved" : "Removed");
   }
   function openGame(id) {
     const game = gameById(id);
@@ -768,7 +889,8 @@
       state.lastFocus.focus({ preventScroll: true });
     state.lastFocus = null;
     state.modalGame = null;
-    renderGames();
+    clearEntering();
+    renderRecentGrid();
   }
   function reloadGame() {
     const frame = $("#game-iframe"),
@@ -785,25 +907,37 @@
     else document.exitFullscreen?.().catch(() => {});
   }
   function bindSearch() {
-    const input = $("#search-input"),
-      shell = $("#search-shell");
-    $("#search-toggle").addEventListener("click", () => {
-      const open = shell.classList.toggle("is-open");
-      $("#search-toggle").setAttribute("aria-expanded", String(open));
-      if (open) requestAnimationFrame(() => input.focus());
-    });
+    const input = $("#search-input");
     $("#search-clear").addEventListener("click", () => {
-      input.value = "";
-      state.search = "";
-      $("#search-clear").hidden = true;
-      renderGames();
-      input.focus();
+      clearSearch({ restoreView: true, focusInput: true });
+    });
+    $("#search-back-btn")?.addEventListener("click", () => {
+      clearSearch({ restoreView: true });
     });
     input.addEventListener("input", (event) => {
-      state.search = event.target.value.trim();
-      $("#search-clear").hidden = !state.search;
-      renderGames();
-      if (state.search && state.view !== "plays") setView("plays");
+      clearEntering();
+      const nextQuery = event.target.value.trim();
+      state.search = nextQuery;
+      $("#search-clear").hidden = !nextQuery;
+      if (nextQuery) {
+        if (state.view !== "plays") {
+          state.searchReturnView = state.view;
+          renderLibrary();
+          setView("plays", { fromSearch: true });
+        } else {
+          renderLibrary();
+          updateSearchBackButton();
+        }
+      } else {
+        const returnView = state.searchReturnView;
+        state.searchReturnView = null;
+        renderLibrary();
+        if (returnView && returnView !== state.view) {
+          setView(returnView, { fromSearch: true });
+        } else {
+          updateSearchBackButton();
+        }
+      }
     });
   }
   function bindNavigation() {
@@ -820,7 +954,6 @@
     document.addEventListener("keydown", (e) => {
       if (e.key === "/" && !/input|textarea/i.test(document.activeElement.tagName) && !state.modalGame) {
         e.preventDefault();
-        $("#search-shell").classList.add("is-open");
         $("#search-input").focus();
       }
     });
@@ -844,7 +977,9 @@
     });
     document.addEventListener("click", (event) => {
       if (event.target.closest("[data-clear-filters]")) {
+        clearEntering();
         state.search = "";
+        state.searchReturnView = null;
         state.category = "all";
         state.players = "all";
         $$("[data-players]").forEach((b) => b.classList.toggle("is-active", b.dataset.players === "all"));
@@ -856,7 +991,8 @@
             button.dataset.category === "all",
           ),
         );
-        renderGames();
+        updateSearchBackButton();
+        renderLibrary();
       }
     });
   }
@@ -895,9 +1031,12 @@
 
     if (event.key === "Escape") {
       if ($("#game-modal").classList.contains("is-open")) closeGame();
-      else if ($("#search-shell").classList.contains("is-open")) {
-        $("#search-shell").classList.remove("is-open");
-        $("#search-toggle").setAttribute("aria-expanded", "false");
+      else if (
+        document.activeElement === $("#search-input") &&
+        (state.search || $("#search-input").value)
+      ) {
+        event.preventDefault();
+        clearSearch({ restoreView: true });
       }
     }
   });
@@ -922,4 +1061,5 @@
   startRotation();
   const section = new URLSearchParams(location.search).get("section");
   if (section === "1p") setPlayers("1");
+  triggerEntering(state.view);
 })();

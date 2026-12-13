@@ -57,9 +57,6 @@
         <input id="search-input" type="search" autocomplete="off" inputmode="search" placeholder="Search games" aria-label="Search D'Games">
         <button id="search-clear" class="dg-search-clear" type="button" aria-label="Clear search" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m7 7 10 10M17 7 7 17"/></svg></button>
       </div>
-      <div class="dg-header-actions">
-        <button id="search-toggle" class="dg-icon-btn dg-mobile-search" type="button" aria-label="Search" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg></button>
-      </div>
     </header>
 
     <div id="content-scroll" class="dg-content" tabindex="-1">
@@ -109,6 +106,7 @@
       </section>
 
       <section id="view-plays" class="dg-view" aria-labelledby="games-heading">
+        <button id="search-back-btn" class="dg-back-btn" type="button" hidden>← Back to Home</button>
         <div class="dg-page-heading">
           <div><span class="dg-eyebrow">Library</span><h1 id="games-heading">All games</h1></div>
           <span id="result-count" class="dg-result-count">11 games</span>
