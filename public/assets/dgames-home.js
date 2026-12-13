@@ -413,6 +413,10 @@
   const ICONS = {
     star: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m12 4 2.6 5.3 5.9.9-4.3 4.2 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.2 5.9-.9L12 4Z"/></svg>',
     play: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="m9 6 9 6-9 6z"/></svg>',
+    playOutline:
+      '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m8 6 10 6-10 6Z"/></svg>',
+    pause:
+      '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 6v12M15 6v12"/></svg>',
     arrow:
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 12h13M13 6l6 6-6 6"/></svg>',
     close:
@@ -421,12 +425,19 @@
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 4H4v4M16 4h4v4M20 16v4h-4M4 16v4h4"/></svg>',
   };
   const icon = (name) => ICONS[name] || "";
+  function dailyGame() {
+    if (!GAMES.length) return null;
+    const now = new Date();
+    const dayOfYear = Math.floor((now - new Date(now.getFullYear(), 0, 0)) / (1000 * 60 * 60 * 24));
+    return GAMES[dayOfYear % GAMES.length];
+  }
+  const initialDaily = dailyGame();
   const state = {
     view: "home",
     category: "all",
     players: "all",
     search: "",
-    featuredIndex: 0,
+    featuredIndex: initialDaily ? Math.max(0, GAMES.indexOf(initialDaily)) : 0,
     recent: readRecent(),
     favorites: readFavorites(),
     modalGame: null,
@@ -464,12 +475,6 @@
     el.classList.add("is-visible");
     clearTimeout(toast.timer);
     toast.timer = setTimeout(() => el.classList.remove("is-visible"), 1500);
-  }
-  function dailyGame() {
-    if (!GAMES.length) return null;
-    const now = new Date();
-    const dayOfYear = Math.floor((now - new Date(now.getFullYear(), 0, 0)) / (1000 * 60 * 60 * 24));
-    return GAMES[dayOfYear % GAMES.length];
   }
   function filteredGames() {
     const query = state.search.toLowerCase();
@@ -601,39 +606,82 @@
         );
     wireCards($("#favorites-grid"));
   }
+  let rotationTimer = null;
+  const rotationState = {
+    userPaused: matchMedia("(prefers-reduced-motion: reduce)").matches,
+    hoverPaused: false,
+    focusPaused: false,
+    touchPaused: false,
+  };
+  function isRotationPaused() {
+    return (
+      rotationState.userPaused ||
+      rotationState.hoverPaused ||
+      rotationState.focusPaused ||
+      rotationState.touchPaused
+    );
+  }
+  function syncPauseButton() {
+    const btn = $("#featured-pause");
+    if (!btn) return;
+    btn.setAttribute("aria-pressed", String(rotationState.userPaused));
+    btn.setAttribute(
+      "aria-label",
+      rotationState.userPaused ? "Resume featured rotation" : "Pause featured rotation",
+    );
+    btn.innerHTML = rotationState.userPaused ? icon("playOutline") : icon("pause");
+  }
   function renderFeatured() {
-    const game = GAMES[state.featuredIndex % GAMES.length];
+    if (!GAMES.length) return;
+    state.featuredIndex = ((state.featuredIndex % GAMES.length) + GAMES.length) % GAMES.length;
+    const game = GAMES[state.featuredIndex];
     const art = $(".dg-featured-art"), copy = $(".dg-featured-copy");
-    const apply = () => {
-      $("#featured-image").src = game.img;
-      $("#featured-image").alt = game.title + " artwork";
-      $("#featured-title").textContent = game.title;
-      $("#featured-desc").textContent = game.desc;
-      $("#featured-genre").textContent = game.genre + " \u2022 " + (playersOf(game) === "1" ? "1 player" : "Multiplayer");
-      $("#featured-time").textContent = game.time;
-      $("#featured-tag").textContent = game.mini ? "Mini" : game.tag;
-      $("#featured-play").dataset.gameId = game.id;
-      art.classList.remove("is-swap");
-      copy.classList.remove("is-swap");
-    };
+    $("#featured-image").src = game.img;
+    $("#featured-image").alt = game.title + " artwork";
+    $("#featured-title").textContent = game.title;
+    $("#featured-desc").textContent = game.desc;
+    $("#featured-genre").textContent = game.genre + " \u2022 " + (playersOf(game) === "1" ? "1 player" : "Multiplayer");
+    $("#featured-time").textContent = game.time;
+    $("#featured-tag").textContent = game.mini ? "Mini" : game.tag;
+    $("#featured-play").dataset.gameId = game.id;
+    const counter = $("#featured-counter");
+    if (counter) counter.textContent = (state.featuredIndex + 1) + " / " + GAMES.length;
     if (renderFeatured.started) {
-      art.classList.add("is-swap");
-      copy.classList.add("is-swap");
-      setTimeout(apply, 180);
-    } else apply();
+      art.classList.remove("is-entering");
+      copy.classList.remove("is-entering");
+      void art.offsetWidth;
+      art.classList.add("is-entering");
+      copy.classList.add("is-entering");
+    }
     renderFeatured.started = true;
   }
-  function startRotation() {
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    let paused = false;
-    const f = $(".dg-featured");
-    f.addEventListener("pointerenter", () => (paused = true));
-    f.addEventListener("pointerleave", () => (paused = false));
-    setInterval(() => {
-      if (paused || state.view !== "home" || state.modalGame || document.hidden) return;
+  function resetRotationTimer() {
+    clearInterval(rotationTimer);
+    if (!GAMES.length) return;
+    rotationTimer = setInterval(() => {
+      if (isRotationPaused() || state.view !== "home" || state.modalGame || document.hidden) return;
       state.featuredIndex = (state.featuredIndex + 1) % GAMES.length;
       renderFeatured();
     }, 6500);
+  }
+  function stepFeatured(delta) {
+    if (!GAMES.length) return;
+    state.featuredIndex = ((state.featuredIndex + delta) % GAMES.length + GAMES.length) % GAMES.length;
+    renderFeatured();
+    resetRotationTimer();
+  }
+  function startRotation() {
+    const f = $(".dg-featured");
+    syncPauseButton();
+    if (!f || !GAMES.length) return;
+    f.addEventListener("pointerenter", () => (rotationState.hoverPaused = true));
+    f.addEventListener("pointerleave", () => (rotationState.hoverPaused = false));
+    f.addEventListener("focusin", () => (rotationState.focusPaused = true));
+    f.addEventListener("focusout", (event) => {
+      if (!f.contains(event.relatedTarget)) rotationState.focusPaused = false;
+    });
+    f.addEventListener("touchstart", () => (rotationState.touchPaused = true), { passive: true });
+    resetRotationTimer();
   }
   function setPlayers(value) {
     state.players = value;
@@ -836,6 +884,14 @@
     $("#featured-play").addEventListener("click", () =>
       openGame($("#featured-play").dataset.gameId),
     );
+    $("#featured-prev")?.addEventListener("click", () => stepFeatured(-1));
+    $("#featured-next")?.addEventListener("click", () => stepFeatured(1));
+    $("#featured-pause")?.addEventListener("click", () => {
+      rotationState.userPaused = !rotationState.userPaused;
+      if (!rotationState.userPaused) rotationState.touchPaused = false;
+      syncPauseButton();
+      resetRotationTimer();
+    });
     $("#modal-close").addEventListener("click", closeGame);
     $("#modal-reload").addEventListener("click", reloadGame);
     $("#modal-fullscreen").addEventListener("click", toggleFullscreen);

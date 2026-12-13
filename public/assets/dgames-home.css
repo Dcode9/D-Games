@@ -322,6 +322,56 @@ a {
   font-size: 12px;
   font-weight: 650;
 }
+.dg-featured-controls {
+  margin-top: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.dg-featured-ctrl {
+  display: inline-grid;
+  place-items: center;
+  min-width: 38px;
+  min-height: 38px;
+  padding: 0;
+  border: 1px solid #a3b38b;
+  border-radius: 11px;
+  background: rgba(255, 253, 248, 0.35);
+  color: var(--text);
+  transition: background 0.15s, border-color 0.15s, transform 0.15s;
+}
+.dg-featured-ctrl svg {
+  width: 17px;
+  height: 17px;
+}
+.dg-featured-ctrl:hover {
+  background: rgba(255, 253, 248, 0.75);
+  border-color: #7d8f66;
+}
+.dg-featured-ctrl:active {
+  transform: scale(0.96);
+}
+.dg-featured-ctrl[aria-pressed="true"] {
+  background: var(--text);
+  border-color: var(--text);
+  color: #fffcec;
+}
+.dg-featured-ctrl[aria-pressed="true"]:hover {
+  background: #47573a;
+  border-color: #47573a;
+  color: #fffcec;
+}
+.dg-featured-ctrl:focus-visible {
+  outline: 3px solid #7253b1;
+  outline-offset: 3px;
+}
+.dg-featured-counter {
+  margin-left: 6px;
+  font-size: 12px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  color: #5b664e;
+}
 .dg-section {
   margin-top: 35px;
 }
@@ -766,6 +816,15 @@ a {
   }
   .dg-featured-actions {
     margin-top: 18px;
+    flex-wrap: wrap;
+  }
+  .dg-featured-controls {
+    margin-top: 14px;
+    gap: 10px;
+  }
+  .dg-featured-ctrl {
+    min-width: 44px;
+    min-height: 44px;
   }
   .dg-game-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -885,8 +944,9 @@ a {
 .dg-game-card{animation:dg-rise .45s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*35ms);transition:transform .16s}
 .dg-game-card:hover{transform:translateY(-4px) rotate(-.4deg)}
 .dg-game-card:active{transform:translateY(1px) scale(.985)}
-.dg-featured-art,.dg-featured-copy{transition:opacity .18s,transform .18s}
-.dg-featured-art.is-swap{opacity:0;transform:scale(.97)}
-.dg-featured-copy.is-swap{opacity:0;transform:translateX(8px)}
+.dg-featured-art.is-entering{animation:dg-featured-art-in .24s cubic-bezier(.2,.8,.2,1)}
+.dg-featured-copy.is-entering{animation:dg-featured-copy-in .24s cubic-bezier(.2,.8,.2,1)}
+@keyframes dg-featured-art-in{from{opacity:.72;transform:scale(.985)}to{opacity:1;transform:none}}
+@keyframes dg-featured-copy-in{from{opacity:.72;transform:translateX(6px)}to{opacity:1;transform:none}}
 @keyframes dg-rise{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.dg-game-card,.dg-featured-art,.dg-featured-copy{animation:none;transition:none}}

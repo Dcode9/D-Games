@@ -32,6 +32,185 @@ const server = http.createServer((req, res) => {
     executablePath: process.env.CHROME_BIN || "/usr/bin/google-chrome",
     args: ["--no-sandbox"],
   });
+  const homeJs = fs.readFileSync(
+    path.join(root, "assets/dgames-home.js"),
+    "utf8",
+  );
+  const gamesMatch = homeJs.match(/const GAMES = (\[[\s\S]*?\n  \]);/);
+  assert.ok(gamesMatch, "Could not parse GAMES array from dgames-home.js");
+  const games = Function("return " + gamesMatch[1])();
+
+  async function verifyHeroCarousel(browser) {
+    const heroPage = await browser.newPage({
+      viewport: { width: 1280, height: 800 },
+    });
+    const heroErrors = [];
+    heroPage.on("pageerror", (e) => heroErrors.push(e.message + " " + e.stack));
+    await heroPage.clock.install();
+    await heroPage.goto("http://localhost:8123");
+
+    const now = new Date(await heroPage.evaluate(() => Date.now()));
+    const dayOfYear = Math.floor(
+      (now - new Date(now.getFullYear(), 0, 0)) / (1000 * 60 * 60 * 24),
+    );
+    const dailyIndex = dayOfYear % games.length;
+    const expectedDaily = games[dailyIndex];
+
+    const hero = heroPage.locator(".dg-featured");
+    assert.equal(await hero.getAttribute("role"), "region");
+    assert.equal(await hero.getAttribute("aria-roledescription"), "carousel");
+    assert.equal(await hero.getAttribute("aria-label"), "Featured games");
+    assert.equal(
+      await heroPage.locator("#featured-title").innerText(),
+      expectedDaily.title,
+    );
+    assert.equal(
+      await heroPage.locator("#featured-play").getAttribute("data-game-id"),
+      expectedDaily.id,
+    );
+    assert.equal(
+      await heroPage.locator("#featured-counter").innerText(),
+      `${dailyIndex + 1} / ${games.length}`,
+    );
+
+    const nextIndex = (dailyIndex + 1) % games.length;
+    const afterNext = await heroPage.evaluate(() => {
+      document.querySelector("#featured-next").click();
+      return {
+        title: document.querySelector("#featured-title").textContent,
+        gameId: document.querySelector("#featured-play").dataset.gameId,
+        counter: document.querySelector("#featured-counter").textContent,
+      };
+    });
+    assert.equal(afterNext.title, games[nextIndex].title);
+    assert.equal(afterNext.gameId, games[nextIndex].id);
+    assert.equal(afterNext.counter, `${nextIndex + 1} / ${games.length}`);
+
+    const afterPrev = await heroPage.evaluate(() => {
+      document.querySelector("#featured-prev").click();
+      return {
+        title: document.querySelector("#featured-title").textContent,
+        gameId: document.querySelector("#featured-play").dataset.gameId,
+        counter: document.querySelector("#featured-counter").textContent,
+      };
+    });
+    assert.equal(afterPrev.title, expectedDaily.title);
+    assert.equal(afterPrev.gameId, expectedDaily.id);
+    assert.equal(afterPrev.counter, `${dailyIndex + 1} / ${games.length}`);
+
+    // Clicking Prev from index 0 wraps safely to the last game
+    for (let step = 0; step < dailyIndex + 1; step++) {
+      await heroPage.evaluate(() =>
+        document.querySelector("#featured-prev").click(),
+      );
+    }
+    assert.equal(
+      await heroPage.locator("#featured-title").innerText(),
+      games[games.length - 1].title,
+    );
+    assert.equal(
+      await heroPage.locator("#featured-counter").innerText(),
+      `${games.length} / ${games.length}`,
+    );
+
+    // Move focus out of hero, verify auto-rotation advances after 6500ms
+    await heroPage.evaluate(() => document.querySelector("#search-input").focus());
+    const beforeAuto = await heroPage.locator("#featured-title").innerText();
+    await heroPage.clock.runFor(6600);
+    const afterAuto = await heroPage.locator("#featured-title").innerText();
+    assert.notEqual(afterAuto, beforeAuto);
+
+    // Pause button stops auto-rotation
+    await heroPage.locator("#featured-pause").click();
+    assert.equal(
+      await heroPage.locator("#featured-pause").getAttribute("aria-pressed"),
+      "true",
+    );
+    await heroPage.evaluate(() => document.querySelector("#search-input").focus());
+    const pausedTitle = await heroPage.locator("#featured-title").innerText();
+    await heroPage.clock.runFor(13000);
+    assert.equal(
+      await heroPage.locator("#featured-title").innerText(),
+      pausedTitle,
+    );
+
+    // Resume via Pause button and move pointer off hero
+    await heroPage.locator("#featured-pause").click();
+    await heroPage.locator("#search-input").hover();
+    assert.equal(
+      await heroPage.locator("#featured-pause").getAttribute("aria-pressed"),
+      "false",
+    );
+
+    // focusin inside .dg-featured stops auto-rotation; focusout resumes
+    await heroPage.evaluate(() =>
+      document.querySelector("#featured-play").focus(),
+    );
+    const focusTitle = await heroPage.locator("#featured-title").innerText();
+    await heroPage.clock.runFor(13000);
+    assert.equal(
+      await heroPage.locator("#featured-title").innerText(),
+      focusTitle,
+    );
+    await heroPage.evaluate(() => document.querySelector("#search-input").focus());
+    await heroPage.clock.runFor(6600);
+    assert.notEqual(
+      await heroPage.locator("#featured-title").innerText(),
+      focusTitle,
+    );
+
+    // touchstart inside .dg-featured pauses auto-rotation
+    const touchTitle = await heroPage.locator("#featured-title").innerText();
+    await heroPage.evaluate(() => {
+      document
+        .querySelector(".dg-featured")
+        .dispatchEvent(new Event("touchstart", { bubbles: true }));
+    });
+    await heroPage.clock.runFor(13000);
+    assert.equal(
+      await heroPage.locator("#featured-title").innerText(),
+      touchTitle,
+    );
+
+    assert.equal(heroErrors.length, 0);
+    await heroPage.close();
+
+    // prefers-reduced-motion: reduce starts paused while Prev/Next still work
+    const reducedContext = await browser.newContext({
+      viewport: { width: 1280, height: 800 },
+      reducedMotion: "reduce",
+    });
+    const reducedPage = await reducedContext.newPage();
+    await reducedPage.clock.install();
+    await reducedPage.goto("http://localhost:8123");
+    assert.equal(
+      await reducedPage.locator("#featured-pause").getAttribute("aria-pressed"),
+      "true",
+    );
+    const reducedInitial = await reducedPage
+      .locator("#featured-title")
+      .innerText();
+    await reducedPage.clock.runFor(13000);
+    assert.equal(
+      await reducedPage.locator("#featured-title").innerText(),
+      reducedInitial,
+    );
+    await reducedPage.locator("#featured-next").click();
+    assert.notEqual(
+      await reducedPage.locator("#featured-title").innerText(),
+      reducedInitial,
+    );
+    await reducedContext.close();
+  }
+
+  await verifyHeroCarousel(b);
+  console.log("PASS: hero carousel (dailyGame, sync Prev/Next, Pause, focusin/focusout, touchstart, reduced-motion)");
+  if (process.env.HERO_ONLY === "1") {
+    await b.close();
+    server.close();
+    return;
+  }
+
   let page = await b.newPage({ viewport: { width: 1280, height: 900 } });
   let errors = [];
   page.on("pageerror", (e) => errors.push(e.message + " " + e.stack));
