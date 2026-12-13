@@ -67,7 +67,7 @@
     <div id="ui">
         <h3>Semantic Material Synthesizer</h3>
         <p>Type a material or description for the crate (e.g. "A dying star", "Flubber", "Wet ice")</p>
-        <input type="text" id="descInput" placeholder="e.g. A dense cube of pure lead..." autocomplete="off"/>
+        <input type="text" id="descInput" maxlength="200" placeholder="e.g. A dense cube of pure lead..." autocomplete="off"/>
         <button id="applyBtn">Apply & Drop</button>
         <div id="msg"></div>
         <div class="stats">
@@ -290,6 +290,10 @@
         const input = document.getElementById('descInput');
         const msg = document.getElementById('msg');
 
+        const physicsCache = new Map();
+        const CLIENT_CACHE_LIMIT = 256;
+        const REQUEST_TIMEOUT_MS = 10000;
+
         btn.addEventListener('click', async () => {
             const label = input.value.trim();
             if(!label) return;
@@ -299,14 +303,40 @@
             btn.disabled = true;
 
             try {
-                const res = await fetch('/api/physics', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ label })
-                });
-                const data = await res.json();
-                
-                if (data.error) throw new Error(data.error);
+                const cacheKey = label.toLowerCase();
+                let data = physicsCache.get(cacheKey);
+                if (data) {
+                    physicsCache.delete(cacheKey);
+                    physicsCache.set(cacheKey, data);
+                } else {
+                    const controller = new AbortController();
+                    const timeoutId = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+                    try {
+                        const res = await fetch('/api/physics', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ label }),
+                            signal: controller.signal
+                        });
+                        const payload = await res.json().catch(() => ({}));
+                        if (!res.ok) {
+                            throw new Error(payload.error || `Request failed (${res.status})`);
+                        }
+                        if (payload.error) {
+                            throw new Error(payload.error);
+                        }
+                        if (typeof payload.mass !== 'number' || typeof payload.bounciness !== 'number' || typeof payload.friction !== 'number') {
+                            throw new Error("Invalid physics response.");
+                        }
+                        data = payload;
+                        if (physicsCache.size >= CLIENT_CACHE_LIMIT) {
+                            physicsCache.delete(physicsCache.keys().next().value);
+                        }
+                        physicsCache.set(cacheKey, data);
+                    } finally {
+                        clearTimeout(timeoutId);
+                    }
+                }
 
                 document.getElementById('s-mass').innerText = data.mass.toFixed(1);
                 document.getElementById('s-bounce').innerText = data.bounciness.toFixed(1);
@@ -350,11 +380,13 @@
                 msg.style.color = "#0ff";
 
             } catch (err) {
-                msg.innerText = "Error linking to TypeSafe model: " + err.message;
+                msg.innerText = err && err.name === 'AbortError'
+                    ? "Request timed out. Please try again."
+                    : "Error linking to TypeSafe model: " + (err && err.message ? err.message : "Unknown error");
                 msg.style.color = "#f00";
+            } finally {
+                btn.disabled = false;
             }
-
-            btn.disabled = false;
         });
 
         window.addEventListener('resize', () => {
