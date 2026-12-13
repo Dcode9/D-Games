@@ -26,6 +26,212 @@ const server = http.createServer((req, res) => {
   );
   res.end(fs.readFileSync(p));
 });
+async function runA11yChecks(page) {
+  await page.goto("http://localhost:8123");
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+
+  // 1. Initial ARIA attributes on nav, filters, groups, and live regions
+  const initialAria = await page.evaluate(() => {
+    const homeNavs = Array.from(document.querySelectorAll('[data-view="home"]'));
+    const otherNavs = Array.from(document.querySelectorAll('[data-view]:not([data-view="home"])'));
+    const allFilters = Array.from(document.querySelectorAll('[data-category="all"], [data-players="all"]'));
+    const otherFilters = Array.from(
+      document.querySelectorAll('[data-category]:not([data-category="all"]), [data-players]:not([data-players="all"])'),
+    );
+    const mobileGroups = Array.from(document.querySelectorAll(".dg-mobile-filters"));
+    const resultCount = document.querySelector("#result-count");
+    const favCount = document.querySelector("#favorites-count");
+    return {
+      homeCurrent: homeNavs.map((el) => el.getAttribute("aria-current")),
+      otherCurrent: otherNavs.map((el) => el.getAttribute("aria-current")),
+      totalFilterCount: allFilters.length + otherFilters.length,
+      allPressed: allFilters.map((el) => el.getAttribute("aria-pressed")),
+      otherPressed: otherFilters.map((el) => el.getAttribute("aria-pressed")),
+      groupRoles: mobileGroups.map((el) => el.getAttribute("role")),
+      resultLive: [resultCount.getAttribute("aria-live"), resultCount.getAttribute("aria-atomic")],
+      favLive: [favCount.getAttribute("aria-live"), favCount.getAttribute("aria-atomic")],
+    };
+  });
+  assert.deepEqual(initialAria.homeCurrent, ["page", "page"]);
+  assert.ok(initialAria.otherCurrent.every((v) => v === null));
+  assert.equal(initialAria.totalFilterCount, 16);
+  assert.ok(initialAria.allPressed.every((v) => v === "true"));
+  assert.ok(initialAria.otherPressed.every((v) => v === "false"));
+  assert.deepEqual(initialAria.groupRoles, ["group", "group"]);
+  assert.deepEqual(initialAria.resultLive, ["polite", "true"]);
+  assert.deepEqual(initialAria.favLive, ["polite", "true"]);
+
+  // 2. ARIA updates on view switch, filter changes, empty state, and clear filters
+  await page.locator('.dg-sidebar [data-view="plays"]').click();
+  const playsNavCurrent = await page.evaluate(() => ({
+    plays: Array.from(document.querySelectorAll('[data-view="plays"]')).map((el) => el.getAttribute("aria-current")),
+    home: Array.from(document.querySelectorAll('[data-view="home"]')).map((el) => el.getAttribute("aria-current")),
+  }));
+  assert.deepEqual(playsNavCurrent.plays, ["page", "page"]);
+  assert.deepEqual(playsNavCurrent.home, [null, null]);
+
+  await page.locator('.dg-sidebar [data-category="puzzle"]').click();
+  await page.locator('.dg-sidebar [data-players="1"]').click();
+  const activeFilterAria = await page.evaluate(() => ({
+    puzzle: Array.from(document.querySelectorAll('[data-category="puzzle"]')).map((el) => el.getAttribute("aria-pressed")),
+    catAll: Array.from(document.querySelectorAll('[data-category="all"]')).map((el) => el.getAttribute("aria-pressed")),
+    p1: Array.from(document.querySelectorAll('[data-players="1"]')).map((el) => el.getAttribute("aria-pressed")),
+    pAll: Array.from(document.querySelectorAll('[data-players="all"]')).map((el) => el.getAttribute("aria-pressed")),
+  }));
+  assert.deepEqual(activeFilterAria.puzzle, ["true", "true"]);
+  assert.deepEqual(activeFilterAria.catAll, ["false", "false"]);
+  assert.deepEqual(activeFilterAria.p1, ["true", "true"]);
+  assert.deepEqual(activeFilterAria.pAll, ["false", "false"]);
+
+  await page.getByRole("searchbox").fill("no-such-game");
+  const emptyAttrs = await page.evaluate(() => {
+    const el = document.querySelector("#all-games-grid .dg-empty");
+    return [el?.getAttribute("role"), el?.getAttribute("aria-live")];
+  });
+  assert.deepEqual(emptyAttrs, ["status", "polite"]);
+
+  await page.getByRole("button", { name: "Clear filters" }).click();
+  const resetFilterAria = await page.evaluate(() => ({
+    catAll: Array.from(document.querySelectorAll('[data-category="all"]')).map((el) => el.getAttribute("aria-pressed")),
+    puzzle: Array.from(document.querySelectorAll('[data-category="puzzle"]')).map((el) => el.getAttribute("aria-pressed")),
+    pAll: Array.from(document.querySelectorAll('[data-players="all"]')).map((el) => el.getAttribute("aria-pressed")),
+    p1: Array.from(document.querySelectorAll('[data-players="1"]')).map((el) => el.getAttribute("aria-pressed")),
+  }));
+  assert.deepEqual(resetFilterAria.catAll, ["true", "true"]);
+  assert.deepEqual(resetFilterAria.puzzle, ["false", "false"]);
+  assert.deepEqual(resetFilterAria.pAll, ["true", "true"]);
+  assert.deepEqual(resetFilterAria.p1, ["false", "false"]);
+
+  // 3. Modal close focus restoration (non-recent grid card, recent grid card, and #featured-play)
+  await page.locator('.dg-sidebar [data-view="home"]').click();
+  const soloGameId = await page.evaluate(() => {
+    const btn = document.querySelector("#home-solo-grid .dg-game-launch");
+    btn.__dgFocusMarker = true;
+    btn.focus();
+    return btn.closest(".dg-game-card").dataset.gameId;
+  });
+  await page.locator("#home-solo-grid .dg-game-launch").first().click();
+  await page.locator("#game-modal.is-open").waitFor();
+  await page.keyboard.press("Escape");
+  await page.locator("#game-modal").waitFor({ state: "hidden" });
+  const afterSoloClose = await page.evaluate(() => ({
+    sameNode: Boolean(document.activeElement?.__dgFocusMarker),
+    connected: Boolean(document.activeElement?.isConnected),
+    gameId: document.activeElement?.closest(".dg-game-card")?.dataset.gameId || null,
+  }));
+  assert.equal(afterSoloClose.sameNode, true);
+  assert.equal(afterSoloClose.connected, true);
+  assert.equal(afterSoloClose.gameId, soloGameId);
+
+  // Launch from #home-recent-grid (which re-renders on close) and verify focus restores to card
+  await page.locator("#home-recent-grid .dg-game-launch").first().focus();
+  await page.locator("#home-recent-grid .dg-game-launch").first().click();
+  await page.locator("#game-modal.is-open").waitFor();
+  await page.locator("#modal-close").click();
+  await page.locator("#game-modal").waitFor({ state: "hidden" });
+  const afterRecentClose = await page.evaluate(() => ({
+    isLaunch: document.activeElement?.classList.contains("dg-game-launch") || false,
+    gameId: document.activeElement?.closest(".dg-game-card")?.dataset.gameId || null,
+  }));
+  assert.equal(afterRecentClose.isLaunch, true);
+  assert.equal(afterRecentClose.gameId, soloGameId);
+
+  // Launch from #featured-play and verify focus restores to #featured-play
+  await page.locator("#featured-play").focus();
+  await page.locator("#featured-play").click();
+  await page.locator("#game-modal.is-open").waitFor();
+  await page.keyboard.press("Escape");
+  await page.locator("#game-modal").waitFor({ state: "hidden" });
+  assert.equal(await page.evaluate(() => document.activeElement?.id), "featured-play");
+
+  // 4. Modal + iframe Tab and Shift+Tab focus trap
+  await page.locator("#home-solo-grid .dg-game-launch").first().click();
+  await page.locator("#game-modal.is-open").waitFor();
+  await page.locator("#player-status").waitFor({ state: "hidden" });
+
+  // Shift+Tab from #modal-close enters #game-iframe (last focusable element)
+  await page.locator("#modal-close").focus();
+  await page.keyboard.press("Shift+Tab");
+  assert.equal(await page.evaluate(() => document.activeElement?.id), "game-iframe");
+
+  // Forward Tab from last focusable inside #game-iframe wraps to #modal-close
+  await page.keyboard.press("Tab");
+  assert.equal(await page.evaluate(() => document.activeElement?.id), "modal-close");
+
+  // Forward Tab cycles #modal-close -> #modal-reload -> #modal-fullscreen -> #game-iframe
+  await page.keyboard.press("Tab");
+  assert.equal(await page.evaluate(() => document.activeElement?.id), "modal-reload");
+  await page.keyboard.press("Tab");
+  assert.equal(await page.evaluate(() => document.activeElement?.id), "modal-fullscreen");
+  await page.keyboard.press("Tab");
+  assert.equal(await page.evaluate(() => document.activeElement?.id), "game-iframe");
+
+  // Shift+Tab from first focusable inside #game-iframe wraps back to #modal-fullscreen
+  await page.keyboard.press("Shift+Tab");
+  assert.equal(await page.evaluate(() => document.activeElement?.id), "modal-fullscreen");
+
+  // Edge case: iframe with no focusable controls still traps Tab cleanly
+  await page.evaluate(() => {
+    const doc = document.querySelector("#game-iframe").contentDocument;
+    doc.body.innerHTML = "<canvas></canvas>";
+  });
+  await page.keyboard.press("Tab");
+  assert.equal(await page.evaluate(() => document.activeElement?.id), "game-iframe");
+  await page.keyboard.press("Tab");
+  assert.equal(await page.evaluate(() => document.activeElement?.id), "modal-close");
+
+  await page.keyboard.press("Escape");
+  await page.locator("#game-modal").waitFor({ state: "hidden" });
+
+  // 5. In-place save update & focus preservation when unsaving in Saved view
+  const firstSavePreserved = await page.evaluate(() => {
+    const btn = document.querySelector("#home-solo-grid .dg-save-btn");
+    btn.__dgSaveMarker = true;
+    btn.focus();
+    btn.click();
+    return {
+      sameNode: Boolean(document.activeElement?.__dgSaveMarker),
+      pressed: btn.getAttribute("aria-pressed"),
+      isOn: btn.classList.contains("is-on"),
+    };
+  });
+  assert.equal(firstSavePreserved.sameNode, true);
+  assert.equal(firstSavePreserved.pressed, "true");
+  assert.equal(firstSavePreserved.isOn, true);
+
+  // Save a second game and switch to Saved view
+  await page.locator("#home-solo-grid .dg-save-btn").nth(1).click();
+  await page.locator('.dg-sidebar [data-view="favorites"]').click();
+  assert.equal(await page.locator("#favorites-grid .dg-game-card").count(), 2);
+
+  // Unsave first card -> focus moves to the remaining card's .dg-save-btn
+  const secondCardId = await page.locator("#favorites-grid .dg-game-card").nth(1).getAttribute("data-game-id");
+  await page.locator("#favorites-grid .dg-save-btn").first().click();
+  assert.equal(await page.locator("#favorites-grid .dg-game-card").count(), 1);
+  const afterFirstUnsave = await page.evaluate(() => ({
+    isSaveBtn: document.activeElement?.classList.contains("dg-save-btn") || false,
+    gameId: document.activeElement?.closest(".dg-game-card")?.dataset.gameId || null,
+  }));
+  assert.equal(afterFirstUnsave.isSaveBtn, true);
+  assert.equal(afterFirstUnsave.gameId, secondCardId);
+
+  // Unsave final remaining card -> focus moves to #favorites-heading
+  await page.locator("#favorites-grid .dg-save-btn").first().click();
+  assert.equal(await page.locator("#favorites-grid .dg-game-card").count(), 0);
+  const afterLastUnsave = await page.evaluate(() => {
+    const empty = document.querySelector("#favorites-grid .dg-empty");
+    return {
+      activeId: document.activeElement?.id || null,
+      emptyRole: empty?.getAttribute("role"),
+      emptyLive: empty?.getAttribute("aria-live"),
+    };
+  });
+  assert.equal(afterLastUnsave.activeId, "favorites-heading");
+  assert.equal(afterLastUnsave.emptyRole, "status");
+  assert.equal(afterLastUnsave.emptyLive, "polite");
+}
+
 (async () => {
   await new Promise((r) => server.listen(8123, r));
   const b = await chromium.launch({
@@ -35,6 +241,15 @@ const server = http.createServer((req, res) => {
   let page = await b.newPage({ viewport: { width: 1280, height: 900 } });
   let errors = [];
   page.on("pageerror", (e) => errors.push(e.message + " " + e.stack));
+  await runA11yChecks(page);
+  assert.equal(errors.length, 0);
+  if (process.argv.includes("--a11y")) {
+    console.log("PASS: keyboard focus restoration, modal+iframe Tab trap, unsave focus, ARIA states");
+    await b.close();
+    server.close();
+    return;
+  }
+  await page.evaluate(() => localStorage.clear());
   await page.goto("http://localhost:8123");
   await page
     .getByRole("button", { name: "See all", exact: false })

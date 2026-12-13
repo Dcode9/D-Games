@@ -18,7 +18,7 @@
       <span class="dg-brand-word">D'Games</span>
     </a>
     <nav class="dg-sidebar-nav">
-      <button type="button" class="dg-nav-item is-active" data-view="home"><span class="dg-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m3 10 9-7 9 7"/><path d="M5 9.5V21h14V9.5"/><path d="M9 21v-7h6v7"/></svg></span><span>Home</span></button>
+      <button type="button" class="dg-nav-item is-active" data-view="home" aria-current="page"><span class="dg-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m3 10 9-7 9 7"/><path d="M5 9.5V21h14V9.5"/><path d="M9 21v-7h6v7"/></svg></span><span>Home</span></button>
       <button type="button" class="dg-nav-item" data-view="plays"><span class="dg-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></svg></span><span>Games</span><span class="dg-count" id="plays-count">11</span></button>
       <button type="button" class="dg-nav-item" data-view="upcoming"><span class="dg-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg></span><span>Upcoming</span></button>
       <button type="button" class="dg-nav-item" data-view="favorites"><span class="dg-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m12 4 2.6 5.3 5.9.9-4.3 4.2 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.2 5.9-.9L12 4Z"/></svg></span><span>Saved</span><span class="dg-count" id="saved-count">0</span></button>
@@ -27,19 +27,19 @@
     <div class="dg-filter-block">
       <p class="dg-sidebar-label">Genres</p>
       <div class="dg-sidebar-filters">
-        <button type="button" class="dg-filter is-active" data-category="all">All games</button>
-        <button type="button" class="dg-filter" data-category="arcade">Arcade</button>
-        <button type="button" class="dg-filter" data-category="puzzle">Puzzle</button>
-        <button type="button" class="dg-filter" data-category="action">Action</button>
-        <button type="button" class="dg-filter" data-category="classic">Classic</button>
+        <button type="button" class="dg-filter is-active" data-category="all" aria-pressed="true">All games</button>
+        <button type="button" class="dg-filter" data-category="arcade" aria-pressed="false">Arcade</button>
+        <button type="button" class="dg-filter" data-category="puzzle" aria-pressed="false">Puzzle</button>
+        <button type="button" class="dg-filter" data-category="action" aria-pressed="false">Action</button>
+        <button type="button" class="dg-filter" data-category="classic" aria-pressed="false">Classic</button>
       </div>
     </div>
     <div class="dg-filter-block">
       <p class="dg-sidebar-label">Players</p>
       <div class="dg-sidebar-filters">
-        <button type="button" class="dg-filter is-active" data-players="all">Any</button>
-        <button type="button" class="dg-filter" data-players="1">1 Player</button>
-        <button type="button" class="dg-filter" data-players="multi">Multiplayer &amp; party</button>
+        <button type="button" class="dg-filter is-active" data-players="all" aria-pressed="true">Any</button>
+        <button type="button" class="dg-filter" data-players="1" aria-pressed="false">1 Player</button>
+        <button type="button" class="dg-filter" data-players="multi" aria-pressed="false">Multiplayer &amp; party</button>
       </div>
     </div>
     <div class="dg-sidebar-spacer"></div>
@@ -111,19 +111,19 @@
       <section id="view-plays" class="dg-view" aria-labelledby="games-heading">
         <div class="dg-page-heading">
           <div><span class="dg-eyebrow">Library</span><h1 id="games-heading">All games</h1></div>
-          <span id="result-count" class="dg-result-count">11 games</span>
+          <span id="result-count" class="dg-result-count" aria-live="polite" aria-atomic="true">11 games</span>
         </div>
-        <div class="dg-mobile-filters" aria-label="Game genres">
-          <button type="button" class="dg-filter-chip is-active" data-category="all">All</button>
-          <button type="button" class="dg-filter-chip" data-category="arcade">Arcade</button>
-          <button type="button" class="dg-filter-chip" data-category="puzzle">Puzzle</button>
-          <button type="button" class="dg-filter-chip" data-category="action">Action</button>
-          <button type="button" class="dg-filter-chip" data-category="classic">Classic</button>
+        <div class="dg-mobile-filters" role="group" aria-label="Game genres">
+          <button type="button" class="dg-filter-chip is-active" data-category="all" aria-pressed="true">All</button>
+          <button type="button" class="dg-filter-chip" data-category="arcade" aria-pressed="false">Arcade</button>
+          <button type="button" class="dg-filter-chip" data-category="puzzle" aria-pressed="false">Puzzle</button>
+          <button type="button" class="dg-filter-chip" data-category="action" aria-pressed="false">Action</button>
+          <button type="button" class="dg-filter-chip" data-category="classic" aria-pressed="false">Classic</button>
         </div>
-        <div class="dg-mobile-filters dg-player-chips" aria-label="Players">
-          <button type="button" class="dg-filter-chip is-active" data-players="all">Any players</button>
-          <button type="button" class="dg-filter-chip" data-players="1">1 Player</button>
-          <button type="button" class="dg-filter-chip" data-players="multi">Multiplayer &amp; party</button>
+        <div class="dg-mobile-filters dg-player-chips" role="group" aria-label="Players">
+          <button type="button" class="dg-filter-chip is-active" data-players="all" aria-pressed="true">Any players</button>
+          <button type="button" class="dg-filter-chip" data-players="1" aria-pressed="false">1 Player</button>
+          <button type="button" class="dg-filter-chip" data-players="multi" aria-pressed="false">Multiplayer &amp; party</button>
         </div>
         <div id="all-games-sections"></div>
         <div id="all-games-grid" class="dg-game-grid"></div>
@@ -131,8 +131,8 @@
 
       <section id="view-favorites" class="dg-view" aria-labelledby="favorites-heading">
         <div class="dg-page-heading">
-          <div><span class="dg-eyebrow">Your picks</span><h1 id="favorites-heading">Saved games</h1></div>
-          <span id="favorites-count" class="dg-result-count">0 saved</span>
+          <div><span class="dg-eyebrow">Your picks</span><h1 id="favorites-heading" tabindex="-1">Saved games</h1></div>
+          <span id="favorites-count" class="dg-result-count" aria-live="polite" aria-atomic="true">0 saved</span>
         </div>
         <div id="favorites-grid" class="dg-game-grid"></div>
       </section>
@@ -145,7 +145,7 @@
   </main>
 
   <nav class="dg-mobile-nav" aria-label="Mobile navigation">
-    <button type="button" class="is-active" data-view="home"><span class="dg-nav-glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m3 10 9-7 9 7"/><path d="M5 9.5V21h14V9.5"/><path d="M9 21v-7h6v7"/></svg></span><span>Home</span></button>
+    <button type="button" class="is-active" data-view="home" aria-current="page"><span class="dg-nav-glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m3 10 9-7 9 7"/><path d="M5 9.5V21h14V9.5"/><path d="M9 21v-7h6v7"/></svg></span><span>Home</span></button>
     <button type="button" data-view="plays"><span class="dg-nav-glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></svg></span><span>Games</span></button>
     <button type="button" data-view="favorites"><span class="dg-nav-glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m12 4 2.6 5.3 5.9.9-4.3 4.2 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.2 5.9-.9L12 4Z"/></svg></span><span>Saved</span></button>
     <button type="button" data-view="upcoming"><span class="dg-nav-glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg></span><span>Upcoming</span></button>

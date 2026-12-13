@@ -431,6 +431,7 @@
     favorites: readFavorites(),
     modalGame: null,
     lastFocus: null,
+    lastGameId: null,
   };
   const $ = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
@@ -534,7 +535,7 @@
   }
   function emptyState(title, copy, showAction) {
     return (
-      '<div class="dg-empty" style="grid-column:1/-1;"><div><strong>' +
+      '<div class="dg-empty" role="status" aria-live="polite" style="grid-column:1/-1;"><div><strong>' +
       esc(title) +
       "</strong><p>" +
       esc(copy) +
@@ -554,14 +555,18 @@
       );
     });
   }
+  function renderRecent() {
+    const recent = state.recent.map(gameById).filter(Boolean);
+    $("#recent-section").hidden = !recent.length;
+    $("#home-recent-grid").innerHTML = recent.map(createCard).join("");
+    wireCards($("#home-recent-grid"));
+  }
   function renderGames() {
     const list = filteredGames();
     const solo = GAMES.filter((g) => playersOf(g) === "1" && g.mini);
     $("#home-solo-grid").innerHTML = solo.map(createCard).join("");
     $("#home-games-grid").innerHTML = GAMES.filter((g) => !g.mini).slice(0, 6).map(createCard).join("");
-    const recent = state.recent.map(gameById).filter(Boolean);
-    $("#recent-section").hidden = !recent.length;
-    $("#home-recent-grid").innerHTML = recent.map(createCard).join("");
+    renderRecent();
     const filtered = state.category !== "all" || state.players !== "all" || state.search;
     const sec = $("#all-games-sections"), flat = $("#all-games-grid");
     if (!filtered) {
@@ -584,7 +589,7 @@
         ? list.map(createCard).join("")
         : emptyState("Nothing here yet", "Try another search, genre or player count.", true);
     }
-    ["#home-recent-grid", "#home-solo-grid", "#home-games-grid", "#all-games-sections", "#all-games-grid"].forEach((q) => wireCards($(q)));
+    ["#home-solo-grid", "#home-games-grid", "#all-games-sections", "#all-games-grid"].forEach((q) => wireCards($(q)));
     $("#result-count").textContent = list.length + " " + (list.length === 1 ? "game" : "games");
     $("#plays-count").textContent = GAMES.length;
     $("#saved-count").textContent = state.favorites.length;
@@ -637,7 +642,11 @@
   }
   function setPlayers(value) {
     state.players = value;
-    $$("[data-players]").forEach((b) => b.classList.toggle("is-active", b.dataset.players === value));
+    $$("[data-players]").forEach((b) => {
+      const active = b.dataset.players === value;
+      b.classList.toggle("is-active", active);
+      b.setAttribute("aria-pressed", String(active));
+    });
     renderGames();
     if (state.view !== "plays") setView("plays");
   }
@@ -688,12 +697,11 @@
   }
   function setCategory(category) {
     state.category = category;
-    $$("[data-category]").forEach((button) =>
-      button.classList.toggle(
-        "is-active",
-        button.dataset.category === category,
-      ),
-    );
+    $$("[data-category]").forEach((button) => {
+      const active = button.dataset.category === category;
+      button.classList.toggle("is-active", active);
+      button.setAttribute("aria-pressed", String(active));
+    });
     renderGames();
     if (state.view !== "plays") setView("plays");
   }
@@ -702,9 +710,12 @@
     $$(".dg-view").forEach((panel) =>
       panel.classList.toggle("is-active", panel.id === "view-" + view),
     );
-    $$("[data-view]").forEach((button) =>
-      button.classList.toggle("is-active", button.dataset.view === view),
-    );
+    $$("[data-view]").forEach((button) => {
+      const active = button.dataset.view === view;
+      button.classList.toggle("is-active", active);
+      if (active) button.setAttribute("aria-current", "page");
+      else button.removeAttribute("aria-current");
+    });
     $("#page-title").textContent =
       view === "home"
         ? "Home"
@@ -718,17 +729,60 @@
   }
   function toggleFavorite(id, event) {
     event?.stopPropagation();
-    state.favorites = isFavorite(id)
+    const wasFavorite = isFavorite(id);
+    const removedIndex =
+      state.view === "favorites" && wasFavorite
+        ? $$(".dg-game-card", $("#favorites-grid")).findIndex(
+            (card) => card.dataset.gameId === id,
+          )
+        : -1;
+    state.favorites = wasFavorite
       ? state.favorites.filter((value) => value !== id)
       : [id, ...state.favorites];
     saveFavorites();
-    renderGames();
+    const saved = isFavorite(id);
+    const game = gameById(id);
+    const label = (saved ? "Remove saved " : "Save ") + (game ? game.title : "");
+    [
+      "#home-recent-grid",
+      "#home-solo-grid",
+      "#home-games-grid",
+      "#all-games-sections",
+      "#all-games-grid",
+    ].forEach((sel) => {
+      const root = $(sel);
+      if (!root) return;
+      $$('[data-game-id="' + id + '"] .dg-save-btn', root).forEach((btn) => {
+        btn.classList.toggle("is-on", saved);
+        btn.setAttribute("aria-pressed", String(saved));
+        btn.setAttribute("aria-label", label);
+      });
+    });
     renderFavorites();
-    $(
-      '[data-game-id="' + id + '"] .dg-save-btn',
-      $("#view-" + state.view),
-    )?.focus({ preventScroll: true });
-    toast(isFavorite(id) ? "Saved" : "Removed");
+    if (state.view === "favorites" && !saved) {
+      const remaining = $$(".dg-save-btn", $("#favorites-grid"));
+      if (remaining.length) {
+        const targetIndex =
+          removedIndex >= 0
+            ? Math.min(removedIndex, remaining.length - 1)
+            : 0;
+        remaining[targetIndex].focus({ preventScroll: true });
+      } else {
+        const heading = $("#favorites-heading");
+        if (heading) {
+          heading.setAttribute("tabindex", "-1");
+          heading.focus({ preventScroll: true });
+        }
+      }
+    } else if (event?.currentTarget?.isConnected) {
+      event.currentTarget.focus({ preventScroll: true });
+    } else {
+      $(
+        '[data-game-id="' + id + '"] .dg-save-btn',
+        $("#view-" + state.view),
+      )?.focus({ preventScroll: true });
+    }
+    toast(saved ? "Saved" : "Removed");
   }
   function openGame(id) {
     const game = gameById(id);
@@ -739,6 +793,7 @@
     } catch {}
     state.modalGame = game;
     state.lastFocus = document.activeElement;
+    state.lastGameId = game.id;
     $("#modal-title").textContent = game.title;
     $("#modal-genre").textContent = game.genre + " · " + game.time;
     $("#player-status").hidden = false;
@@ -764,11 +819,28 @@
     $("#game-modal").classList.remove("is-open");
     $("#game-iframe").src = "about:blank";
     document.body.classList.remove("modal-open");
-    if (state.lastFocus && state.lastFocus.focus)
-      state.lastFocus.focus({ preventScroll: true });
+    const lastFocus = state.lastFocus;
+    const lastGameId = state.lastGameId;
     state.lastFocus = null;
+    state.lastGameId = null;
     state.modalGame = null;
-    renderGames();
+    renderRecent();
+    if (
+      lastFocus &&
+      lastFocus !== document.body &&
+      lastFocus.isConnected &&
+      typeof lastFocus.focus === "function"
+    ) {
+      lastFocus.focus({ preventScroll: true });
+    } else {
+      const fallback = lastGameId
+        ? $(
+            '[data-game-id="' + lastGameId + '"] .dg-game-launch',
+            $("#view-" + state.view),
+          )
+        : null;
+      (fallback || $("#content-scroll"))?.focus({ preventScroll: true });
+    }
   }
   function reloadGame() {
     const frame = $("#game-iframe"),
@@ -847,29 +919,98 @@
         state.search = "";
         state.category = "all";
         state.players = "all";
-        $$("[data-players]").forEach((b) => b.classList.toggle("is-active", b.dataset.players === "all"));
+        $$("[data-players]").forEach((b) => {
+          const active = b.dataset.players === "all";
+          b.classList.toggle("is-active", active);
+          b.setAttribute("aria-pressed", String(active));
+        });
         $("#search-input").value = "";
         $("#search-clear").hidden = true;
-        $$("[data-category]").forEach((button) =>
-          button.classList.toggle(
-            "is-active",
-            button.dataset.category === "all",
-          ),
-        );
+        $$("[data-category]").forEach((button) => {
+          const active = button.dataset.category === "all";
+          button.classList.toggle("is-active", active);
+          button.setAttribute("aria-pressed", String(active));
+        });
         renderGames();
       }
     });
   }
   let loadTimer;
   const frame = $("#game-iframe");
+  const FOCUSABLE_SEL =
+    'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), details > summary:first-of-type, [tabindex]:not([tabindex="-1"]), audio[controls], video[controls], [contenteditable]:not([contenteditable="false"])';
+  function getFrameFocusables() {
+    try {
+      const doc = frame.contentDocument;
+      if (!doc) return [];
+      return $$(FOCUSABLE_SEL, doc).filter((el) => {
+        if (el.hidden || el.closest("[hidden], [inert]")) return false;
+        const closedDetails = el.closest("details:not([open])");
+        if (closedDetails && el.closest("summary")?.parentElement !== closedDetails)
+          return false;
+        if (
+          typeof el.checkVisibility === "function" &&
+          !el.checkVisibility({ checkOpacity: false, checkVisibilityCSS: true })
+        )
+          return false;
+        const style = doc.defaultView?.getComputedStyle(el);
+        if (style && (style.display === "none" || style.visibility === "hidden"))
+          return false;
+        return el.getClientRects().length > 0;
+      });
+    } catch {
+      return [];
+    }
+  }
+  function focusFrameEdge(fromEnd) {
+    const focusables = getFrameFocusables();
+    frame.focus();
+    frame.contentWindow?.focus();
+    if (focusables.length) {
+      const ordered = fromEnd ? focusables.slice().reverse() : focusables;
+      const doc = frame.contentDocument;
+      for (const el of ordered) {
+        el.focus();
+        if (doc && doc.activeElement === el) return;
+      }
+    }
+  }
   frame.addEventListener("load", () => {
     if (!state.modalGame) return;
+    try {
+      if (frame.contentWindow?.location?.href === "about:blank") return;
+    } catch {}
     clearTimeout(loadTimer);
     $("#player-status").hidden = true;
     frame.contentWindow?.focus();
     try {
       frame.contentDocument.addEventListener("keydown", (event) => {
-        if (event.key === "Escape") closeGame();
+        if (event.key === "Escape") {
+          closeGame();
+          return;
+        }
+        if (event.key === "Tab" && state.modalGame) {
+          const focusables = getFrameFocusables();
+          const active = frame.contentDocument.activeElement;
+          const buttons = $$("button", $("#game-modal"));
+          if (!focusables.length) {
+            event.preventDefault();
+            window.focus();
+            (event.shiftKey ? buttons.at(-1) : buttons[0])?.focus();
+            return;
+          }
+          if (event.shiftKey) {
+            if (active === focusables[0] || !focusables.includes(active)) {
+              event.preventDefault();
+              window.focus();
+              buttons.at(-1)?.focus();
+            }
+          } else if (active === focusables.at(-1)) {
+            event.preventDefault();
+            window.focus();
+            buttons[0]?.focus();
+          }
+        }
       });
     } catch {}
   });
@@ -883,13 +1024,22 @@
   });
   document.addEventListener("keydown", (event) => {
     if (state.modalGame && event.key === "Tab") {
-      const buttons = $$("button", $("#game-modal"));
-      if (event.shiftKey && document.activeElement === buttons[0]) {
+      const modal = $("#game-modal");
+      const buttons = $$("button", modal);
+      const firstBtn = buttons[0];
+      const lastBtn = buttons.at(-1);
+      if (event.shiftKey && document.activeElement === firstBtn) {
         event.preventDefault();
-        buttons.at(-1).focus();
-      } else if (!event.shiftKey && document.activeElement === frame) {
+        focusFrameEdge(true);
+      } else if (!event.shiftKey && document.activeElement === lastBtn) {
         event.preventDefault();
-        buttons[0].focus();
+        focusFrameEdge(false);
+      } else if (document.activeElement === frame) {
+        event.preventDefault();
+        (event.shiftKey ? lastBtn : firstBtn)?.focus();
+      } else if (!modal.contains(document.activeElement)) {
+        event.preventDefault();
+        (event.shiftKey ? lastBtn : firstBtn)?.focus();
       }
     }
 
