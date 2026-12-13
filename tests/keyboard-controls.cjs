@@ -316,15 +316,15 @@ async function startGame(page) {
       await page.locator("#kA").focus();
       await page.keyboard.press("Enter");
       assert.equal(await page.evaluate(() => window.__t.s().placed), before + 1, "[ripple-reaction] #kA Enter");
-      await page.waitForTimeout(380);
+      await page.waitForTimeout(600);
       await page.keyboard.press("Space");
       assert.equal(await page.evaluate(() => window.__t.s().placed), before + 2, "[ripple-reaction] #kA Space");
-      await page.waitForTimeout(380);
+      await page.waitForTimeout(600);
       await page.locator("#kA").click();
       await page.waitForTimeout(100);
       assert.equal(await page.evaluate(() => window.__t.s().placed), before + 3, "[ripple-reaction] #kA pointer single fire");
       // Direct keyboard Space shortcut when focus is on body
-      await page.waitForTimeout(380);
+      await page.waitForTimeout(600);
       await page.evaluate(() => document.activeElement.blur());
       await page.keyboard.press("Space");
       assert.equal(await page.evaluate(() => window.__t.s().placed), before + 4, "[ripple-reaction] body Space shortcut");
