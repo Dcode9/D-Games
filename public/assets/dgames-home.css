@@ -194,22 +194,56 @@ a {
   background: var(--surface);
   color: var(--text);
 }
+.dg-search input:focus {
+  border-color: var(--text);
+}
+.dg-search input::-webkit-search-decoration,
+.dg-search input::-webkit-search-cancel-button,
+.dg-search input::-webkit-search-results-button,
+.dg-search input::-webkit-search-results-decoration {
+  -webkit-appearance: none;
+  appearance: none;
+  display: none;
+}
+.dg-search input::-ms-clear {
+  display: none;
+  width: 0;
+  height: 0;
+}
 .dg-search-icon {
   position: absolute;
-  top: 14px;
+  top: 50%;
   left: 15px;
+  transform: translateY(-50%);
   width: 17px;
   height: 17px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   pointer-events: none;
 }
 .dg-search-clear {
   position: absolute;
-  right: 10px;
-  top: 8px;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 40px;
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   background: none;
-  padding: 4px;
+  padding: 0;
+  border-radius: 50%;
+  color: var(--text);
 }
-.dg-header-actions,
+.dg-search-clear svg {
+  width: 16px;
+  height: 16px;
+}
+.dg-search-clear[hidden] {
+  display: none;
+}
 .dg-mobile-nav {
   display: none;
 }
@@ -508,6 +542,24 @@ a {
   letter-spacing: 1px;
   color: var(--muted);
 }
+.dg-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: none;
+  padding: 4px 0;
+  margin-bottom: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+  transition: color 0.15s;
+}
+.dg-back-btn:hover {
+  color: var(--text);
+}
+.dg-back-btn[hidden] {
+  display: none;
+}
 .dg-page-heading {
   display: flex;
   align-items: end;
@@ -721,15 +773,26 @@ a {
   .dg-header-title #page-title {
     display: none;
   }
+  .dg-header-title {
+    flex-shrink: 0;
+  }
   .dg-search {
-    width: 52%;
+    flex: 1;
+    min-width: 0;
+    width: auto;
   }
   .dg-search input {
-    font-size: 12px;
-    padding-left: 32px;
+    font-size: 14px;
+    min-height: 44px;
+    padding: 10px 38px 10px 36px;
   }
   .dg-search-icon {
-    left: 10px;
+    left: 12px;
+  }
+  .dg-search-clear {
+    right: -6px;
+    width: 44px;
+    height: 44px;
   }
   .dg-content {
     padding: 21px 20px 110px;
@@ -882,11 +945,12 @@ a {
 .dg-lv,.dg-players{position:absolute;top:9px;padding:3px 9px;border-radius:10px;background:rgba(255,253,248,.94);font-size:12px;font-weight:800;letter-spacing:.02em;box-shadow:0 2px 0 rgba(40,45,38,.12)}
 .dg-players{left:9px}
 .dg-lv{right:9px;background:var(--accent)}
-.dg-game-card{animation:dg-rise .45s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*35ms);transition:transform .16s}
+.dg-game-card{transition:transform .16s}
+.dg-view.is-entering .dg-game-card{animation:dg-rise .45s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*35ms)}
 .dg-game-card:hover{transform:translateY(-4px) rotate(-.4deg)}
 .dg-game-card:active{transform:translateY(1px) scale(.985)}
 .dg-featured-art,.dg-featured-copy{transition:opacity .18s,transform .18s}
 .dg-featured-art.is-swap{opacity:0;transform:scale(.97)}
 .dg-featured-copy.is-swap{opacity:0;transform:translateX(8px)}
 @keyframes dg-rise{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
-@media(prefers-reduced-motion:reduce){.dg-game-card,.dg-featured-art,.dg-featured-copy{animation:none;transition:none}}
+@media(prefers-reduced-motion:reduce){.dg-game-card,.dg-view.is-entering .dg-game-card,.dg-featured-art,.dg-featured-copy{animation:none;transition:none}}
