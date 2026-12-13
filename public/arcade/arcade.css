@@ -23,9 +23,15 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 .loadbar{height:6px;background:var(--line)}
 .loadbar i{display:block;height:100%;width:0;background:var(--lime-d);transition:width .12s}
 .board{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:12px;position:relative}
-.dock{min-height:92px;padding:12px 14px calc(12px + env(safe-area-inset-bottom));background:var(--surface);border-top:2px solid var(--line);display:flex;align-items:center;gap:10px;justify-content:center;flex-wrap:wrap}
+.dock{min-height:92px;padding:12px 14px calc(12px + env(safe-area-inset-bottom));background:var(--surface);border-top:2px solid var(--line);display:flex;flex-direction:column;align-items:center;gap:6px;justify-content:center}
+.dock-body{width:100%;display:flex;align-items:center;gap:10px;justify-content:center;flex-wrap:wrap}
 .dock .msg{flex:1 1 100%;text-align:center;font-weight:800;font-size:17px}
 .dock .sub{flex:1 1 100%;text-align:center;color:var(--muted);font-size:14px;margin-top:-6px}
+.kb-hint{display:none;width:100%;margin-top:2px;font-size:12px;color:var(--muted);align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;line-height:1.5;text-align:center}
+#play.kb-focus .kb-hint:not(:empty),#play:has(#board :focus-visible) .kb-hint:not(:empty){display:flex}
+.kb-hint kbd{display:inline-block;padding:2px 6px;border-radius:6px;background:#f2efe6;border:1px solid #ddd9ce;color:#4a4842;font:600 11px/1.2 ui-sans-serif,system-ui,sans-serif}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+:is(button,a,summary,textarea,[tabindex]):focus-visible{outline:2.5px solid #222222!important;outline-offset:0!important;box-shadow:0 0 0 2.5px #222222,0 0 0 6px #b8f242!important;z-index:10}
 .btn{background:var(--lime);border:3px solid var(--lime-d);border-radius:20px;box-shadow:0 6px 0 var(--lime-d);padding:12px 22px;font-weight:900;font-size:18px;min-height:56px;transition:transform .06s,box-shadow .06s}
 .btn:active{transform:translateY(5px);box-shadow:0 1px 0 var(--lime-d)}
 .btn.alt{background:var(--lav);border-color:var(--lav-d);box-shadow:0 6px 0 var(--lav-d)}
