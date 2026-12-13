@@ -867,11 +867,6 @@
     clearTimeout(loadTimer);
     $("#player-status").hidden = true;
     frame.contentWindow?.focus();
-    try {
-      frame.contentDocument.addEventListener("keydown", (event) => {
-        if (event.key === "Escape") closeGame();
-      });
-    } catch {}
   });
   window.addEventListener("message", (event) => {
     if (
@@ -894,8 +889,9 @@
     }
 
     if (event.key === "Escape") {
-      if ($("#game-modal").classList.contains("is-open")) closeGame();
-      else if ($("#search-shell").classList.contains("is-open")) {
+      if ($("#game-modal").classList.contains("is-open")) {
+        if (!document.fullscreenElement) closeGame();
+      } else if ($("#search-shell").classList.contains("is-open")) {
         $("#search-shell").classList.remove("is-open");
         $("#search-toggle").setAttribute("aria-expanded", "false");
       }
@@ -911,6 +907,7 @@
       "aria-label",
       active ? "Exit fullscreen" : "Enter fullscreen",
     );
+    if (state.modalGame) frame.contentWindow?.focus();
   });
   renderFeatured();
   renderGames();

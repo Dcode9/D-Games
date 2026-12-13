@@ -104,8 +104,38 @@ const server = http.createServer((req, res) => {
   await page.waitForTimeout(200);
   await page.locator("#modal-close").click();
   await page.locator("#featured-play").click();
+  await page.locator("#modal-close").focus();
   await page.keyboard.press("Escape");
   assert.equal(await page.locator("#game-modal").isVisible(), false);
+  await page.locator('.dg-sidebar [data-view="plays"]').click();
+  await page
+    .locator('.dg-game-card[data-game-id="neon-tetris"] .dg-game-launch')
+    .filter({ visible: true })
+    .first()
+    .click();
+  let tetrisFrame;
+  for (let n = 0; n < 30; n++) {
+    tetrisFrame = page
+      .frames()
+      .find(
+        (fr) => fr.url().includes("/neon-tetris/") && fr !== page.mainFrame(),
+      );
+    if (tetrisFrame && (await tetrisFrame.locator("#start").count())) break;
+    await page.waitForTimeout(100);
+  }
+  await tetrisFrame.waitForLoadState("load");
+  await tetrisFrame.locator("#start").click();
+  await tetrisFrame.locator("#overlay").waitFor({ state: "hidden" });
+  await tetrisFrame.locator("body").press("Escape");
+  assert.equal(await page.locator("#game-modal").isVisible(), true);
+  assert.equal(
+    await page.locator("#game-iframe").getAttribute("src"),
+    "/neon-tetris/",
+  );
+  assert.equal(await tetrisFrame.locator("#overlay").isVisible(), true);
+  assert.equal(await tetrisFrame.locator("#headline").innerText(), "Paused");
+  await page.locator("#modal-close").click();
+  await page.locator("#game-modal").waitFor({ state: "hidden" });
   await page.goto("http://localhost:8123");
   await page.evaluate(() => localStorage.setItem("dgames-favorites", "broken"));
   await page.reload();
