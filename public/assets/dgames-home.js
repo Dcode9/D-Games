@@ -9,7 +9,9 @@
       desc: "Beat a computer that gets sharper every time you win.",
       img: "/assets/covers/arcade-tic-tac-toe.svg",
       url: "/arcade/?embed=1#tic-tac-toe",
-      time: "1-3 min",
+      time: "1–3 min",
+      minMinutes: 1,
+      maxMinutes: 3,
       players: "1",
       mini: true,
     },
@@ -22,7 +24,9 @@
       desc: "Swipe to steer, eat berries, outgrow your own tail. Speeds up as you go.",
       img: "/assets/covers/arcade-snakes.svg",
       url: "/arcade/?embed=1#snakes",
-      time: "2-5 min",
+      time: "2–5 min",
+      minMinutes: 2,
+      maxMinutes: 5,
       players: "1",
       mini: true,
     },
@@ -35,7 +39,9 @@
       desc: "Flip cards and find the pairs. Every cleared board is bigger.",
       img: "/assets/covers/arcade-memory.svg",
       url: "/arcade/?embed=1#memory",
-      time: "2-5 min",
+      time: "2–5 min",
+      minMinutes: 2,
+      maxMinutes: 5,
       players: "1",
       mini: true,
     },
@@ -48,7 +54,9 @@
       desc: "Tap the moles, skip the bombs. Faster every level.",
       img: "/assets/covers/arcade-whack.svg",
       url: "/arcade/?embed=1#whack",
-      time: "1-3 min",
+      time: "1–3 min",
+      minMinutes: 1,
+      maxMinutes: 3,
       players: "1",
       mini: true,
     },
@@ -61,7 +69,9 @@
       desc: "Beat the timer bar. Sums get harder as you climb.",
       img: "/assets/covers/arcade-math.svg",
       url: "/arcade/?embed=1#math",
-      time: "2-4 min",
+      time: "2–4 min",
+      minMinutes: 2,
+      maxMinutes: 4,
       players: "1",
       mini: true,
     },
@@ -74,7 +84,9 @@
       desc: "Close boxes against the computer on bigger and bigger boards.",
       img: "/assets/covers/arcade-dots-boxes.svg",
       url: "/arcade/?embed=1#dots-boxes",
-      time: "3-8 min",
+      time: "3–8 min",
+      minMinutes: 3,
+      maxMinutes: 8,
       players: "1",
       mini: true,
     },
@@ -87,7 +99,9 @@
       desc: "Swipe, merge, chase the target tile. Bigger boards up top.",
       img: "/assets/covers/arcade-2048.svg",
       url: "/arcade/?embed=1#2048",
-      time: "3-8 min",
+      time: "3–8 min",
+      minMinutes: 3,
+      maxMinutes: 8,
       players: "1",
       mini: true,
     },
@@ -100,7 +114,9 @@
       desc: "Tap the instant the orb turns lime. Dodge the fake flashes.",
       img: "/assets/covers/arcade-reaction.svg",
       url: "/arcade/?embed=1#reaction",
-      time: "1-3 min",
+      time: "1–3 min",
+      minMinutes: 1,
+      maxMinutes: 3,
       players: "1",
       mini: true,
     },
@@ -113,7 +129,9 @@
       desc: "Guess the word before the drawing finishes. Words get rarer.",
       img: "/assets/covers/arcade-hangman.svg",
       url: "/arcade/?embed=1#hangman",
-      time: "2-4 min",
+      time: "2–4 min",
+      minMinutes: 2,
+      maxMinutes: 4,
       players: "1",
       mini: true,
     },
@@ -126,7 +144,9 @@
       desc: "Slide the numbers home. Bigger grids, deeper shuffles.",
       img: "/assets/covers/arcade-slide.svg",
       url: "/arcade/?embed=1#slide",
-      time: "2-6 min",
+      time: "2–6 min",
+      minMinutes: 2,
+      maxMinutes: 6,
       players: "1",
       mini: true,
     },
@@ -139,7 +159,9 @@
       desc: "Read the numbers, dodge the mines, clear the board.",
       img: "/assets/covers/arcade-mines.svg",
       url: "/arcade/?embed=1#mines",
-      time: "2-6 min",
+      time: "2–6 min",
+      minMinutes: 2,
+      maxMinutes: 6,
       players: "1",
       mini: true,
     },
@@ -152,7 +174,9 @@
       desc: "Watch, listen, repeat. Chains grow longer and faster.",
       img: "/assets/covers/arcade-simon.svg",
       url: "/arcade/?embed=1#simon",
-      time: "2-5 min",
+      time: "2–5 min",
+      minMinutes: 2,
+      maxMinutes: 5,
       players: "1",
       mini: true,
     },
@@ -167,6 +191,8 @@
       url: "/imposter/",
       players: "party",
       time: "5–12 min",
+      minMinutes: 5,
+      maxMinutes: 12,
     },
     {
       id: "kite-run",
@@ -178,6 +204,8 @@
       img: "/assets/covers/kite-run.svg",
       url: "/kite-run/",
       time: "2–6 min",
+      minMinutes: 2,
+      maxMinutes: 6,
     },
     {
       id: "letter-loom",
@@ -189,6 +217,8 @@
       img: "/assets/covers/letter-loom.svg",
       url: "/letter-loom/",
       time: "2–5 min",
+      minMinutes: 2,
+      maxMinutes: 5,
     },
     {
       id: "flockkeeper",
@@ -200,6 +230,8 @@
       img: "/assets/covers/flockkeeper.svg",
       url: "/flockkeeper/",
       time: "3–7 min",
+      minMinutes: 3,
+      maxMinutes: 7,
     },
     {
       id: "pulse-memory",
@@ -211,6 +243,8 @@
       img: "/assets/covers/pulse-memory.svg",
       url: "/pulse-memory/",
       time: "2–6 min",
+      minMinutes: 2,
+      maxMinutes: 6,
     },
     {
       id: "circuit-stitch",
@@ -222,6 +256,8 @@
       img: "/assets/covers/circuit-stitch.svg",
       url: "/circuit-stitch/",
       time: "2–7 min",
+      minMinutes: 2,
+      maxMinutes: 7,
     },
     {
       id: "parcel-sort",
@@ -233,6 +269,8 @@
       img: "/assets/covers/parcel-sort.svg",
       url: "/parcel-sort/",
       time: "2–6 min",
+      minMinutes: 2,
+      maxMinutes: 6,
     },
     {
       id: "echo-drift",
@@ -244,6 +282,8 @@
       img: "/assets/covers/echo-drift.svg",
       url: "/echo-drift/",
       time: "2–5 min",
+      minMinutes: 2,
+      maxMinutes: 5,
     },
     {
       id: "neon-tetris",
@@ -255,6 +295,8 @@
       img: "/assets/covers/neon-tetris.svg",
       url: "/neon-tetris/",
       time: "3–10 min",
+      minMinutes: 3,
+      maxMinutes: 10,
     },
     {
       id: "neon-breakout",
@@ -266,6 +308,8 @@
       img: "/assets/covers/neon-breakout.svg",
       url: "/neon-breakout/",
       time: "2–6 min",
+      minMinutes: 2,
+      maxMinutes: 6,
     },
     {
       id: "cyber-road",
@@ -277,6 +321,8 @@
       img: "/assets/covers/cyber-road.svg",
       url: "/cyber-road/",
       time: "1–4 min",
+      minMinutes: 1,
+      maxMinutes: 4,
     },
     {
       id: "neon-galaxy",
@@ -288,6 +334,8 @@
       img: "/assets/covers/neon-galaxy.svg",
       url: "/neon-galaxy/",
       time: "3–8 min",
+      minMinutes: 3,
+      maxMinutes: 8,
     },
     {
       id: "tower-of-hue",
@@ -299,6 +347,8 @@
       img: "/assets/covers/tower-of-hue.svg",
       url: "/tower-of-hue/",
       time: "2–5 min",
+      minMinutes: 2,
+      maxMinutes: 5,
     },
     {
       id: "orbit-guard",
@@ -310,6 +360,8 @@
       img: "/assets/covers/orbit-guard.svg",
       url: "/orbit-guard/",
       time: "2–6 min",
+      minMinutes: 2,
+      maxMinutes: 6,
     },
     {
       id: "ripple-reaction",
@@ -321,6 +373,8 @@
       img: "/assets/covers/ripple-reaction.svg",
       url: "/ripple-reaction/",
       time: "1–4 min",
+      minMinutes: 1,
+      maxMinutes: 4,
     },
     {
       id: "snake",
@@ -332,6 +386,8 @@
       img: "/assets/covers/neon-snake.svg",
       url: "/snake/",
       time: "2–7 min",
+      minMinutes: 2,
+      maxMinutes: 7,
     },
     {
       id: "3xo",
@@ -344,6 +400,8 @@
       url: "/3xo.html",
       players: "3",
       time: "3–8 min",
+      minMinutes: 3,
+      maxMinutes: 8,
     },
   ];
   const ALBUMS = [
@@ -425,6 +483,7 @@
     view: "home",
     category: "all",
     players: "all",
+    duration: "all",
     search: "",
     featuredIndex: 0,
     recent: readRecent(),
@@ -432,6 +491,30 @@
     modalGame: null,
     lastFocus: null,
   };
+  const CATEGORY_LABELS = {
+    arcade: "Arcade",
+    puzzle: "Puzzle",
+    action: "Action",
+    classic: "Classic",
+  };
+  const PLAYER_LABELS = {
+    1: "1 Player",
+    multi: "Multiplayer & party",
+  };
+  const DURATION_LABELS = {
+    "under-3": "Under 3 min",
+    "3-5": "3–5 min",
+    "5-plus": "5+ min",
+  };
+  const normalizeDashes = (value) => String(value).replace(/[\u2013\u2014-]/g, "-");
+  function matchesDuration(game, duration) {
+    if (duration === "all") return true;
+    const avg = (game.minMinutes + game.maxMinutes) / 2;
+    if (duration === "under-3") return avg < 3;
+    if (duration === "3-5") return avg >= 3 && avg < 5;
+    if (duration === "5-plus") return avg >= 5;
+    return true;
+  }
   const $ = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
   const gameById = (id) => GAMES.find((game) => game.id === id);
@@ -472,24 +555,25 @@
     return GAMES[dayOfYear % GAMES.length];
   }
   function filteredGames() {
-    const query = state.search.toLowerCase();
+    const query = normalizeDashes(state.search.toLowerCase());
     return GAMES.filter(
       (game) =>
         (state.category === "all" || game.category === state.category) &&
         (state.players === "all" ||
           (state.players === "1" ? playersOf(game) === "1" : playersOf(game) !== "1")) &&
+        matchesDuration(game, state.duration) &&
         (!query ||
-          [game.title, game.genre, game.desc, game.tag, game.category, PLAYER_WORDS(game)].some(
-            (value) => value.toLowerCase().includes(query),
+          [game.title, game.genre, game.desc, game.tag, game.category, game.time, PLAYER_WORDS(game)].some(
+            (value) => normalizeDashes(value.toLowerCase()).includes(query),
           )),
     );
   }
   const SECTIONS = [
     ["Solo mini-games", "Quick one-player rounds that get harder as you climb.", (g) => playersOf(g) === "1" && g.mini],
+    ["Multiplayer & party", "Pass the phone or gather the table.", (g) => playersOf(g) !== "1"],
     ["Arcade & action", "Reflexes, rhythm and high scores.", (g) => playersOf(g) === "1" && !g.mini && ["arcade", "action"].includes(g.category)],
     ["Puzzle & brain", "Slow down and think it through.", (g) => playersOf(g) === "1" && !g.mini && g.category === "puzzle"],
     ["Classics", "Old favourites, freshly painted.", (g) => playersOf(g) === "1" && !g.mini && g.category === "classic"],
-    ["Multiplayer & party", "Pass the phone or gather the table.", (g) => playersOf(g) !== "1"],
   ];
   function createCard(game, i) {
     const lv = levelOf(game);
@@ -513,7 +597,9 @@
       "</span></div></div>" +
       '<div class="dg-game-copy"><h3>' +
       esc(game.title) +
-      '</h3><div class="dg-game-meta"><span>' +
+      '</h3><p class="dg-game-desc">' +
+      esc(game.desc) +
+      '</p><div class="dg-game-meta"><span>' +
       esc(game.genre) +
       '</span><span aria-hidden="true">·</span><span>' +
       esc(game.time) +
@@ -554,6 +640,74 @@
       );
     });
   }
+  function hasActiveFilters() {
+    return (
+      state.category !== "all" ||
+      state.players !== "all" ||
+      state.duration !== "all" ||
+      Boolean(state.search)
+    );
+  }
+  function libraryHeading() {
+    if (state.search) return "Search results";
+    const active = [
+      state.category !== "all" ? "category" : null,
+      state.players !== "all" ? "players" : null,
+      state.duration !== "all" ? "duration" : null,
+    ].filter(Boolean);
+    if (!active.length) return "All games";
+    if (active.length === 1) {
+      if (state.category !== "all") return CATEGORY_LABELS[state.category] || "All games";
+      if (state.players !== "all")
+        return state.players === "1" ? "1 Player games" : "Multiplayer & party";
+      if (state.duration === "under-3") return "Quick games";
+      if (state.duration === "3-5") return "3–5 min games";
+      if (state.duration === "5-plus") return "5+ min games";
+    }
+    return "Filtered games";
+  }
+  function renderActiveFilters() {
+    const bar = $("#active-filters");
+    const heading = $("#games-heading");
+    if (heading) heading.textContent = libraryHeading();
+    if (!bar) return;
+    const pills = [];
+    if (state.category !== "all") {
+      const label = CATEGORY_LABELS[state.category] || state.category;
+      pills.push({ key: "category", label });
+    }
+    if (state.players !== "all") {
+      const label = PLAYER_LABELS[state.players] || state.players;
+      pills.push({ key: "players", label });
+    }
+    if (state.duration !== "all") {
+      const label = DURATION_LABELS[state.duration] || state.duration;
+      pills.push({ key: "duration", label });
+    }
+    if (state.search) {
+      pills.push({ key: "search", label: 'Search: "' + state.search + '"' });
+    }
+    if (!pills.length) {
+      bar.hidden = true;
+      bar.innerHTML = "";
+      return;
+    }
+    bar.hidden = false;
+    bar.innerHTML =
+      pills
+        .map(
+          (pill) =>
+            '<span class="dg-active-pill"><span>' +
+            esc(pill.label) +
+            '</span><button type="button" class="dg-active-pill-remove" data-remove-filter="' +
+            esc(pill.key) +
+            '" aria-label="Remove ' +
+            esc(pill.label) +
+            ' filter">×</button></span>',
+        )
+        .join("") +
+      '<button type="button" class="dg-clear-all" data-clear-filters>Clear all</button>';
+  }
   function renderGames() {
     const list = filteredGames();
     const solo = GAMES.filter((g) => playersOf(g) === "1" && g.mini);
@@ -562,7 +716,7 @@
     const recent = state.recent.map(gameById).filter(Boolean);
     $("#recent-section").hidden = !recent.length;
     $("#home-recent-grid").innerHTML = recent.map(createCard).join("");
-    const filtered = state.category !== "all" || state.players !== "all" || state.search;
+    const filtered = hasActiveFilters();
     const sec = $("#all-games-sections"), flat = $("#all-games-grid");
     if (!filtered) {
       flat.hidden = true;
@@ -582,9 +736,10 @@
       flat.hidden = false;
       flat.innerHTML = list.length
         ? list.map(createCard).join("")
-        : emptyState("Nothing here yet", "Try another search, genre or player count.", true);
+        : emptyState("Nothing here yet", "Try another search, genre, player count or session length.", true);
     }
     ["#home-recent-grid", "#home-solo-grid", "#home-games-grid", "#all-games-sections", "#all-games-grid"].forEach((q) => wireCards($(q)));
+    renderActiveFilters();
     $("#result-count").textContent = list.length + " " + (list.length === 1 ? "game" : "games");
     $("#plays-count").textContent = GAMES.length;
     $("#saved-count").textContent = state.favorites.length;
@@ -635,11 +790,42 @@
       renderFeatured();
     }, 6500);
   }
-  function setPlayers(value) {
-    state.players = value;
-    $$("[data-players]").forEach((b) => b.classList.toggle("is-active", b.dataset.players === value));
+  function syncFilterControls() {
+    $$("[data-category]").forEach((button) =>
+      button.classList.toggle("is-active", button.dataset.category === state.category),
+    );
+    $$("[data-players]").forEach((button) =>
+      button.classList.toggle("is-active", button.dataset.players === state.players),
+    );
+    $$("[data-duration]").forEach((button) =>
+      button.classList.toggle("is-active", button.dataset.duration === state.duration),
+    );
+    const input = $("#search-input");
+    if (input && input.value.trim() !== state.search) {
+      input.value = state.search;
+    }
+    $("#search-clear").hidden = !state.search;
+  }
+  function applyFilters(next = {}, { openPlays = true } = {}) {
+    if ("category" in next) state.category = next.category;
+    if ("players" in next) state.players = next.players;
+    if ("duration" in next) state.duration = next.duration;
+    if ("search" in next) state.search = next.search;
+    syncFilterControls();
     renderGames();
-    if (state.view !== "plays") setView("plays");
+    if (openPlays && state.view !== "plays") setView("plays");
+  }
+  function clearAllFilters({ openPlays = false } = {}) {
+    applyFilters(
+      { category: "all", players: "all", duration: "all", search: "" },
+      { openPlays },
+    );
+  }
+  function setPlayers(value) {
+    applyFilters({ players: value }, { openPlays: true });
+  }
+  function setDuration(value) {
+    applyFilters({ duration: value }, { openPlays: true });
   }
   function renderAlbums() {
     $("#albums-grid").innerHTML = ALBUMS.map(
@@ -658,15 +844,20 @@
     ).join("");
     $$("[data-collection]").forEach((button) =>
       button.addEventListener("click", () => {
-        clearSearch();
-        setCategory(button.dataset.collection);
+        applyFilters(
+          {
+            category: button.dataset.collection,
+            players: "all",
+            duration: "all",
+            search: "",
+          },
+          { openPlays: true },
+        );
       }),
     );
   }
   function clearSearch() {
-    state.search = "";
-    $("#search-input").value = "";
-    $("#search-clear").hidden = true;
+    applyFilters({ search: "" }, { openPlays: false });
   }
   function upcomingMarkup(limit) {
     return UPCOMING.slice(0, limit)
@@ -687,15 +878,7 @@
     $("#home-upcoming-grid").innerHTML = upcomingMarkup(2);
   }
   function setCategory(category) {
-    state.category = category;
-    $$("[data-category]").forEach((button) =>
-      button.classList.toggle(
-        "is-active",
-        button.dataset.category === category,
-      ),
-    );
-    renderGames();
-    if (state.view !== "plays") setView("plays");
+    applyFilters({ category }, { openPlays: true });
   }
   function setView(view) {
     state.view = view;
@@ -816,7 +999,20 @@
       ),
     );
     $$("[data-players]").forEach((b) => b.addEventListener("click", () => setPlayers(b.dataset.players)));
-    $$("[data-players-action]").forEach((b) => b.addEventListener("click", () => setPlayers(b.dataset.playersAction)));
+    $$("[data-duration]").forEach((b) => b.addEventListener("click", () => setDuration(b.dataset.duration)));
+    $$("[data-players-action]").forEach((b) =>
+      b.addEventListener("click", () =>
+        applyFilters(
+          {
+            category: "all",
+            players: b.dataset.playersAction,
+            duration: "all",
+            search: "",
+          },
+          { openPlays: true },
+        ),
+      ),
+    );
     document.addEventListener("keydown", (e) => {
       if (e.key === "/" && !/input|textarea/i.test(document.activeElement.tagName) && !state.modalGame) {
         e.preventDefault();
@@ -825,7 +1021,7 @@
       }
     });
     $('[data-view-action="plays"]')?.addEventListener("click", () =>
-      setView("plays"),
+      clearAllFilters({ openPlays: true }),
     );
     $('[data-view-action="upcoming"]')?.addEventListener("click", () =>
       setView("upcoming"),
@@ -844,19 +1040,16 @@
     });
     document.addEventListener("click", (event) => {
       if (event.target.closest("[data-clear-filters]")) {
-        state.search = "";
-        state.category = "all";
-        state.players = "all";
-        $$("[data-players]").forEach((b) => b.classList.toggle("is-active", b.dataset.players === "all"));
-        $("#search-input").value = "";
-        $("#search-clear").hidden = true;
-        $$("[data-category]").forEach((button) =>
-          button.classList.toggle(
-            "is-active",
-            button.dataset.category === "all",
-          ),
-        );
-        renderGames();
+        clearAllFilters({ openPlays: false });
+        return;
+      }
+      const removeBtn = event.target.closest("[data-remove-filter]");
+      if (removeBtn) {
+        const key = removeBtn.dataset.removeFilter;
+        if (key === "search") applyFilters({ search: "" }, { openPlays: false });
+        else if (key === "category" || key === "players" || key === "duration") {
+          applyFilters({ [key]: "all" }, { openPlays: false });
+        }
       }
     });
   }
