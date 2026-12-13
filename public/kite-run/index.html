@@ -13,7 +13,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--paper
 body{touch-action:none;user-select:none}
 #game{position:fixed;inset:0;width:100%;height:100%;display:block}
 .ui{position:fixed;z-index:3;inset:0;pointer-events:none;display:flex;flex-direction:column;align-items:center}
-.top{margin-top:max(78px,calc(env(safe-area-inset-top) + 70px));display:flex;gap:8px;align-items:center;padding:8px 11px;border:2px solid #242a2a55;border-radius:11px;background:#eee8d9ee;box-shadow:0 4px 0 #242a2a18}
+.top{margin-top:var(--dg-chrome-top);display:flex;gap:8px;align-items:center;padding:8px 11px;border:2px solid #242a2a55;border-radius:11px;background:#eee8d9ee;box-shadow:0 4px 0 #242a2a18}
 .stat{min-width:72px;text-align:center}.stat small{display:block;font:800 7px/1 ui-monospace,monospace;letter-spacing:.13em;color:var(--muted)}.stat b{display:block;margin-top:4px;font:900 18px/1 ui-monospace,monospace}
 #combo{color:var(--brick)}
 .hint{margin-top:8px;padding:5px 9px;border:1px solid #242a2a28;border-radius:7px;background:#eee8d9d9;color:#606762;font:800 7px/1 ui-monospace,monospace;letter-spacing:.06em}
@@ -27,8 +27,8 @@ body{touch-action:none;user-select:none}
 .panel h1{margin:11px 0 8px;font:900 clamp(38px,10vw,54px)/.9 Inter,sans-serif;letter-spacing:-.06em}
 .panel p{margin:0 auto;color:#666d68;font-size:12px;line-height:1.55;max-width:350px}
 #start{width:100%;min-height:48px;margin-top:18px;border:2px solid var(--ink);border-radius:11px;background:var(--ink);color:var(--paper2);font:900 10px/1 ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;cursor:pointer}
-@media(max-width:520px){.top{margin-top:max(74px,calc(env(safe-area-inset-top) + 66px));gap:5px}.stat{min-width:61px}.stat b{font-size:16px}.hint{max-width:calc(100% - 24px);text-align:center;line-height:1.35}.controls{gap:6px}.control{min-height:62px}}
-@media(orientation:landscape) and (max-height:560px){.top{margin-top:58px}.controls{bottom:9px}.control{min-height:48px}.control small{display:none}.hint{display:none}}
+@media(max-width:520px){.top{margin-top:var(--dg-chrome-top);gap:5px}.stat{min-width:61px}.stat b{font-size:16px}.hint{max-width:calc(100% - 24px);text-align:center;line-height:1.35}.controls{gap:6px}.control{min-height:62px}}
+@media(orientation:landscape) and (max-height:560px){.top{margin-top:var(--dg-chrome-top)}.controls{bottom:9px}.control{min-height:48px}.control small{display:none}.hint{display:none}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 </style>
 </head>
