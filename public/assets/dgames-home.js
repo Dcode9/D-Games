@@ -213,6 +213,17 @@
       time: "2–6 min",
     },
     {
+      id: "moto-x3m",
+      title: "Moto X3M",
+      category: "arcade",
+      genre: "Stunt",
+      tag: "Physics",
+      desc: "Blast a dirt bike across stunt ramps, dodge TNT crates, and land 360° flips to shave -0.5s off your run.",
+      img: "/assets/covers/moto-x3m.svg",
+      url: "/moto-x3m/",
+      time: "2–8 min",
+    },
+    {
       id: "circuit-stitch",
       title: "Circuit Stitch",
       category: "puzzle",
