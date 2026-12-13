@@ -635,11 +635,191 @@
       renderFeatured();
     }, 6500);
   }
+  const VALID_VIEWS = new Set(["home", "plays", "favorites", "upcoming"]);
+  const VALID_CATEGORIES = new Set(["all", "arcade", "puzzle", "action", "classic"]);
+  const VALID_PLAYERS = new Set(["all", "1", "multi"]);
+  const CATEGORY_LABELS = {
+    arcade: "Arcade",
+    puzzle: "Puzzle",
+    action: "Action",
+    classic: "Classic",
+  };
+  let searchUrlTimer = null;
+
+  function parseRoute(search) {
+    const params = new URLSearchParams(search);
+    const rawSection = params.get("section");
+    const rawView = params.get("view");
+    const rawCategory = params.get("category");
+    const rawPlayers = params.get("players");
+    const rawQuery = (params.get("q") || "").trim();
+    const rawGame = params.get("game");
+
+    let view = VALID_VIEWS.has(rawView) ? rawView : "home";
+    let category = VALID_CATEGORIES.has(rawCategory) ? rawCategory : "all";
+    let players = VALID_PLAYERS.has(rawPlayers) ? rawPlayers : "all";
+    let query = rawQuery;
+
+    if (rawSection === "1p") {
+      if (!rawView || !VALID_VIEWS.has(rawView)) view = "plays";
+      if (!rawPlayers || !VALID_PLAYERS.has(rawPlayers)) players = "1";
+    }
+
+    if (view === "home" && (category !== "all" || players !== "all" || query)) {
+      view = "plays";
+    }
+    if (view !== "plays") {
+      category = "all";
+      players = "all";
+      query = "";
+    }
+
+    const game = rawGame && gameById(rawGame) ? rawGame : null;
+    return { view, category, players, search: query, game };
+  }
+
+  function buildRouteUrl(route) {
+    const params = new URLSearchParams();
+    if (route.view && route.view !== "home") params.set("view", route.view);
+    if (route.view === "plays") {
+      if (route.category && route.category !== "all") params.set("category", route.category);
+      if (route.players && route.players !== "all") params.set("players", route.players);
+      if (route.search) params.set("q", route.search);
+    }
+    if (route.game) params.set("game", route.game);
+    const qs = params.toString();
+    return qs ? "/?" + qs : "/";
+  }
+
+  function currentRoute() {
+    return {
+      view: state.view,
+      category: state.category,
+      players: state.players,
+      search: state.search,
+      game: state.modalGame ? state.modalGame.id : null,
+    };
+  }
+
+  function updateDocumentTitle() {
+    if (state.modalGame) {
+      document.title = state.modalGame.title + " — D'Games";
+      return;
+    }
+    if (state.view === "home") {
+      document.title = "D'Games";
+    } else if (state.view === "plays") {
+      const parts = [];
+      if (state.category !== "all" && CATEGORY_LABELS[state.category]) {
+        parts.push(CATEGORY_LABELS[state.category]);
+      }
+      if (state.players === "1") parts.push("1 Player");
+      else if (state.players === "multi") parts.push("Multiplayer");
+      document.title = (parts.length ? parts.join(" · ") + " Games" : "Games") + " — D'Games";
+    } else if (state.view === "favorites") {
+      document.title = "Saved — D'Games";
+    } else {
+      document.title = "Upcoming — D'Games";
+    }
+  }
+
+  function cancelPendingSearchUrl() {
+    if (searchUrlTimer) {
+      clearTimeout(searchUrlTimer);
+      searchUrlTimer = null;
+    }
+  }
+
+  function flushPendingSearchUrl() {
+    if (!searchUrlTimer) return;
+    clearTimeout(searchUrlTimer);
+    searchUrlTimer = null;
+    syncHistory("replace");
+  }
+
+  function syncHistory(mode, opts = {}) {
+    const url = buildRouteUrl(currentRoute());
+    const modalFromPortal =
+      opts.modalFromPortal !== undefined
+        ? Boolean(opts.modalFromPortal)
+        : Boolean(history.state && history.state.modalFromPortal && state.modalGame);
+    const nextState = { dgRoute: true, modalFromPortal };
+    updateDocumentTitle();
+    const currentUrl = location.pathname + location.search;
+    if (mode === "push") {
+      if (url !== currentUrl) {
+        history.pushState(nextState, "", url);
+      } else {
+        history.replaceState(nextState, "", url);
+      }
+    } else {
+      history.replaceState(nextState, "", url);
+    }
+  }
+
+  function syncFilterControls() {
+    $$("[data-category]").forEach((button) =>
+      button.classList.toggle("is-active", button.dataset.category === state.category),
+    );
+    $$("[data-players]").forEach((b) =>
+      b.classList.toggle("is-active", b.dataset.players === state.players),
+    );
+    const input = $("#search-input");
+    if (input.value !== state.search) input.value = state.search;
+    $("#search-clear").hidden = !state.search;
+  }
+
+  function applyViewUI(view, shouldScroll) {
+    state.view = view;
+    $$(".dg-view").forEach((panel) =>
+      panel.classList.toggle("is-active", panel.id === "view-" + view),
+    );
+    $$("[data-view]").forEach((button) =>
+      button.classList.toggle("is-active", button.dataset.view === view),
+    );
+    $("#page-title").textContent =
+      view === "home"
+        ? "Home"
+        : view === "plays"
+          ? "Games"
+          : view === "favorites"
+            ? "Saved"
+            : "Upcoming";
+    if (shouldScroll) window.scrollTo({ top: 0, behavior: "instant" });
+    if (view === "favorites") renderFavorites();
+  }
+
+  function setIframeLocation(url) {
+    const frame = $("#game-iframe");
+    try {
+      if (frame.contentWindow) {
+        frame.contentWindow.location.replace(url);
+        return;
+      }
+    } catch {}
+    frame.src = url;
+  }
+
+  function ensureIframeBlank() {
+    const frame = $("#game-iframe");
+    try {
+      if (frame.contentWindow && frame.contentWindow.location.href !== "about:blank") {
+        frame.contentWindow.location.replace("about:blank");
+      }
+    } catch {
+      frame.src = "about:blank";
+    }
+  }
+
   function setPlayers(value) {
+    if (!VALID_PLAYERS.has(value)) return;
+    cancelPendingSearchUrl();
     state.players = value;
-    $$("[data-players]").forEach((b) => b.classList.toggle("is-active", b.dataset.players === value));
+    const viewChanged = state.view !== "plays";
+    if (viewChanged) applyViewUI("plays", true);
+    syncFilterControls();
     renderGames();
-    if (state.view !== "plays") setView("plays");
+    syncHistory("push", { modalFromPortal: false });
   }
   function renderAlbums() {
     $("#albums-grid").innerHTML = ALBUMS.map(
@@ -664,6 +844,7 @@
     );
   }
   function clearSearch() {
+    cancelPendingSearchUrl();
     state.search = "";
     $("#search-input").value = "";
     $("#search-clear").hidden = true;
@@ -687,34 +868,27 @@
     $("#home-upcoming-grid").innerHTML = upcomingMarkup(2);
   }
   function setCategory(category) {
+    if (!VALID_CATEGORIES.has(category)) return;
+    cancelPendingSearchUrl();
     state.category = category;
-    $$("[data-category]").forEach((button) =>
-      button.classList.toggle(
-        "is-active",
-        button.dataset.category === category,
-      ),
-    );
+    const viewChanged = state.view !== "plays";
+    if (viewChanged) applyViewUI("plays", true);
+    syncFilterControls();
     renderGames();
-    if (state.view !== "plays") setView("plays");
+    syncHistory("push", { modalFromPortal: false });
   }
   function setView(view) {
-    state.view = view;
-    $$(".dg-view").forEach((panel) =>
-      panel.classList.toggle("is-active", panel.id === "view-" + view),
-    );
-    $$("[data-view]").forEach((button) =>
-      button.classList.toggle("is-active", button.dataset.view === view),
-    );
-    $("#page-title").textContent =
-      view === "home"
-        ? "Home"
-        : view === "plays"
-          ? "Games"
-          : view === "favorites"
-            ? "Saved"
-            : "Upcoming";
-    window.scrollTo({ top: 0, behavior: "instant" });
-    if (view === "favorites") renderFavorites();
+    if (!VALID_VIEWS.has(view)) return;
+    cancelPendingSearchUrl();
+    if (view !== "plays") {
+      state.category = "all";
+      state.players = "all";
+      state.search = "";
+      syncFilterControls();
+      renderGames();
+    }
+    applyViewUI(view, true);
+    syncHistory("push", { modalFromPortal: false });
   }
   function toggleFavorite(id, event) {
     event?.stopPropagation();
@@ -730,20 +904,24 @@
     )?.focus({ preventScroll: true });
     toast(isFavorite(id) ? "Saved" : "Removed");
   }
-  function openGame(id) {
+  function openGameModal(id, opts = {}) {
     const game = gameById(id);
-    if (!game) return;
+    if (!game) return false;
     state.recent = [id, ...state.recent.filter((v) => v !== id)].slice(0, 6);
     try {
       localStorage.setItem("dgames-recent", JSON.stringify(state.recent));
     } catch {}
     state.modalGame = game;
     state.lastFocus = document.activeElement;
+    if (opts.pushHistory) {
+      syncHistory("push", { modalFromPortal: true });
+    }
     $("#modal-title").textContent = game.title;
     $("#modal-genre").textContent = game.genre + " · " + game.time;
+    $("#player-status").textContent = "Loading your game...";
     $("#player-status").hidden = false;
     $("#game-iframe").title = game.title;
-    $("#game-iframe").src = game.url;
+    setIframeLocation(game.url);
     $("#game-modal").classList.add("is-open");
     document.body.classList.add("modal-open");
     $(".dg-app").inert = true;
@@ -756,27 +934,76 @@
         $("#player-status").hidden = false;
       }
     }, 15000);
+    return true;
   }
-  function closeGame() {
+  function openGame(id) {
+    flushPendingSearchUrl();
+    openGameModal(id, { pushHistory: true });
+  }
+  function closeGameModal() {
     $(".dg-app").inert = false;
     clearTimeout(loadTimer);
     if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
     $("#game-modal").classList.remove("is-open");
-    $("#game-iframe").src = "about:blank";
+    setIframeLocation("about:blank");
     document.body.classList.remove("modal-open");
-    if (state.lastFocus && state.lastFocus.focus)
-      state.lastFocus.focus({ preventScroll: true });
+    const focusTarget = state.lastFocus;
     state.lastFocus = null;
     state.modalGame = null;
     renderGames();
+    if (focusTarget && focusTarget.focus)
+      focusTarget.focus({ preventScroll: true });
+  }
+  function closeGame() {
+    if (!state.modalGame) return;
+    const openedFromPortal = Boolean(history.state && history.state.modalFromPortal);
+    closeGameModal();
+    if (openedFromPortal) {
+      history.back();
+    } else {
+      syncHistory("replace", { modalFromPortal: false });
+    }
   }
   function reloadGame() {
-    const frame = $("#game-iframe"),
-      current = frame.src;
-    frame.src = "about:blank";
+    if (!state.modalGame) return;
+    const targetUrl = state.modalGame.url;
+    setIframeLocation("about:blank");
     requestAnimationFrame(() => {
-      if (state.modalGame) frame.src = current;
+      if (state.modalGame) setIframeLocation(targetUrl);
     });
+  }
+  function applyRoute(route, opts = {}) {
+    cancelPendingSearchUrl();
+    const viewChanged = opts.force || route.view !== state.view;
+    const filtersChanged =
+      opts.force ||
+      route.category !== state.category ||
+      route.players !== state.players ||
+      route.search !== state.search;
+
+    state.category = route.category;
+    state.players = route.players;
+    state.search = route.search;
+
+    if (filtersChanged) {
+      syncFilterControls();
+      renderGames();
+    }
+    if (viewChanged) {
+      applyViewUI(route.view, !opts.initial);
+    }
+
+    if (route.game) {
+      if (!state.modalGame || state.modalGame.id !== route.game) {
+        openGameModal(route.game);
+      }
+    } else if (state.modalGame) {
+      closeGameModal();
+    } else {
+      ensureIframeBlank();
+    }
+
+    updateDocumentTitle();
   }
   function toggleFullscreen() {
     const modal = $("#game-modal");
@@ -793,20 +1020,49 @@
       if (open) requestAnimationFrame(() => input.focus());
     });
     $("#search-clear").addEventListener("click", () => {
+      cancelPendingSearchUrl();
       input.value = "";
       state.search = "";
       $("#search-clear").hidden = true;
       renderGames();
+      syncHistory("replace", { modalFromPortal: false });
       input.focus();
     });
     input.addEventListener("input", (event) => {
       state.search = event.target.value.trim();
       $("#search-clear").hidden = !state.search;
+      const switchedToPlays = Boolean(state.search && state.view !== "plays");
+      if (switchedToPlays) {
+        applyViewUI("plays", true);
+      }
       renderGames();
-      if (state.search && state.view !== "plays") setView("plays");
+      cancelPendingSearchUrl();
+      if (switchedToPlays) {
+        syncHistory("push", { modalFromPortal: false });
+      } else {
+        searchUrlTimer = setTimeout(() => {
+          searchUrlTimer = null;
+          syncHistory("replace", { modalFromPortal: false });
+        }, 200);
+      }
     });
   }
   function bindNavigation() {
+    $(".dg-brand")?.addEventListener("click", (event) => {
+      if (
+        event.defaultPrevented ||
+        event.button !== 0 ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.shiftKey ||
+        event.altKey
+      ) {
+        return;
+      }
+      event.preventDefault();
+      if (state.modalGame) closeGameModal();
+      setView("home");
+    });
     $$("[data-view]").forEach((button) =>
       button.addEventListener("click", () => setView(button.dataset.view)),
     );
@@ -844,26 +1100,31 @@
     });
     document.addEventListener("click", (event) => {
       if (event.target.closest("[data-clear-filters]")) {
+        cancelPendingSearchUrl();
         state.search = "";
         state.category = "all";
         state.players = "all";
-        $$("[data-players]").forEach((b) => b.classList.toggle("is-active", b.dataset.players === "all"));
-        $("#search-input").value = "";
-        $("#search-clear").hidden = true;
-        $$("[data-category]").forEach((button) =>
-          button.classList.toggle(
-            "is-active",
-            button.dataset.category === "all",
-          ),
-        );
+        syncFilterControls();
         renderGames();
+        syncHistory("push", { modalFromPortal: false });
+      }
+    });
+    window.addEventListener("popstate", () => {
+      const route = parseRoute(location.search);
+      applyRoute(route);
+      const canonical = buildRouteUrl(route);
+      if (canonical !== location.pathname + location.search) {
+        syncHistory("replace");
       }
     });
   }
   let loadTimer;
   const frame = $("#game-iframe");
   frame.addEventListener("load", () => {
-    if (!state.modalGame) return;
+    if (!state.modalGame) {
+      ensureIframeBlank();
+      return;
+    }
     clearTimeout(loadTimer);
     $("#player-status").hidden = true;
     frame.contentWindow?.focus();
@@ -920,6 +1181,7 @@
   bindSearch();
   bindNavigation();
   startRotation();
-  const section = new URLSearchParams(location.search).get("section");
-  if (section === "1p") setPlayers("1");
+  const initialRoute = parseRoute(location.search);
+  applyRoute(initialRoute, { force: true, initial: true });
+  syncHistory("replace", { modalFromPortal: false });
 })();
