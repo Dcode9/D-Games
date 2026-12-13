@@ -110,18 +110,18 @@ const keys={L:$('kL'),U:$('kU'),D:$('kD'),R:$('kR')};
 const DIRS={L:{x:-1,y:0},U:{x:0,y:-1},D:{x:0,y:1},R:{x:1,y:0}};
 function level(){return 1+Math.floor(score/60)}
 function snakeCol(a){const L=Math.min(8,level()-1);return 'hsla('+(100-L*7)+','+Math.max(28,70-L*6)+'%,'+(40+L*1.5)+'%,'+a+')'}
-let snake=[],dir=DIRS.R,queue=[],food={x:15,y:10},bonus=null,bonusT=0,score=0,eaten=0,running=false,paused=false,acc=0,last=0,parts=[];
+let snake=[],dir=DIRS.R,queue=[],food={x:15,y:10},bonus=null,bonusT=0,score=0,eaten=0,running=false,paused=false,acc=0,last=0,raf=0,parts=[];
 let best=+localStorage.getItem('neon-snake-best')||0;
 let guideOn=true,guideTouched=false,sound=true,tut=null,overlayMode='menu';
 let ac=null;
 function tone(f,d,type,g){if(!sound)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();const o=ac.createOscillator(),v=ac.createGain();o.type=type||'triangle';o.frequency.value=f;v.gain.setValueAtTime(g||.05,ac.currentTime);v.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.connect(v);v.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
 function buzz(p){try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
 function layout(){const st=$('stage');const ah=st.clientHeight-12,aw=st.clientWidth-16;const s=Math.max(.3,Math.min(ah/(SIZE+6),aw/(SIZE+6),1.6));cv.style.width=Math.floor(SIZE*s)+'px';cv.style.height=Math.floor(SIZE*s)+'px'}
-addEventListener('resize',layout);
+addEventListener('resize',()=>{layout();draw()});
 function hud(){$('hud-score').textContent=score;$('hud-len').textContent=snake.length;$('hud-level').textContent=level();$('hud-best').textContent=best}
 function setHint(h){hintEl.innerHTML=h}
 function defHint(){if(tut)return;if(!running){setHint('Press Play to start');return}setHint(guideOn?'The lit <em>key</em> steers toward the apple.':'Guide off. Plan your own route.')}
-function setGuide(on,user){guideOn=on;if(user)guideTouched=true;guideBtn.textContent='GUIDE '+(on?'ON':'OFF');guideBtn.setAttribute('aria-pressed',String(on));if(!on)clearGuide();defHint()}
+function setGuide(on,user){guideOn=on;if(user)guideTouched=true;guideBtn.textContent='GUIDE '+(on?'ON':'OFF');guideBtn.setAttribute('aria-pressed',String(on));if(!on)clearGuide();else if(running&&!paused)guideTick();defHint()}
 function setSound(on){sound=on;soundBtn.textContent='SND '+(on?'ON':'OFF');soundBtn.setAttribute('aria-pressed',String(on))}
 function clearGuide(){for(const k in keys)keys[k].classList.remove('guide')}
 function free(x,y){return !snake.some(s=>s.x===x&&s.y===y)}
@@ -169,15 +169,17 @@ else if(t.step===1&&t.ate>=2){t.step=2;maybeBonus(true);tone(660,.1);tutSet()}
 else if(t.step===2){if(t.bonus){t.step=3;t.t=0;tone(780,.15);tutSet()}else if(!bonus)maybeBonus(true)}
 else if(t.step===3){t.t+=1/60;if(t.t>2)endTut()}}
 function guideTick(){clearGuide();if(!guideOn||!running||paused)return;const g=nextGuide();if(g)keys[g].classList.add('guide')}
-function endTut(){tut=null;running=false;clearGuide();showMenu('Tutorial done','You know the controls. Hit Play for a real run.')}
+function stopLoop(){if(raf){cancelAnimationFrame(raf);raf=0}}
+function startLoop(){stopLoop();if(running&&!paused){last=0;raf=requestAnimationFrame(frame)}}
+function endTut(){tut=null;running=false;stopLoop();clearGuide();showMenu('Tutorial done','You know the controls. Hit Play for a real run.');draw()}
 const STEP_MS=()=>Math.max(60,130-Math.floor(score/30)*8)*(tut?1.4:1);
-function frame(ts){requestAnimationFrame(frame);if(!last)last=ts;const dt=ts-last;last=ts;
-if(running&&!paused){acc+=dt;const sp=STEP_MS();let n=0;while(acc>=sp&&n<3&&running){acc-=sp;tick();n++}if(tut)tutTick();guideTick();if(!tut&&!guideTouched&&guideOn&&level()>=3)setGuide(false,false)}
-draw()}
+function frame(ts){raf=0;if(!running||paused)return;if(!last)last=ts;const dt=Math.max(0,ts-last);last=ts;
+acc+=dt;const sp=STEP_MS();let n=0;while(acc>=sp&&n<3&&running){acc-=sp;tick();n++}if(tut&&running)tutTick();if(n>0&&running)guideTick();if(!tut&&!guideTouched&&guideOn&&level()>=3)setGuide(false,false);
+draw();if(running&&!paused)raf=requestAnimationFrame(frame)}
 function showMenu(title,text,stats){overlayMode='menu';head.textContent=title;msg.textContent=text;rules.hidden=!!stats;if(stats){statsBox.hidden=false;statsBox.innerHTML=stats}else statsBox.hidden=true;start.textContent=stats?'Play again':'Play';overlay.hidden=false;defHint()}
-function gameOver(){running=false;clearGuide();upBest();hud();tone(110,.4,'sawtooth',.08);buzz([40,30,60]);showMenu('Run over','The snake crashed.','<div><span>Score</span><b>'+score+'</b></div><div><span>Length</span><b>'+snake.length+'</b></div><div><span>Best</span><b>'+best+'</b></div>')}
-function begin(isTut){overlay.hidden=true;paused=false;reset();if(isTut){tut={step:0,turned:false,ate:0,bonus:false,t:0};setGuide(true,true)}else{tut=null;if(!guideTouched)setGuide(true,false)}running=true;last=0;layout();if(tut)tutSet();else defHint();tone(440,.1)}
-function pause(on){if(!running||on===paused)return;paused=on;if(paused){setHint('Paused. Press P to resume.');clearGuide()}else{defHint();if(tut)tutSet()}}
+function gameOver(){running=false;stopLoop();clearGuide();upBest();hud();tone(110,.4,'sawtooth',.08);buzz([40,30,60]);showMenu('Run over','The snake crashed.','<div><span>Score</span><b>'+score+'</b></div><div><span>Length</span><b>'+snake.length+'</b></div><div><span>Best</span><b>'+best+'</b></div>');draw()}
+function begin(isTut){overlay.hidden=true;paused=false;reset();if(isTut){tut={step:0,turned:false,ate:0,bonus:false,t:0};setGuide(true,true)}else{tut=null;if(!guideTouched)setGuide(true,false)}running=true;last=0;layout();if(tut)tutSet();else defHint();guideTick();tone(440,.1);startLoop()}
+function pause(on){if(!running||on===paused)return;paused=on;if(paused){stopLoop();setHint('Paused. Press P to resume.');clearGuide();draw()}else{defHint();if(tut)tutSet();guideTick();startLoop()}}
 start.addEventListener('click',e=>{if(overlayMode==='help'&&running){overlay.hidden=true;pause(false);return}begin(false)});
 tutBtn.addEventListener('click',()=>begin(true));
 helpBtn.addEventListener('click',()=>{if(running)pause(true);showMenu('How to play','Steer, eat, grow.');rules.hidden=false;start.textContent=running?'Resume':'Play';overlayMode='help'});
@@ -190,9 +192,9 @@ cv.addEventListener('pointerup',e=>{const dx=e.clientX-sx,dy=e.clientY-sy;if(Mat
 const KM={ArrowUp:'U',w:'U',W:'U',ArrowDown:'D',s:'D',S:'D',ArrowLeft:'L',a:'L',A:'L',ArrowRight:'R',d:'R',D:'R'};
 addEventListener('keydown',e=>{if(e.key==='p'||e.key==='P'||e.key==='Escape'){pause(!paused);return}const n=KM[e.key];if(n&&overlay.hidden){e.preventDefault();keys[n].classList.add('is-down');turn(n)}});
 addEventListener('keyup',e=>{const n=KM[e.key];if(n)keys[n].classList.remove('is-down')});
-document.addEventListener('visibilitychange',()=>{if(document.hidden)pause(true)});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(running&&!paused)pause(true);else stopLoop()}});
 window.__t={s:()=>({tut:tut?tut.step:null,running,score,len:snake.length,lvl:level()}),guide:()=>{const g=nextGuide();return g},turn:n=>turn(n)};
-setSound(true);setGuide(true,false);reset();hud();layout();running=false;requestAnimationFrame(frame);
+setSound(true);setGuide(true,false);reset();hud();layout();running=false;draw();
 })();
 </script>
 <script src="/haptics.js" defer></script></body>

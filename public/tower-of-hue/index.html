@@ -118,7 +118,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
   function resize(){
     dpr=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;
     canvas.width=W*dpr;canvas.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
-    if(state==='idle'||state==='menu'){setup();draw()}
+    if(state==='idle'||state==='menu'){setup();draw()}else draw();
   }
   addEventListener('resize',resize);
   function baseY(){const r=document.querySelector('.padwrap').getBoundingClientRect();return Math.min(H-150,r.top-60)}
@@ -190,22 +190,30 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
     }
     spawn();sync();
   }
+  function stopLoop(){if(raf){cancelAnimationFrame(raf);raf=0}}
+  function resumeGame(){
+    if(state!=='paused')return;
+    overlay.style.display='none';state='play';
+    last=performance.now();stopLoop();raf=requestAnimationFrame(frame);
+  }
   function finishTutorial(){
-    tut=null;state='menu';
+    tut=null;state='menu';stopLoop();aligned=false;keyBtn.classList.remove('now');
     message.textContent='Tutorial done. You know the lines, the perfect zone and the grow bonus. Ready for a real run?';
-    start.textContent='Play';overlay.style.display='grid';
+    start.textContent='Play';overlay.style.display='grid';draw();
   }
   function gameOver(){
-    state='over';
+    state='over';stopLoop();aligned=false;keyBtn.classList.remove('now');
     if(cur)debris.push({x:cur.x,wy:cur.wy,w:cur.w,h:BH,c:cur.c,vy:0,vx:0});
     cur=null;shake=12;tone(140,.3,'sawtooth',.06);buzz(80);
     message.textContent='Toppled at height '+score+'. Best: '+best+'.';
-    start.textContent='Build again';overlay.style.display='grid';sync();
+    start.textContent='Build again';overlay.style.display='grid';sync();draw();
   }
 
   function frame(t){
-    const dt=Math.min(.04,(t-last)/1000);last=t;
-    if(state==='play'&&cur){
+    raf=0;
+    if(state!=='play')return;
+    const dt=Math.min(.04,Math.max(0,(t-last)/1000));last=t;
+    if(cur){
       cur.x+=speed()*dir*dt;
       if(cur.x+cur.w>W+120)dir=-1;if(cur.x<-120)dir=1;
       const p=blocks[blocks.length-1];
@@ -215,7 +223,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
     camT=Math.max(0,H*.4-(blocks[blocks.length-1].wy-BH));
     cam+=(camT-cam)*Math.min(1,dt*6);
     draw();
-    raf=requestAnimationFrame(frame);
+    if(state==='play')raf=requestAnimationFrame(frame);
   }
 
   function draw(){
@@ -273,16 +281,25 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
     if(e.key===' '||e.key==='Enter'){
       if(overlay.style.display!=='none'&&document.activeElement&&document.activeElement.tagName==='BUTTON')return;
       e.preventDefault();if(e.repeat)return;
-      if(state==='play')place();else startGame();
+      if(state==='play')place();else if(state==='paused')resumeGame();else startGame();
     }
   },{passive:false});
-  start.addEventListener('click',startGame);
+  start.addEventListener('click',()=>{if(state==='paused')resumeGame();else startGame()});
   tutBtn.addEventListener('click',startTutorial);
   guideBtn.addEventListener('click',()=>setGuide(!guideOn,true));
   helpBtn.addEventListener('click',()=>{
-    if(state==='play'){cancelAnimationFrame(raf);state='menu'}
+    if(state==='play'){stopLoop();state='menu';aligned=false;keyBtn.classList.remove('now');draw()}
     message.textContent='Line it up, hit PERFECT, keep climbing.';
     start.textContent='Play';overlay.style.display='grid';
+  });
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden){
+      if(state==='play'){
+        state='paused';stopLoop();aligned=false;keyBtn.classList.remove('now');
+        message.textContent='Paused. Tap Resume to keep building.';
+        start.textContent='Resume';overlay.style.display='grid';draw();
+      }else stopLoop();
+    }
   });
 
   window.__tw={s:()=>({state,score,streak,aligned,tut:tut&&tut.i,w:blocks.length&&blocks[blocks.length-1].w}),
