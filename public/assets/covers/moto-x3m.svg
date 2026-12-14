@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" width="640" height="420">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1d356b"/>
+      <stop offset="52%" stop-color="#4e79b8"/>
+      <stop offset="100%" stop-color="#f7a859"/>
+    </linearGradient>
+    <linearGradient id="sand" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f0bd65"/>
+      <stop offset="100%" stop-color="#c47e2c"/>
+    </linearGradient>
+    <linearGradient id="ramp" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#b5672c"/>
+      <stop offset="100%" stop-color="#6e3814"/>
+    </linearGradient>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="5" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Sunset Beach Sky -->
+  <rect width="640" height="420" fill="url(#sky)"/>
+  <circle cx="510" cy="118" r="58" fill="#ffd98c" opacity="0.24"/>
+  <circle cx="510" cy="118" r="36" fill="#ffecad" opacity="0.86"/>
+  <!-- Ocean Horizon -->
+  <rect x="0" y="264" width="640" height="60" fill="#2c6fa8" opacity="0.72"/>
+  <rect x="0" y="274" width="640" height="4" fill="#ffe19c" opacity="0.35"/>
+
+  <!-- Rolling Beach Dunes -->
+  <path d="M 0 326 Q 110 292 220 336 T 460 322 T 640 338 L 640 420 L 0 420 Z" fill="url(#sand)"/>
+  <path d="M 0 326 Q 110 292 220 336 T 460 322 T 640 338" fill="none" stroke="#ffe5a3" stroke-width="4"/>
+
+  <!-- Wooden Stunt Ramp -->
+  <polygon points="82,340 242,248 242,340" fill="url(#ramp)" stroke="#4a240c" stroke-width="3"/>
+  <line x1="82" y1="340" x2="242" y2="248" stroke="#ffd166" stroke-width="5" stroke-dasharray="14 10"/>
+
+  <!-- Explosive TNT Crates Below Jump -->
+  <g transform="translate(310, 296)">
+    <rect x="0" y="0" width="44" height="44" rx="5" fill="#d93829" stroke="#5e110a" stroke-width="3"/>
+    <rect x="3" y="14" width="38" height="16" fill="#ffd166"/>
+    <text x="22" y="27" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="900" font-size="13" fill="#181c2b">TNT</text>
+  </g>
+  <g transform="translate(358, 302)">
+    <rect x="0" y="0" width="40" height="40" rx="5" fill="#d93829" stroke="#5e110a" stroke-width="3"/>
+    <rect x="3" y="12" width="34" height="15" fill="#ffd166"/>
+    <text x="20" y="24" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="900" font-size="12" fill="#181c2b">TNT</text>
+  </g>
+
+  <!-- Flip Arc Trail -->
+  <path d="M 226 244 Q 320 90 430 164" fill="none" stroke="#fff3c4" stroke-width="4.5" stroke-dasharray="12 10" stroke-linecap="round" opacity="0.8"/>
+
+  <!-- Dirt Bike & Rider Mid-Backflip -->
+  <g transform="translate(350, 166) rotate(-32)">
+    <!-- Rear & Front Knobby Wheels -->
+    <circle cx="-42" cy="24" r="22" fill="#1b1f2e" stroke="#3c445e" stroke-width="5"/>
+    <circle cx="-42" cy="24" r="9" fill="#d9e2f2"/>
+    <circle cx="44" cy="24" r="22" fill="#1b1f2e" stroke="#3c445e" stroke-width="5"/>
+    <circle cx="44" cy="24" r="9" fill="#d9e2f2"/>
+    <!-- Forks & Swingarm -->
+    <line x1="-42" y1="24" x2="-6" y2="8" stroke="#cfd8eb" stroke-width="6" stroke-linecap="round"/>
+    <line x1="44" y1="24" x2="22" y2="-12" stroke="#ffd166" stroke-width="6" stroke-linecap="round"/>
+    <!-- Bike Frame & Fairing -->
+    <polygon points="-44,4 -10,-12 34,-14 14,10 -24,12" fill="#ff3b3b" stroke="#ffffff" stroke-width="2.5"/>
+    <rect x="-12" y="-12" width="22" height="8" rx="3" fill="#1b1f2e"/>
+    <!-- Exhaust Flame -->
+    <polygon points="-46,8 -68,14 -52,18" fill="#ff9f43" filter="url(#glow)"/>
+    <!-- Rider Body -->
+    <line x1="-8" y1="-10" x2="6" y2="-36" stroke="#1f2942" stroke-width="11" stroke-linecap="round"/>
+    <line x1="6" y1="-34" x2="24" y2="-16" stroke="#ff5a4e" stroke-width="7" stroke-linecap="round"/>
+    <line x1="-8" y1="-10" x2="-12" y2="12" stroke="#2c3e66" stroke-width="8" stroke-linecap="round"/>
+    <!-- Helmet -->
+    <circle cx="10" cy="-48" r="13" fill="#ffffff" stroke="#1b1f2e" stroke-width="2.5"/>
+    <rect x="12" y="-53" width="11" height="8" rx="3" fill="#ff3b3b"/>
+  </g>
+
+  <!-- Bonus Pop Callout -->
+  <g transform="translate(454, 96)">
+    <rect x="0" y="0" width="144" height="32" rx="16" fill="#141933" opacity="0.86" stroke="#4de8b0" stroke-width="2"/>
+    <text x="72" y="21" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="900" font-size="14" fill="#4de8b0">BACKFLIP -0.5s</text>
+  </g>
+
+  <!-- Title Badge -->
+  <g transform="translate(30, 344)">
+    <rect x="0" y="0" width="226" height="50" rx="13" fill="#141933" opacity="0.88" stroke="#ff5233" stroke-width="2.5"/>
+    <text x="113" y="34" text-anchor="middle" font-family="'Segoe UI', system-ui, sans-serif" font-weight="900" font-size="26" letter-spacing="1.8" fill="#ffffff">MOTO <tspan fill="#ffd166">X3M</tspan></text>
+  </g>
+</svg>
