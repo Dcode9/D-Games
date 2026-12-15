@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" width="640" height="420">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b1338"/>
+      <stop offset="55%" stop-color="#19286e"/>
+      <stop offset="100%" stop-color="#3b1d78"/>
+    </linearGradient>
+    <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#12225e"/>
+      <stop offset="100%" stop-color="#070e2e"/>
+    </linearGradient>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="5" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Neon Grid Background -->
+  <rect width="640" height="420" fill="url(#bg)"/>
+  <g stroke="#4e79ff" stroke-width="1.2" opacity="0.18">
+    <line x1="0" y1="70" x2="640" y2="70"/>
+    <line x1="0" y1="140" x2="640" y2="140"/>
+    <line x1="0" y1="210" x2="640" y2="210"/>
+    <line x1="0" y1="280" x2="640" y2="280"/>
+    <line x1="80" y1="0" x2="80" y2="330"/>
+    <line x1="160" y1="0" x2="160" y2="330"/>
+    <line x1="240" y1="0" x2="240" y2="330"/>
+    <line x1="320" y1="0" x2="320" y2="330"/>
+    <line x1="400" y1="0" x2="400" y2="330"/>
+    <line x1="480" y1="0" x2="480" y2="330"/>
+    <line x1="560" y1="0" x2="560" y2="330"/>
+  </g>
+
+  <!-- Floor -->
+  <rect x="0" y="330" width="640" height="90" fill="url(#floor)"/>
+  <line x1="0" y1="330" x2="640" y2="330" stroke="#6ef3ff" stroke-width="4" filter="url(#glow)"/>
+
+  <!-- Neon Blocks & Spikes -->
+  <rect x="380" y="278" width="52" height="52" fill="#182a6b" stroke="#6ef3ff" stroke-width="3"/>
+  <rect x="432" y="278" width="52" height="52" fill="#182a6b" stroke="#6ef3ff" stroke-width="3"/>
+  <rect x="432" y="226" width="52" height="52" fill="#182a6b" stroke="#6ef3ff" stroke-width="3"/>
+
+  <!-- Glowing Spikes -->
+  <g fill="#0e132b" stroke="#ff4da6" stroke-width="3" filter="url(#glow)">
+    <polygon points="216,330 242,276 268,330"/>
+    <polygon points="268,330 294,276 320,330"/>
+    <polygon points="320,330 346,276 372,330"/>
+  </g>
+
+  <!-- Yellow Mid-Air Jump Orb -->
+  <g transform="translate(362, 184)" filter="url(#glow)">
+    <circle cx="0" cy="0" r="24" fill="none" stroke="#ffd166" stroke-width="3.5" stroke-dasharray="10 6"/>
+    <circle cx="0" cy="0" r="14" fill="#ffd166"/>
+    <circle cx="0" cy="0" r="6" fill="#ffffff"/>
+  </g>
+
+  <!-- Magenta Ship Portal Ahead -->
+  <g transform="translate(546, 174)" filter="url(#glow)">
+    <ellipse cx="0" cy="0" rx="20" ry="66" fill="#ff4da6" opacity="0.28"/>
+    <ellipse cx="0" cy="0" rx="14" ry="56" fill="none" stroke="#ff66c4" stroke-width="5"/>
+    <ellipse cx="0" cy="0" rx="6" ry="40" fill="none" stroke="#ffffff" stroke-width="2.5"/>
+  </g>
+
+  <!-- Motion Trail -->
+  <g opacity="0.55">
+    <rect x="92" y="226" width="16" height="16" rx="3" fill="#4de8ff" transform="rotate(14 100 234)"/>
+    <rect x="122" y="206" width="22" height="22" rx="4" fill="#4de8ff" transform="rotate(24 133 217)"/>
+    <rect x="158" y="182" width="28" height="28" rx="4" fill="#70f5ff" transform="rotate(34 172 196)"/>
+  </g>
+
+  <!-- Iconic Neon Geometry Cube Mid-Jump -->
+  <g transform="translate(234, 152) rotate(26)" filter="url(#glow)">
+    <rect x="-32" y="-32" width="64" height="64" rx="7" fill="#5ce6ff" stroke="#101736" stroke-width="4"/>
+    <rect x="-24" y="-24" width="48" height="48" rx="4" fill="#ffd166"/>
+    <!-- Eyes & Grin -->
+    <rect x="-15" y="-12" width="11" height="11" rx="2" fill="#101736"/>
+    <rect x="4" y="-12" width="11" height="11" rx="2" fill="#101736"/>
+    <rect x="-15" y="7" width="30" height="8" rx="2" fill="#101736"/>
+  </g>
+
+  <!-- Title Badge -->
+  <g transform="translate(30, 344)">
+    <rect x="0" y="0" width="296" height="50" rx="13" fill="#0d1433" opacity="0.9" stroke="#5ce6ff" stroke-width="2.5"/>
+    <text x="148" y="33" text-anchor="middle" font-family="'Segoe UI', system-ui, sans-serif" font-weight="900" font-size="24" letter-spacing="1.6" fill="#ffffff">GEOMETRY <tspan fill="#ffd166">DASH</tspan></text>
+  </g>
+</svg>
