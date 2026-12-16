@@ -13,6 +13,7 @@
       --gold: #ffd166;
       --mint: #4de8b0;
       --pink: #ff4da6;
+      --orange: #ff9f43;
       --text: #f7f9ff;
       --muted: rgba(247, 249, 255, 0.74);
     }
@@ -65,7 +66,7 @@
 
     .progress-wrap {
       flex: 1;
-      max-width: 360px;
+      max-width: 380px;
       display: flex;
       align-items: center;
       gap: 10px;
@@ -100,6 +101,12 @@
       color: var(--gold);
       min-width: 36px;
       text-align: right;
+    }
+
+    .coin-pips {
+      font-size: 12px;
+      letter-spacing: 2px;
+      color: var(--gold);
     }
 
     .hud-pill {
@@ -171,22 +178,24 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 16px;
+      padding: 14px;
       z-index: 20;
-      background: radial-gradient(circle at center, rgba(14, 20, 52, 0.48), rgba(6, 10, 28, 0.85));
+      background: radial-gradient(circle at center, rgba(14, 20, 52, 0.48), rgba(6, 10, 28, 0.86));
       transition: opacity 0.2s ease;
     }
 
     .overlay.hidden { opacity: 0; pointer-events: none; }
 
     .card {
-      width: min(440px, 95vw);
+      width: min(470px, 95vw);
+      max-height: 92vh;
+      overflow-y: auto;
       background: rgba(15, 22, 52, 0.95);
       border: 1px solid rgba(92, 230, 255, 0.28);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
       border-radius: 22px;
-      padding: 24px 22px 20px;
+      padding: 22px 20px 18px;
       text-align: center;
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
     }
@@ -201,37 +210,93 @@
     .title span { color: var(--gold); }
 
     .subtitle {
-      margin: 7px 0 14px;
-      font-size: 13px;
+      margin: 6px 0 12px;
+      font-size: 12.5px;
       color: var(--muted);
       line-height: 1.45;
     }
 
-    .stage-list {
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin: 10px 0 6px;
+    }
+    .section-head strong { color: var(--gold); }
+
+    /* 6-Icon Skin Strip */
+    .skin-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin: 12px 0 16px;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
     }
 
-    .stage-btn {
+    .skin-btn {
       background: rgba(255, 255, 255, 0.06);
-      border: 2px solid rgba(255, 255, 255, 0.14);
-      border-radius: 14px;
-      padding: 12px 10px;
+      border: 2px solid rgba(255, 255, 255, 0.13);
+      border-radius: 11px;
+      padding: 7px 3px;
       color: #fff;
       cursor: pointer;
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 4px;
+      transition: transform 0.12s ease, border-color 0.15s ease;
+    }
+    .skin-btn:hover { transform: translateY(-1px); background: rgba(255, 255, 255, 0.12); }
+    .skin-btn.selected { border-color: var(--mint); background: rgba(77, 232, 176, 0.16); }
+    .skin-btn.locked { opacity: 0.55; }
+    .skin-cube {
+      width: 24px;
+      height: 24px;
+      border-radius: 4px;
+      border: 2px solid #0c1330;
+      position: relative;
+    }
+    .skin-cube::after {
+      content: "";
+      position: absolute;
+      inset: 4px;
+      background: var(--inner);
+      border-radius: 2px;
+    }
+    .skin-req { font-size: 9.5px; font-weight: 800; color: var(--gold); }
+    .skin-btn.selected .skin-req { color: var(--mint); }
+
+    /* 3 Stages */
+    .stage-list {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 6px 0 14px;
+    }
+
+    .stage-btn {
+      background: rgba(255, 255, 255, 0.06);
+      border: 2px solid rgba(255, 255, 255, 0.14);
+      border-radius: 13px;
+      padding: 10px 6px;
+      color: #fff;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
       transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
     }
     .stage-btn:hover { background: rgba(255, 255, 255, 0.12); transform: translateY(-1px); }
     .stage-btn.active { border-color: var(--cyan); background: rgba(92, 230, 255, 0.15); }
-    .stage-btn .name { font-size: 14px; font-weight: 900; }
-    .stage-btn .diff { font-size: 10.5px; font-weight: 800; color: var(--gold); text-transform: uppercase; letter-spacing: 0.06em; }
-    .stage-btn .best { font-size: 11px; color: var(--mint); font-weight: 700; }
+    .stage-btn .name { font-size: 12.5px; font-weight: 900; line-height: 1.15; }
+    .stage-btn .diff { font-size: 10px; font-weight: 800; color: var(--gold); text-transform: uppercase; letter-spacing: 0.05em; }
+    .stage-btn .best { font-size: 10.5px; color: var(--mint); font-weight: 700; }
+    .stage-btn .coins { font-size: 10.5px; color: var(--gold); letter-spacing: 1px; }
 
     .btn-row {
       display: grid;
@@ -272,17 +337,17 @@
     .hint-row {
       display: flex;
       justify-content: center;
-      gap: 7px;
+      gap: 6px;
       flex-wrap: wrap;
-      margin-top: 13px;
+      margin-top: 12px;
     }
 
     .chip {
       background: rgba(255, 255, 255, 0.07);
       border: 1px solid rgba(255, 255, 255, 0.12);
       border-radius: 9px;
-      padding: 5px 9px;
-      font-size: 11px;
+      padding: 5px 8px;
+      font-size: 10.5px;
       font-weight: 600;
     }
     .chip strong { color: var(--gold); }
@@ -294,10 +359,11 @@
   <!-- Top HUD -->
   <div class="hud-top">
     <div class="hud-group">
-      <div class="hud-pill" id="modePill">NORMAL</div>
+      <div class="hud-pill" id="modePill">ATTEMPT 1</div>
     </div>
 
     <div class="progress-wrap">
+      <div class="coin-pips" id="coinPips">○○○</div>
       <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
       <div class="progress-pct" id="progressPct">0%</div>
     </div>
@@ -318,8 +384,12 @@
   <div class="overlay" id="menuOverlay">
     <div class="card">
       <h1 class="title">GEOMETRY <span>DASH</span></h1>
-      <p class="subtitle" id="menuSubtitle">Jump and fly to the beat! Hit yellow jump orbs in mid-air and steer through Ship portals.</p>
+      <p class="subtitle" id="menuSubtitle">3 rhythmic stages with Ship, UFO, Gravity-Flip &amp; Speed portals. Collect Secret Gold Coins to unlock all 6 Cube icons!</p>
 
+      <div class="section-head"><span>Cube Skins</span><strong id="totalCoinsLabel">🪙 0 / 9</strong></div>
+      <div class="skin-grid" id="skinGrid"></div>
+
+      <div class="section-head"><span>Select Stage</span><span>3 Levels</span></div>
       <div class="stage-list" id="stageList"></div>
 
       <div class="btn-row">
@@ -328,7 +398,7 @@
       </div>
 
       <div class="hint-row">
-        <div class="chip"><strong>Space / ↑ / Tap</strong> Jump · Fly (Ship)</div>
+        <div class="chip"><strong>Space / ↑ / Tap</strong> Jump · Ship · UFO Hop</div>
         <div class="chip"><strong>Yellow Orb</strong> Tap Mid-Air</div>
         <div class="chip"><strong>Z / X</strong> Practice Checkpoints</div>
       </div>
@@ -344,6 +414,7 @@
     const canvas = document.getElementById('gameCanvas');
     const ctx = canvas.getContext('2d');
     const modePill = document.getElementById('modePill');
+    const coinPips = document.getElementById('coinPips');
     const progressFill = document.getElementById('progressFill');
     const progressPct = document.getElementById('progressPct');
     const pauseBtn = document.getElementById('pauseBtn');
@@ -353,6 +424,8 @@
     const delCpBtn = document.getElementById('delCpBtn');
     const menuOverlay = document.getElementById('menuOverlay');
     const menuSubtitle = document.getElementById('menuSubtitle');
+    const totalCoinsLabel = document.getElementById('totalCoinsLabel');
+    const skinGrid = document.getElementById('skinGrid');
     const stageList = document.getElementById('stageList');
     const playNormalBtn = document.getElementById('playNormalBtn');
     const playPracticeBtn = document.getElementById('playPracticeBtn');
@@ -362,23 +435,36 @@
     const H = 540;
     const TILE = 48;
     const GROUND_Y = 444;
-    const CEIL_Y = 54;
-    const SCROLL_SPEED = 408;
+    const CEIL_Y = 60;
+    const BASE_SPEED = 408;
+
+    // === 6 UNLOCKABLE SKINS ===
+    const SKINS = [
+      { id: 'classic', name: 'Classic', req: 0, outer: '#5ce6ff', inner: '#ffd166', face: 'smile' },
+      { id: 'cyber',   name: 'Cyber',   req: 1, outer: '#4de860', inner: '#17223d', face: 'visor' },
+      { id: 'inferno', name: 'Inferno', req: 2, outer: '#ff4b3e', inner: '#ffd166', face: 'fierce' },
+      { id: 'galaxy',  name: 'Galaxy',  req: 4, outer: '#9b5cff', inner: '#5ce6ff', face: 'star' },
+      { id: 'pink',    name: 'Hyper',   req: 6, outer: '#ff4da6', inner: '#ffffff', face: 'diamond' },
+      { id: 'crown',   name: 'Boss',    req: 8, outer: '#ffd166', inner: '#212b5e', face: 'crown' },
+    ];
 
     // === PERSISTENCE ===
-    const STORE_KEY = 'dgames_geometry_dash_v1';
+    const STORE_KEY = 'dgames_geometry_dash_v2';
+    const LEGACY_KEY = 'dgames_geometry_dash_v1';
     function loadSave() {
       try {
-        const raw = localStorage.getItem(STORE_KEY);
-        if (!raw) return { bestNormal: {}, bestPractice: {}, muted: false };
+        const raw = localStorage.getItem(STORE_KEY) || localStorage.getItem(LEGACY_KEY);
+        if (!raw) return { bestNormal: {}, bestPractice: {}, coins: {}, skin: 'classic', muted: false };
         const p = JSON.parse(raw);
         return {
           bestNormal: p.bestNormal || {},
           bestPractice: p.bestPractice || {},
+          coins: p.coins || {}, // { stageId: [0, 1, 2] }
+          skin: SKINS.some(s => s.id === p.skin) ? p.skin : 'classic',
           muted: Boolean(p.muted),
         };
       } catch {
-        return { bestNormal: {}, bestPractice: {}, muted: false };
+        return { bestNormal: {}, bestPractice: {}, coins: {}, skin: 'classic', muted: false };
       }
     }
     function persistSave() {
@@ -386,41 +472,47 @@
     }
     const save = loadSave();
 
-    // === HANDCRAFTED STAGES (Grid coords: gx = tile X, gy = tiles above floor; 0 = on floor) ===
+    function getTotalCoins() {
+      return Object.values(save.coins).reduce((acc, arr) => acc + (Array.isArray(arr) ? arr.length : 0), 0);
+    }
+    function getActiveSkin() {
+      return SKINS.find(s => s.id === save.skin) || SKINS[0];
+    }
+
+    // === 3 HANDCRAFTED STAGES (with 3 Secret Coins each) ===
     function buildStage1() {
       const objs = [];
       const addSpike = (gx, gy = 0) => objs.push({ t: 'spike', gx, gy });
       const addBlock = (gx, gy = 0) => objs.push({ t: 'block', gx, gy });
       const addPad   = (gx, gy = 0) => objs.push({ t: 'pad', gx, gy });
       const addOrb   = (gx, gy) => objs.push({ t: 'orb', gx, gy });
+      const addCoin  = (gx, gy, cid) => objs.push({ t: 'coin', gx, gy, cid });
 
-      // Opening rhythmic single & double spikes
       addSpike(12);
       addSpike(20); addSpike(21);
-      // First block staircase
       addBlock(28, 0); addBlock(29, 0);
       addBlock(33, 1); addBlock(34, 1); addSpike(32, 0); addSpike(33, 0); addSpike(34, 0);
       addBlock(38, 2); addBlock(39, 2); addSpike(37, 0); addSpike(38, 0); addSpike(39, 0);
-      // Yellow jump pad launch over triple spike
+      addCoin(38.5, 4.0, 0); // Secret Coin 1: high jump off staircase top
+
       addPad(45, 0);
       addSpike(47, 0); addSpike(48, 0); addSpike(49, 0);
       addBlock(51, 2); addBlock(52, 2); addBlock(53, 2);
-      // Mid-air yellow jump orb section
       addSpike(58, 0); addSpike(59, 0); addSpike(60, 0); addSpike(61, 0);
       addOrb(59.5, 1.5);
       addBlock(63, 1); addBlock(64, 1); addBlock(65, 1);
       addSpike(64, 2);
-      // Fast pillar hops
       addBlock(71, 0); addSpike(73, 0); addSpike(74, 0);
       addBlock(75, 1); addSpike(77, 0); addSpike(78, 0);
       addBlock(79, 2); addBlock(80, 2);
       addPad(80, 3);
+      addCoin(84, 5.2, 1); // Secret Coin 2: peak of high pad arc
       addSpike(82, 0); addSpike(83, 0); addSpike(84, 0); addSpike(85, 0);
       addBlock(87, 3); addBlock(88, 3); addBlock(89, 3);
-      // Double orb finale
       addSpike(94, 0); addSpike(95, 0); addSpike(96, 0); addSpike(97, 0); addSpike(98, 0); addSpike(99, 0);
       addOrb(95, 1.4);
       addOrb(98.5, 2.2);
+      addCoin(103, 3.6, 2); // Secret Coin 3: finale platform hop
       addBlock(102, 2); addBlock(103, 2); addBlock(104, 2);
       addSpike(110, 0); addSpike(111, 0);
       return {
@@ -436,31 +528,31 @@
       const addBlock = (gx, gy = 0) => objs.push({ t: 'block', gx, gy });
       const addPad   = (gx, gy = 0) => objs.push({ t: 'pad', gx, gy });
       const addOrb   = (gx, gy) => objs.push({ t: 'orb', gx, gy });
-      const addPortal = (gx, mode) => objs.push({ t: 'portal', gx, gy: 2, mode });
+      const addPortal = (gx, pType, val) => objs.push({ t: 'portal', gx, gy: 2, pType, val });
+      const addCoin  = (gx, gy, cid) => objs.push({ t: 'coin', gx, gy, cid });
 
-      // Crisp cube intro
       addSpike(11); addSpike(12);
       addBlock(18, 0); addBlock(19, 0); addPad(19, 1);
       addSpike(21, 0); addSpike(22, 0); addSpike(23, 0);
       addBlock(25, 2); addBlock(26, 2);
       addOrb(29.5, 2.2);
+      addCoin(30.5, 4.2, 0); // Coin 1
       addBlock(33, 2); addBlock(34, 2);
-      // SHIP PORTAL!
-      addPortal(38, 'ship');
-      // Neon Ship flight corridor with alternating top & bottom pillars
+
+      addPortal(38, 'mode', 'ship');
       for (let k = 0; k < 3; k++) addBlock(47, k);
       addSpike(47, 3);
       for (let k = 5; k <= 7; k++) addBlock(55, k);
       addSpike(55, 4, true);
+      addCoin(55, 1.3, 1); // Coin 2: low ship dive under ceiling pillar
       for (let k = 0; k < 4; k++) addBlock(63, k);
       addSpike(63, 4);
       for (let k = 4; k <= 7; k++) addBlock(71, k);
       addSpike(71, 3, true);
-      // Center island obstacle
       addBlock(79, 3); addBlock(80, 3); addBlock(79, 4); addBlock(80, 4);
-      // Return to CUBE PORTAL!
-      addPortal(87, 'cube');
-      // High-energy orb & pad sprint to finish
+      addCoin(79.5, 6.2, 2); // Coin 3: high fly over center island
+      addPortal(87, 'mode', 'cube');
+
       addSpike(95, 0); addSpike(96, 0);
       addPad(101, 0);
       addSpike(103, 0); addSpike(104, 0); addSpike(105, 0);
@@ -476,9 +568,63 @@
       };
     }
 
-    const STAGES = [buildStage1(), buildStage2()];
+    function buildStage3() {
+      const objs = [];
+      const addSpike = (gx, gy = 0, flip = false) => objs.push({ t: 'spike', gx, gy, flip });
+      const addBlock = (gx, gy = 0) => objs.push({ t: 'block', gx, gy });
+      const addPad   = (gx, gy = 0) => objs.push({ t: 'pad', gx, gy });
+      const addOrb   = (gx, gy) => objs.push({ t: 'orb', gx, gy });
+      const addPortal = (gx, pType, val) => objs.push({ t: 'portal', gx, gy: 2, pType, val });
+      const addCoin  = (gx, gy, cid) => objs.push({ t: 'coin', gx, gy, cid });
 
-    // === AUDIO SYNTHESIZER (128 BPM Chiptune Beat + SFX) ===
+      // Fast opener + Speed 1.3x Portal!
+      addSpike(11); addSpike(12);
+      addPortal(17, 'speed', 1.3);
+      addBlock(24, 0); addBlock(25, 0);
+      addSpike(28, 0); addSpike(29, 0);
+      addOrb(28.5, 1.5);
+      addBlock(33, 2); addBlock(34, 2);
+      addCoin(34, 4.0, 0); // Coin 1
+
+      // Gravity Flip Portal (Upside-Down Cube on Ceiling!)
+      addPortal(39, 'grav', -1);
+      addSpike(48, 7, true); addSpike(49, 7, true);
+      addBlock(56, 7); addBlock(57, 7);
+      addSpike(62, 7, true); addSpike(63, 7, true);
+      addCoin(62.5, 4.5, 1); // Coin 2: upside-down hop over ceiling spikes
+
+      // Restore Normal Gravity + Enter UFO Hop Portal!
+      addPortal(69, 'grav', 1);
+      addPortal(74, 'mode', 'ufo');
+      addPortal(76, 'speed', 1.0);
+
+      // UFO flappy hop gates
+      for (let k = 0; k < 3; k++) addBlock(85, k);
+      for (let k = 6; k <= 7; k++) addBlock(85, k);
+      for (let k = 0; k < 2; k++) addBlock(94, k);
+      for (let k = 5; k <= 7; k++) addBlock(94, k);
+      addCoin(94, 3.2, 2); // Coin 3: thread the UFO needle
+      for (let k = 0; k < 4; k++) addBlock(103, k);
+      for (let k = 7; k <= 7; k++) addBlock(103, k);
+
+      // Final Cube Sprint at 1.3x Speed!
+      addPortal(111, 'mode', 'cube');
+      addPortal(113, 'speed', 1.3);
+      addPad(120, 0);
+      addSpike(122, 0); addSpike(123, 0); addSpike(124, 0); addSpike(125, 0);
+      addBlock(127, 2); addBlock(128, 2); addBlock(129, 2);
+      addSpike(135, 0); addSpike(136, 0);
+
+      return {
+        id: 'polargeist', name: 'Polargeist Rush', diff: 'Hard',
+        bgTop: '#081c2e', bgBot: '#125c5c', floorCol: '#092638', lineCol: '#4de8b0',
+        lengthTiles: 148, objs,
+      };
+    }
+
+    const STAGES = [buildStage1(), buildStage2(), buildStage3()];
+
+    // === AUDIO SYNTHESIZER ===
     let audioCtx = null;
     let beatTimer = 0;
     let beatStep = 0;
@@ -514,9 +660,10 @@
       if (save.muted || !audioCtx) return;
       beatTimer -= dt;
       if (beatTimer <= 0) {
-        beatTimer += 60 / 128 / 2; // eighth-note pulse at 128 BPM
+        const bpm = player.speedMult > 1.1 ? 148 : 128;
+        beatTimer += 60 / bpm / 2;
         const idx = beatStep % 8;
-        if (beatStep % 2 === 0) playTone(125, 42, 0.09, 'sine', 0.08); // kick
+        if (beatStep % 2 === 0) playTone(125, 42, 0.09, 'sine', 0.08);
         playTone(BASS_NOTES[idx], BASS_NOTES[idx], 0.14, 'sawtooth', 0.032);
         if (beatStep % 2 === 1) playTone(ARP_NOTES[idx], ARP_NOTES[idx], 0.09, 'triangle', 0.028);
         beatStep++;
@@ -524,7 +671,9 @@
     }
 
     function playOrbSfx()    { playTone(660, 1180, 0.12, 'sine', 0.08); }
+    function playUfoSfx()    { playTone(440, 720, 0.09, 'triangle', 0.07); }
     function playPortalSfx() { playTone(320, 880, 0.2, 'sawtooth', 0.07); }
+    function playCoinSfx()   { playTone(987, 1568, 0.16, 'sine', 0.09); }
     function playCrashSfx()  { playTone(180, 38, 0.28, 'sawtooth', 0.11); }
     function playWinSfx() {
       if (save.muted || !audioCtx) return;
@@ -581,15 +730,17 @@
     let practiceMode = false;
     let attempt = 1;
     let holding = false;
-    let jumpQueued = false; // edge trigger for mid-air orbs
+    let jumpQueued = false;
 
     const player = {
       x: 120,
-      y: GROUND_Y - 22,
+      y: GROUND_Y - 20,
       vy: 0,
       size: 40,
       rot: 0,
-      mode: 'cube', // 'cube' | 'ship'
+      mode: 'cube', // 'cube' | 'ship' | 'ufo'
+      gravDir: 1,   // 1 = normal down, -1 = inverted up
+      speedMult: 1.0,
       grounded: true,
       deadTimer: 0,
     };
@@ -597,6 +748,7 @@
     let checkpoints = [];
     let autoCpTimer = 2.0;
     let usedOrbs = new Set();
+    let runCoins = new Set();
     let particles = [];
     let trail = [];
     let shake = 0;
@@ -606,6 +758,7 @@
       if (isNewRun) {
         attempt = 1;
         checkpoints = [];
+        runCoins = new Set();
       }
       const cp = practiceMode && checkpoints.length ? checkpoints[checkpoints.length - 1] : null;
       player.x = cp ? cp.x : 120;
@@ -613,10 +766,13 @@
       player.vy = cp ? cp.vy : 0;
       player.rot = cp ? cp.rot : 0;
       player.mode = cp ? cp.mode : 'cube';
+      player.gravDir = cp ? cp.gravDir : 1;
+      player.speedMult = cp ? cp.speedMult : 1.0;
       player.grounded = cp ? cp.grounded : true;
       player.deadTimer = 0;
       autoCpTimer = 2.1;
       usedOrbs = new Set();
+      if (!cp) runCoins = new Set();
       trail = [];
       beatTimer = 0;
       beatStep = 0;
@@ -627,12 +783,8 @@
     function placeCheckpoint() {
       if (!practiceMode || state !== STATE.PLAYING) return;
       checkpoints.push({
-        x: player.x,
-        y: player.y,
-        vy: player.vy,
-        rot: player.rot,
-        mode: player.mode,
-        grounded: player.grounded,
+        x: player.x, y: player.y, vy: player.vy, rot: player.rot,
+        mode: player.mode, gravDir: player.gravDir, speedMult: player.speedMult, grounded: player.grounded,
       });
       haptic('light');
     }
@@ -651,6 +803,12 @@
       const pct = getProgressPct();
       progressFill.style.width = `${pct}%`;
       progressPct.textContent = `${pct}%`;
+      const savedArr = Array.isArray(save.coins[stage.id]) ? save.coins[stage.id] : [];
+      let pips = '';
+      for (let c = 0; c < 3; c++) {
+        pips += (runCoins.has(c) || savedArr.includes(c)) ? '●' : '○';
+      }
+      coinPips.textContent = pips;
       modePill.textContent = practiceMode ? `PRACTICE · ATT ${attempt}` : `ATTEMPT ${attempt}`;
       modePill.className = practiceMode ? 'hud-pill practice' : 'hud-pill';
       practiceBar.classList.toggle('hidden', !practiceMode || state !== STATE.PLAYING);
@@ -674,6 +832,7 @@
       }
       persistSave();
 
+      const sk = getActiveSkin();
       for (let i = 0; i < 24; i++) {
         const a = Math.random() * Math.PI * 2;
         const sp = 120 + Math.random() * 340;
@@ -681,7 +840,7 @@
           x: player.x, y: player.y,
           vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 80,
           size: 4 + Math.random() * 6,
-          color: i % 2 === 0 ? '#5ce6ff' : '#ffd166',
+          color: i % 2 === 0 ? sk.outer : sk.inner,
           life: 0.45 + Math.random() * 0.25, maxLife: 0.7,
         });
       }
@@ -693,12 +852,18 @@
       haptic('success');
       if (practiceMode) save.bestPractice[stage.id] = 100;
       else save.bestNormal[stage.id] = 100;
+
+      // Persist any Secret Coins grabbed on this clear
+      if (!Array.isArray(save.coins[stage.id])) save.coins[stage.id] = [];
+      runCoins.forEach(cid => {
+        if (!save.coins[stage.id].includes(cid)) save.coins[stage.id].push(cid);
+      });
       persistSave();
       updateHud();
 
       menuOverlay.classList.remove('hidden');
-      menuSubtitle.textContent = `${stage.name} Cleared in ${attempt} attempt${attempt === 1 ? '' : 's'} (${practiceMode ? 'Practice' : 'Normal'})!`;
-      renderStages();
+      menuSubtitle.textContent = `${stage.name} Cleared in ${attempt} attempt${attempt === 1 ? '' : 's'}! Secret Coins: ${save.coins[stage.id].length}/3`;
+      renderMenu();
     }
 
     // === 60HZ FIXED-TIMESTEP PHYSICS ===
@@ -734,36 +899,73 @@
 
       const half = player.size * 0.5;
       const prevBottom = player.y + half;
-      player.x += SCROLL_SPEED * dt;
+      const prevTop = player.y - half;
+      const curSpeed = BASE_SPEED * player.speedMult;
+      const gDir = player.gravDir;
+
+      player.x += curSpeed * dt;
 
       if (player.mode === 'cube') {
-        player.vy += 2650 * dt;
+        player.vy += 2650 * gDir * dt;
         if (holding && player.grounded) {
-          player.vy = -670;
+          player.vy = -670 * gDir;
           player.grounded = false;
         }
         player.y += player.vy * dt;
 
-        // Ground collision
-        if (player.y + half >= GROUND_Y) {
+        if (gDir === 1 && player.y + half >= GROUND_Y) {
           player.y = GROUND_Y - half;
+          player.vy = 0;
+          player.grounded = true;
+        } else if (gDir === -1 && player.y - half <= CEIL_Y) {
+          player.y = CEIL_Y + half;
           player.vy = 0;
           player.grounded = true;
         } else {
           player.grounded = false;
         }
 
-        // Crisp 90-degree cube spin
         if (!player.grounded) {
-          player.rot += 6.7 * dt;
+          player.rot += 6.7 * gDir * dt;
         } else {
           const snap = Math.round(player.rot / (Math.PI * 0.5)) * (Math.PI * 0.5);
           player.rot += (snap - player.rot) * Math.min(1, dt * 24);
         }
-      } else {
-        // SHIP MODE: hold to thrust up, release to dive
-        const ay = holding ? -1520 : 1320;
+      } else if (player.mode === 'ship') {
+        const ay = (holding ? -1520 : 1320) * gDir;
         player.vy = Math.max(-460, Math.min(460, player.vy + ay * dt));
+        player.y += player.vy * dt;
+        if (player.y + half >= GROUND_Y) {
+          player.y = GROUND_Y - half;
+          player.vy = Math.min(0, player.vy);
+          player.grounded = gDir === 1;
+        } else if (player.y - half <= CEIL_Y) {
+          player.y = CEIL_Y + half;
+          player.vy = Math.max(0, player.vy);
+          player.grounded = gDir === -1;
+        } else {
+          player.grounded = false;
+        }
+        const targetPitch = Math.atan2(player.vy, curSpeed) * 0.85;
+        player.rot += (targetPitch - player.rot) * Math.min(1, dt * 14);
+      } else {
+        // UFO MODE: tap to hop mid-air!
+        player.vy += 1950 * gDir * dt;
+        if (jumpQueued) {
+          player.vy = -495 * gDir;
+          player.grounded = false;
+          jumpQueued = false;
+          playUfoSfx();
+          haptic('light');
+          for (let k = 0; k < 6; k++) {
+            particles.push({
+              x: player.x + (Math.random() - 0.5) * 20, y: player.y + 14 * gDir,
+              vx: -80 + (Math.random() - 0.5) * 80, vy: 120 * gDir,
+              size: 4, color: '#ff9f43', life: 0.22, maxLife: 0.22,
+            });
+          }
+        }
+        player.vy = Math.max(-540, Math.min(540, player.vy));
         player.y += player.vy * dt;
         if (player.y + half >= GROUND_Y) {
           player.y = GROUND_Y - half;
@@ -776,16 +978,15 @@
         } else {
           player.grounded = false;
         }
-        const targetPitch = Math.atan2(player.vy, SCROLL_SPEED) * 0.85;
-        player.rot += (targetPitch - player.rot) * Math.min(1, dt * 14);
+        player.rot += (0 - player.rot) * Math.min(1, dt * 14);
       }
 
-      // Motion trail
-      trail.push({ x: player.x - 14, y: player.y, a: 0.7 });
+      // Trail
+      trail.push({ x: player.x - 14, y: player.y, a: 0.72 });
       if (trail.length > 22) trail.shift();
       for (let i = 0; i < trail.length; i++) trail[i].a *= 0.9;
 
-      // Object collisions
+      // Collisions
       const pLeft = player.x - half + 4;
       const pRight = player.x + half - 4;
       const pTop = player.y - half + 4;
@@ -795,16 +996,19 @@
         const o = stage.objs[i];
         const ox = o.gx * TILE;
         const oy = GROUND_Y - (o.gy + 1) * TILE;
-        if (ox + TILE < player.x - 90 || ox > player.x + 90) continue;
+        if (ox + TILE < player.x - 95 || ox > player.x + 95) continue;
 
         if (o.t === 'block') {
           if (pRight > ox && pLeft < ox + TILE && pBot > oy && pTop < oy + TILE) {
-            // Safe top landing if previously above block top
-            if (prevBottom <= oy + 14 && player.vy >= 0) {
+            if (gDir === 1 && prevBottom <= oy + 16 && player.vy >= 0) {
               player.y = oy - half;
               player.vy = 0;
               player.grounded = true;
-            } else if (player.mode === 'ship' && player.y - half >= oy + TILE - 14 && player.vy < 0) {
+            } else if (gDir === -1 && prevTop >= oy + TILE - 16 && player.vy <= 0) {
+              player.y = oy + TILE + half;
+              player.vy = 0;
+              player.grounded = true;
+            } else if (player.mode !== 'cube' && prevTop >= oy + TILE - 16 && player.vy < 0) {
               player.y = oy + TILE + half;
               player.vy = 0;
             } else {
@@ -813,7 +1017,6 @@
             }
           }
         } else if (o.t === 'spike') {
-          // Forgiving inner spike hitbox
           const sL = ox + 13;
           const sR = ox + TILE - 13;
           const sT = o.flip ? oy + 6 : oy + 16;
@@ -824,7 +1027,7 @@
           }
         } else if (o.t === 'pad') {
           if (pRight > ox + 4 && pLeft < ox + TILE - 4 && pBot >= oy + TILE - 16 && pTop < oy + TILE) {
-            player.vy = -860;
+            player.vy = -860 * gDir;
             player.grounded = false;
             playOrbSfx();
             haptic('light');
@@ -835,7 +1038,7 @@
           if (jumpQueued && !usedOrbs.has(i) && Math.hypot(player.x - cx, player.y - cy) < 46) {
             usedOrbs.add(i);
             jumpQueued = false;
-            player.vy = -660;
+            player.vy = -660 * gDir;
             player.grounded = false;
             playOrbSfx();
             haptic('light');
@@ -844,18 +1047,34 @@
               particles.push({ x: cx, y: cy, vx: Math.cos(a) * 160, vy: Math.sin(a) * 160, size: 4, color: '#ffd166', life: 0.3, maxLife: 0.3 });
             }
           }
+        } else if (o.t === 'coin') {
+          if (!runCoins.has(o.cid)) {
+            const cx = ox + TILE * 0.5;
+            const cy = oy + TILE * 0.5;
+            if (Math.hypot(player.x - cx, player.y - cy) < 36) {
+              runCoins.add(o.cid);
+              playCoinSfx();
+              haptic('success');
+              for (let k = 0; k < 12; k++) {
+                const a = (k / 12) * Math.PI * 2;
+                particles.push({ x: cx, y: cy, vx: Math.cos(a) * 190, vy: Math.sin(a) * 190, size: 4.5, color: '#ffd166', life: 0.4, maxLife: 0.4 });
+              }
+            }
+          }
         } else if (o.t === 'portal') {
-          if (Math.abs(player.x - (ox + TILE * 0.5)) < 26 && player.mode !== o.mode) {
-            player.mode = o.mode;
-            playPortalSfx();
-            haptic('success');
-            for (let k = 0; k < 14; k++) {
-              const a = (k / 14) * Math.PI * 2;
-              particles.push({
-                x: player.x, y: player.y,
-                vx: Math.cos(a) * 200, vy: Math.sin(a) * 200,
-                size: 4.5, color: o.mode === 'ship' ? '#ff4da6' : '#5ce6ff', life: 0.38, maxLife: 0.38,
-              });
+          if (Math.abs(player.x - (ox + TILE * 0.5)) < 26) {
+            let changed = false;
+            if (o.pType === 'mode' && player.mode !== o.val) { player.mode = o.val; changed = true; }
+            if (o.pType === 'grav' && player.gravDir !== o.val) { player.gravDir = o.val; player.grounded = false; changed = true; }
+            if (o.pType === 'speed' && player.speedMult !== o.val) { player.speedMult = o.val; changed = true; }
+            if (changed) {
+              playPortalSfx();
+              haptic('success');
+              const pCol = o.pType === 'grav' ? '#ffd166' : o.pType === 'speed' ? '#ff9f43' : o.val === 'ship' ? '#ff4da6' : o.val === 'ufo' ? '#ff9f43' : '#5ce6ff';
+              for (let k = 0; k < 14; k++) {
+                const a = (k / 14) * Math.PI * 2;
+                particles.push({ x: player.x, y: player.y, vx: Math.cos(a) * 200, vy: Math.sin(a) * 200, size: 4.5, color: pCol, life: 0.38, maxLife: 0.38 });
+              }
             }
           }
         }
@@ -863,7 +1082,6 @@
 
       jumpQueued = false;
 
-      // Practice auto-checkpoint
       if (practiceMode && player.grounded) {
         autoCpTimer -= dt;
         if (autoCpTimer <= 0) {
@@ -872,7 +1090,6 @@
         }
       }
 
-      // Stage Clear check
       if (player.x >= stage.lengthTiles * TILE) {
         completeStage();
         return;
@@ -882,6 +1099,48 @@
     }
 
     // === RENDERING ===
+    function drawCubeIcon(size, skin) {
+      const h = size * 0.5;
+      ctx.fillStyle = skin.outer;
+      ctx.strokeStyle = '#0c1330';
+      ctx.lineWidth = 3;
+      ctx.fillRect(-h, -h, size, size);
+      ctx.strokeRect(-h, -h, size, size);
+      ctx.fillStyle = skin.inner;
+      ctx.fillRect(-h + 5, -h + 5, size - 10, size - 10);
+
+      ctx.fillStyle = '#0c1330';
+      if (skin.face === 'visor') {
+        ctx.fillStyle = '#5ce6ff';
+        ctx.fillRect(-11, -7, 22, 8);
+      } else if (skin.face === 'fierce') {
+        ctx.fillRect(-11, -9, 8, 6);
+        ctx.fillRect(3, -9, 8, 6);
+        ctx.fillRect(-8, 5, 16, 4);
+      } else if (skin.face === 'star') {
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.moveTo(0, -10); ctx.lineTo(3, -3); ctx.lineTo(10, 0); ctx.lineTo(3, 3);
+        ctx.lineTo(0, 10); ctx.lineTo(-3, 3); ctx.lineTo(-10, 0); ctx.lineTo(-3, -3);
+        ctx.closePath(); ctx.fill();
+      } else if (skin.face === 'diamond') {
+        ctx.fillStyle = '#ff4da6';
+        ctx.beginPath();
+        ctx.moveTo(0, -10); ctx.lineTo(10, 0); ctx.lineTo(0, 10); ctx.lineTo(-10, 0);
+        ctx.closePath(); ctx.fill();
+      } else if (skin.face === 'crown') {
+        ctx.fillStyle = '#ffd166';
+        ctx.beginPath();
+        ctx.moveTo(-10, 6); ctx.lineTo(-10, -6); ctx.lineTo(-4, 0); ctx.lineTo(0, -8);
+        ctx.lineTo(4, 0); ctx.lineTo(10, -6); ctx.lineTo(10, 6);
+        ctx.closePath(); ctx.fill();
+      } else {
+        ctx.fillRect(-10, -8, 7, 7);
+        ctx.fillRect(3, -8, 7, 7);
+        ctx.fillRect(-10, 4, 20, 5);
+      }
+    }
+
     function render() {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.fillStyle = '#070b22';
@@ -893,7 +1152,6 @@
       ctx.translate(offsetX + sx, offsetY + sy);
       ctx.scale(scale, scale);
 
-      // Background Gradient
       const bg = ctx.createLinearGradient(0, 0, 0, H);
       bg.addColorStop(0, stage.bgTop);
       bg.addColorStop(1, stage.bgBot);
@@ -913,8 +1171,8 @@
         ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke();
       }
 
-      // Ceiling bar in Ship mode
-      if (player.mode === 'ship') {
+      // Ceiling bar (visible in Ship, UFO, or Inverted Gravity)
+      if (player.mode !== 'cube' || player.gravDir === -1) {
         ctx.fillStyle = stage.floorCol;
         ctx.fillRect(0, 0, W, CEIL_Y);
         ctx.strokeStyle = stage.lineCol;
@@ -929,7 +1187,6 @@
       ctx.lineWidth = 4;
       ctx.beginPath(); ctx.moveTo(0, GROUND_Y); ctx.lineTo(W, GROUND_Y); ctx.stroke();
 
-      // World-space draw
       ctx.save();
       ctx.translate(-camX, 0);
 
@@ -1009,11 +1266,27 @@
           ctx.beginPath(); ctx.arc(cx, cy, 10, 0, Math.PI * 2); ctx.fill();
           ctx.fillStyle = '#ffffff';
           ctx.beginPath(); ctx.arc(cx, cy, 4.5, 0, Math.PI * 2); ctx.fill();
+        } else if (o.t === 'coin') {
+          if (runCoins.has(o.cid)) continue;
+          const cx = ox + TILE * 0.5;
+          const cy = oy + TILE * 0.5 + Math.sin(elapsed * 5 + o.cid) * 4;
+          const spin = Math.max(0.28, Math.abs(Math.cos(elapsed * 3.5 + o.cid)));
+          ctx.fillStyle = '#ffd166';
+          ctx.strokeStyle = '#fff5b8';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.ellipse(cx, cy, 15 * spin, 16, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
         } else if (o.t === 'portal') {
           const cx = ox + TILE * 0.5;
-          const cy = GROUND_Y - 110;
-          const col = o.mode === 'ship' ? '#ff4da6' : '#5ce6ff';
-          ctx.fillStyle = col.replace(')', ', 0.25)');
+          const cy = GROUND_Y - 120;
+          let col = '#5ce6ff';
+          if (o.pType === 'mode' && o.val === 'ship') col = '#ff4da6';
+          else if (o.pType === 'mode' && o.val === 'ufo') col = '#ff9f43';
+          else if (o.pType === 'grav') col = o.val === -1 ? '#ffd166' : '#5ce6ff';
+          else if (o.pType === 'speed') col = o.val > 1 ? '#ff9f43' : '#4de8b0';
+
           ctx.strokeStyle = col;
           ctx.lineWidth = 5;
           ctx.beginPath(); ctx.ellipse(cx, cy, 16, 78, 0, 0, Math.PI * 2); ctx.stroke();
@@ -1024,51 +1297,53 @@
       }
 
       // Trail
+      const sk = getActiveSkin();
       for (let i = 0; i < trail.length; i++) {
         const tr = trail[i];
-        ctx.fillStyle = player.mode === 'ship' ? `rgba(255, 77, 166, ${tr.a * 0.5})` : `rgba(92, 230, 255, ${tr.a * 0.45})`;
+        ctx.save();
+        ctx.globalAlpha = tr.a * 0.45;
+        ctx.fillStyle = player.mode === 'ship' ? '#ff4da6' : player.mode === 'ufo' ? '#ff9f43' : sk.outer;
         const sz = 10 + (i / trail.length) * 14;
         ctx.fillRect(tr.x - sz * 0.5, tr.y - sz * 0.5, sz, sz);
+        ctx.restore();
       }
 
-      // Player (Cube or Ship)
+      // Player (Cube, Ship, or UFO)
       if (state !== STATE.DEAD) {
         ctx.save();
         ctx.translate(player.x, player.y);
+        if (player.gravDir === -1) ctx.scale(1, -1);
         ctx.rotate(player.rot);
+
         if (player.mode === 'cube') {
-          const h = player.size * 0.5;
-          ctx.fillStyle = '#5ce6ff';
-          ctx.strokeStyle = '#0c1330';
-          ctx.lineWidth = 3;
-          ctx.fillRect(-h, -h, player.size, player.size);
-          ctx.strokeRect(-h, -h, player.size, player.size);
-          ctx.fillStyle = '#ffd166';
-          ctx.fillRect(-h + 5, -h + 5, player.size - 10, player.size - 10);
-          // Classic face
-          ctx.fillStyle = '#0c1330';
-          ctx.fillRect(-10, -8, 7, 7);
-          ctx.fillRect(3, -8, 7, 7);
-          ctx.fillRect(-10, 4, 20, 5);
-        } else {
-          // Ship hull + pilot cube
+          drawCubeIcon(player.size, sk);
+        } else if (player.mode === 'ship') {
           ctx.fillStyle = '#ff4da6';
           ctx.strokeStyle = '#ffffff';
           ctx.lineWidth = 2.5;
           ctx.beginPath();
-          ctx.moveTo(26, 4);
-          ctx.lineTo(8, -10);
-          ctx.lineTo(-22, -8);
-          ctx.lineTo(-16, 14);
-          ctx.lineTo(16, 14);
+          ctx.moveTo(26, 4); ctx.lineTo(8, -10); ctx.lineTo(-22, -8);
+          ctx.lineTo(-16, 14); ctx.lineTo(16, 14);
           ctx.closePath();
-          ctx.fill();
-          ctx.stroke();
-          // Mini cube pilot
-          ctx.fillStyle = '#5ce6ff';
-          ctx.fillRect(-8, -18, 16, 16);
-          ctx.fillStyle = '#ffd166';
-          ctx.fillRect(-5, -15, 10, 10);
+          ctx.fill(); ctx.stroke();
+          ctx.save();
+          ctx.translate(0, -10);
+          drawCubeIcon(16, sk);
+          ctx.restore();
+        } else {
+          // UFO Saucer
+          ctx.fillStyle = 'rgba(92, 230, 255, 0.35)';
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(0, -4, 16, Math.PI, 0); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#ff9f43';
+          ctx.strokeStyle = '#0c1330';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.ellipse(0, 4, 24, 9, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.save();
+          ctx.translate(0, -8);
+          drawCubeIcon(14, sk);
+          ctx.restore();
         }
         ctx.restore();
       }
@@ -1103,23 +1378,52 @@
     }
 
     // === UI ===
-    function renderStages() {
+    function renderMenu() {
+      const totalC = getTotalCoins();
+      totalCoinsLabel.textContent = `🪙 ${totalC} / ${STAGES.length * 3}`;
+
+      skinGrid.innerHTML = '';
+      SKINS.forEach(sk => {
+        const unlocked = totalC >= sk.req;
+        const selected = save.skin === sk.id;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `skin-btn${selected ? ' selected' : ''}${!unlocked ? ' locked' : ''}`;
+        btn.innerHTML = `
+          <div class="skin-cube" style="background:${sk.outer};--inner:${sk.inner};"></div>
+          <div class="skin-req">${selected ? 'ON' : unlocked ? sk.name : `🔒${sk.req}`}</div>
+        `;
+        btn.addEventListener('click', () => {
+          ensureAudio();
+          if (unlocked) {
+            save.skin = sk.id;
+            persistSave();
+            playOrbSfx();
+            renderMenu();
+          } else {
+            haptic('error');
+          }
+        });
+        skinGrid.appendChild(btn);
+      });
+
       stageList.innerHTML = '';
       STAGES.forEach((st, idx) => {
         const bn = save.bestNormal[st.id] || 0;
-        const bp = save.bestPractice[st.id] || 0;
+        const cArr = Array.isArray(save.coins[st.id]) ? save.coins[st.id] : [];
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = `stage-btn${idx === stageIdx ? ' active' : ''}`;
         btn.innerHTML = `
           <div class="name">${st.name}</div>
           <div class="diff">${st.diff}</div>
-          <div class="best">Best: ${bn}%${bp > 0 ? ` · Prac ${bp}%` : ''}</div>
+          <div class="best">Best: ${bn}%</div>
+          <div class="coins">${'●'.repeat(cArr.length)}${'○'.repeat(3 - cArr.length)}</div>
         `;
         btn.addEventListener('click', () => {
           stageIdx = idx;
           stage = STAGES[idx];
-          renderStages();
+          renderMenu();
         });
         stageList.appendChild(btn);
       });
@@ -1144,7 +1448,7 @@
         holding = false;
         menuOverlay.classList.remove('hidden');
         menuSubtitle.textContent = `${stage.name} Paused (${getProgressPct()}%).`;
-        renderStages();
+        renderMenu();
         updateHud();
       } else if (state === STATE.PAUSED) {
         state = STATE.PLAYING;
@@ -1160,7 +1464,6 @@
       if (!save.muted) ensureAudio();
     });
 
-    // Inputs
     window.addEventListener('keydown', (e) => {
       if (['Space', 'ArrowUp', 'KeyW'].includes(e.code)) {
         e.preventDefault();
@@ -1188,7 +1491,7 @@
           holding = false;
           menuOverlay.classList.remove('hidden');
           menuSubtitle.textContent = `${stage.name} Paused (${getProgressPct()}%).`;
-          renderStages();
+          renderMenu();
           updateHud();
         } else if (state === STATE.PAUSED) {
           state = STATE.PLAYING;
@@ -1219,13 +1522,13 @@
         holding = false;
         menuOverlay.classList.remove('hidden');
         menuSubtitle.textContent = `${stage.name} Paused (${getProgressPct()}%).`;
-        renderStages();
+        renderMenu();
         updateHud();
       }
     });
 
     // === BOOT ===
-    renderStages();
+    renderMenu();
     updateHud();
     requestAnimationFrame(loop);
   })();
