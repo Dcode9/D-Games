@@ -213,6 +213,17 @@
       time: "2–6 min",
     },
     {
+      id: "geometry-dash",
+      title: "Geometry Dash",
+      category: "arcade",
+      genre: "Rhythm",
+      tag: "1-Button",
+      desc: "Jump and fly to a 128 BPM synth beat across neon spikes, mid-air jump orbs, and Ship portals.",
+      img: "/assets/covers/geometry-dash.svg",
+      url: "/geometry-dash/",
+      time: "2–8 min",
+    },
+    {
       id: "circuit-stitch",
       title: "Circuit Stitch",
       category: "puzzle",
