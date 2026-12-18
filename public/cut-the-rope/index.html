@@ -1,0 +1,1727 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Cut the Rope — D'Games</title>
+  <link rel="stylesheet" href="/assets/dgames-ui.css" />
+  <style>
+    :root {
+      --ctr-bg: #26170c;
+      --ctr-panel: rgba(38, 23, 12, 0.88);
+      --ctr-gold: #ffd447;
+      --ctr-green: #6ad32e;
+      --ctr-red: #ff4d5a;
+      --ctr-cream: #fff5e1;
+      --ctr-border: rgba(255, 224, 158, 0.25);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 30%, #4b311b 0%, #24150a 75%, #160c05 100%);
+      color: var(--ctr-cream);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    .game-shell {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px;
+    }
+
+    .board-frame {
+      position: relative;
+      width: min(100%, 540px);
+      height: min(100%, 675px);
+      aspect-ratio: 4 / 5;
+      max-height: 100%;
+      max-width: calc(100vh * 0.8);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6), 0 0 0 2px rgba(245, 203, 120, 0.28);
+      background: #9f7348;
+      touch-action: none;
+    }
+
+    canvas#gameCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    /* Compact floating HUD */
+    .hud-bar {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .hud-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      pointer-events: auto;
+    }
+
+    .hud-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: rgba(35, 20, 9, 0.78);
+      border: 1px solid rgba(255, 224, 158, 0.3);
+      color: var(--ctr-cream);
+      font-size: 13px;
+      font-weight: 700;
+      backdrop-filter: blur(6px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+    }
+
+    .hud-stars {
+      letter-spacing: 2px;
+      font-size: 15px;
+      color: rgba(255, 232, 166, 0.35);
+    }
+
+    .hud-stars .lit {
+      color: var(--ctr-gold);
+      text-shadow: 0 0 8px rgba(255, 212, 71, 0.65);
+    }
+
+    .hud-btn {
+      appearance: none;
+      border: 1px solid rgba(255, 224, 158, 0.32);
+      background: rgba(35, 20, 9, 0.8);
+      color: var(--ctr-cream);
+      min-width: 36px;
+      height: 36px;
+      padding: 0 10px;
+      border-radius: 11px;
+      font-size: 14px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    .hud-btn:hover {
+      background: rgba(65, 39, 19, 0.92);
+    }
+
+    .hud-btn:active {
+      transform: scale(0.93);
+    }
+
+    .hint-footer {
+      position: absolute;
+      bottom: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(30, 17, 7, 0.68);
+      border: 1px solid rgba(255, 224, 158, 0.2);
+      color: rgba(255, 244, 220, 0.86);
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+      pointer-events: none;
+      z-index: 8;
+    }
+
+    /* Overlays */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(22, 12, 5, 0.72);
+      backdrop-filter: blur(6px);
+      z-index: 20;
+      transition: opacity 0.2s ease;
+    }
+
+    .overlay.hidden {
+      display: none;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 390px;
+      background: linear-gradient(180deg, #3b2413 0%, #26160a 100%);
+      border: 2px solid rgba(245, 203, 120, 0.42);
+      border-radius: 22px;
+      padding: 22px 20px;
+      text-align: center;
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.65);
+    }
+
+    .modal-eyebrow {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(106, 211, 46, 0.16);
+      border: 1px solid rgba(106, 211, 46, 0.45);
+      color: #a8f56f;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.9px;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .modal-card h1,
+    .modal-card h2 {
+      margin: 0 0 8px;
+      font-size: 28px;
+      font-weight: 900;
+      letter-spacing: -0.4px;
+      color: #fff6df;
+    }
+
+    .modal-sub {
+      margin: 0 0 16px;
+      font-size: 14px;
+      line-height: 1.45;
+      color: rgba(255, 240, 212, 0.82);
+    }
+
+    .big-stars {
+      font-size: 38px;
+      letter-spacing: 6px;
+      margin: 6px 0 14px;
+      color: rgba(255, 224, 158, 0.24);
+    }
+
+    .big-stars .lit {
+      color: var(--ctr-gold);
+      text-shadow: 0 0 14px rgba(255, 212, 71, 0.7);
+    }
+
+    .level-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 14px 0 18px;
+    }
+
+    .level-tile {
+      appearance: none;
+      border: 1.5px solid rgba(245, 203, 120, 0.34);
+      background: rgba(255, 232, 185, 0.08);
+      border-radius: 14px;
+      padding: 10px 6px;
+      color: var(--ctr-cream);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .level-tile:hover {
+      background: rgba(255, 232, 185, 0.16);
+      border-color: var(--ctr-gold);
+      transform: translateY(-2px);
+    }
+
+    .level-tile.active {
+      border-color: var(--ctr-green);
+      background: rgba(106, 211, 46, 0.18);
+    }
+
+    .level-num {
+      font-size: 18px;
+      font-weight: 900;
+    }
+
+    .level-name {
+      font-size: 10px;
+      font-weight: 700;
+      opacity: 0.8;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    .level-stars {
+      font-size: 12px;
+      letter-spacing: 1px;
+      color: var(--ctr-gold);
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .primary-btn {
+      appearance: none;
+      border: none;
+      border-radius: 14px;
+      padding: 12px 22px;
+      font-size: 15px;
+      font-weight: 800;
+      color: #163005;
+      background: linear-gradient(180deg, #98ef51 0%, #59bd1e 100%);
+      box-shadow: 0 6px 0 #34740d, 0 10px 20px rgba(0, 0, 0, 0.35);
+      cursor: pointer;
+      transition: transform 0.1s ease;
+    }
+
+    .primary-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 3px 0 #34740d;
+    }
+
+    .secondary-btn {
+      appearance: none;
+      border: 1.5px solid rgba(245, 203, 120, 0.4);
+      border-radius: 14px;
+      padding: 12px 18px;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--ctr-cream);
+      background: rgba(255, 232, 185, 0.1);
+      cursor: pointer;
+    }
+
+    .secondary-btn:hover {
+      background: rgba(255, 232, 185, 0.18);
+    }
+
+    .total-star-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(255, 212, 71, 0.14);
+      border: 1px solid rgba(255, 212, 71, 0.42);
+      color: var(--ctr-gold);
+      font-size: 13px;
+      font-weight: 800;
+    }
+  </style>
+</head>
+<body data-game="cut-the-rope">
+  <div class="game-shell">
+    <div class="board-frame" id="boardFrame">
+      <canvas id="gameCanvas" width="640" height="800" aria-label="Cut the Rope puzzle board"></canvas>
+
+      <div class="hud-bar">
+        <div class="hud-group">
+          <div class="hud-pill" id="hudLevel">1-1 First Snip</div>
+          <div class="hud-pill hud-stars" id="hudStars" aria-label="Collected stars">★★★</div>
+        </div>
+        <div class="hud-group">
+          <button class="hud-btn" id="btnRestart" title="Restart level (R)" aria-label="Restart level">↻</button>
+          <button class="hud-btn" id="btnLevels" title="Levels" aria-label="Level select">☰</button>
+          <button class="hud-btn" id="btnMute" title="Mute audio (M)" aria-label="Toggle sound">🔊</button>
+          <button class="hud-btn" id="btnPause" title="Pause (P)" aria-label="Pause">⏸</button>
+        </div>
+      </div>
+
+      <div class="hint-footer" id="hintFooter">Swipe across ropes to cut · Keys 1–4 cut · R restart</div>
+
+      <!-- Menu / Level Select Overlay -->
+      <div class="overlay" id="menuOverlay">
+        <div class="modal-card">
+          <div class="modal-eyebrow">Box 1 · Cardboard Box</div>
+          <h1>Cut the Rope</h1>
+          <div class="total-star-badge" id="totalStarsBadge">★ 0 / 18 Stars</div>
+          <p class="modal-sub">Swipe ropes with realistic pendulum physics, collect all 3 stars, and feed candy to Om Nom.</p>
+          <div class="level-grid" id="levelGrid"></div>
+          <div class="btn-row">
+            <button class="primary-btn" id="playBtn">Play Level</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pause Overlay -->
+      <div class="overlay hidden" id="pauseOverlay">
+        <div class="modal-card">
+          <div class="modal-eyebrow">Paused</div>
+          <h2>Take a Breather</h2>
+          <p class="modal-sub">Physics and timers are frozen until you jump back in.</p>
+          <div class="btn-row">
+            <button class="primary-btn" id="resumeBtn">Resume</button>
+            <button class="secondary-btn" id="pauseRestartBtn">Restart</button>
+            <button class="secondary-btn" id="pauseMenuBtn">Levels</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Victory Overlay -->
+      <div class="overlay hidden" id="winOverlay">
+        <div class="modal-card">
+          <div class="modal-eyebrow" id="winEyebrow">Level Complete!</div>
+          <h2 id="winTitle">Yummy!</h2>
+          <div class="big-stars" id="winStars">★★★</div>
+          <p class="modal-sub" id="winSub">Om Nom loved that peppermint candy.</p>
+          <div class="btn-row">
+            <button class="primary-btn" id="nextLevelBtn">Next Level →</button>
+            <button class="secondary-btn" id="replayBtn">Replay</button>
+            <button class="secondary-btn" id="winMenuBtn">Levels</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/haptics.js" defer></script>
+  <script>
+    (() => {
+      "use strict";
+
+      const WORLD_W = 640;
+      const WORLD_H = 800;
+      const FIXED_DT = 1 / 60;
+      const GRAVITY = 960;
+      const AIR_DAMP = 0.9975;
+      const ROPE_ITERS = 14;
+      const CANDY_R = 23;
+      const STAR_R = 22;
+      const OMNOM_CATCH_R = 50;
+      const OMNOM_ANTICIPATE_R = 165;
+      const STORAGE_KEY = "dgames_cut_the_rope_v1";
+
+      // 6 Handcrafted Cardboard Box Levels (Day 1)
+      const LEVELS = [
+        {
+          id: "1-1",
+          name: "First Snip",
+          hint: "Swipe across the rope to drop the candy straight into Om Nom!",
+          candy: { x: 320, y: 215 },
+          omnom: { x: 320, y: 710 },
+          ropes: [
+            { ax: 320, ay: 72, length: 145, nodes: 10 },
+          ],
+          autoHooks: [],
+          stars: [
+            { x: 320, y: 345 },
+            { x: 320, y: 455 },
+            { x: 320, y: 565 },
+          ],
+          tutorialSwipe: { x1: 255, y1: 140, x2: 385, y2: 140 },
+        },
+        {
+          id: "1-2",
+          name: "Double Arc",
+          hint: "Cut the left rope first to swing through the stars, then snip the right!",
+          candy: { x: 295, y: 235 },
+          omnom: { x: 435, y: 710 },
+          ropes: [
+            { ax: 165, ay: 95, length: 200, nodes: 12 },
+            { ax: 435, ay: 95, length: 205, nodes: 12 },
+          ],
+          autoHooks: [],
+          stars: [
+            { x: 410, y: 318 },
+            { x: 452, y: 445 },
+            { x: 440, y: 575 },
+          ],
+        },
+        {
+          id: "1-3",
+          name: "Twin Swing",
+          hint: "Release the right rope to build a wide pendulum swing across all 3 stars.",
+          candy: { x: 385, y: 215 },
+          omnom: { x: 195, y: 710 },
+          ropes: [
+            { ax: 245, ay: 82, length: 215, nodes: 13 },
+            { ax: 500, ay: 95, length: 185, nodes: 12 },
+          ],
+          autoHooks: [],
+          stars: [
+            { x: 290, y: 302 },
+            { x: 195, y: 395 },
+            { x: 195, y: 550 },
+          ],
+        },
+        {
+          id: "1-4",
+          name: "Auto-Catch",
+          hint: "Drop into the dotted ring—an automatic rope will snap on and catch the candy!",
+          candy: { x: 185, y: 175 },
+          omnom: { x: 425, y: 710 },
+          ropes: [
+            { ax: 185, ay: 68, length: 112, nodes: 9 },
+          ],
+          autoHooks: [
+            { ax: 315, ay: 340, radius: 145, ropeLength: 138, nodes: 11 },
+          ],
+          stars: [
+            { x: 185, y: 295 },
+            { x: 315, y: 478 },
+            { x: 425, y: 565 },
+          ],
+        },
+        {
+          id: "1-5",
+          name: "Cradle Drop",
+          hint: "Three ropes hold the candy. Snip the outer ropes in order to sweep the stars.",
+          candy: { x: 320, y: 245 },
+          omnom: { x: 320, y: 710 },
+          ropes: [
+            { ax: 145, ay: 110, length: 225, nodes: 13 },
+            { ax: 320, ay: 72, length: 178, nodes: 11 },
+            { ax: 495, ay: 110, length: 225, nodes: 13 },
+          ],
+          autoHooks: [],
+          stars: [
+            { x: 225, y: 345 },
+            { x: 395, y: 375 },
+            { x: 320, y: 550 },
+          ],
+        },
+        {
+          id: "1-6",
+          name: "Chain Relay",
+          hint: "Swing from the first rope into Auto-Hook A, then launch into Auto-Hook B!",
+          candy: { x: 155, y: 165 },
+          omnom: { x: 475, y: 710 },
+          ropes: [
+            { ax: 155, ay: 64, length: 105, nodes: 9 },
+          ],
+          autoHooks: [
+            { ax: 265, ay: 270, radius: 130, ropeLength: 122, nodes: 10 },
+            { ax: 430, ay: 405, radius: 135, ropeLength: 128, nodes: 10 },
+          ],
+          stars: [
+            { x: 155, y: 265 },
+            { x: 295, y: 392 },
+            { x: 475, y: 560 },
+          ],
+        },
+      ];
+
+      // DOM refs
+      const canvas = document.getElementById("gameCanvas");
+      const ctx = canvas.getContext("2d");
+      const hudLevel = document.getElementById("hudLevel");
+      const hudStars = document.getElementById("hudStars");
+      const hintFooter = document.getElementById("hintFooter");
+      const menuOverlay = document.getElementById("menuOverlay");
+      const pauseOverlay = document.getElementById("pauseOverlay");
+      const winOverlay = document.getElementById("winOverlay");
+      const levelGrid = document.getElementById("levelGrid");
+      const totalStarsBadge = document.getElementById("totalStarsBadge");
+      const playBtn = document.getElementById("playBtn");
+      const resumeBtn = document.getElementById("resumeBtn");
+      const pauseRestartBtn = document.getElementById("pauseRestartBtn");
+      const pauseMenuBtn = document.getElementById("pauseMenuBtn");
+      const nextLevelBtn = document.getElementById("nextLevelBtn");
+      const replayBtn = document.getElementById("replayBtn");
+      const winMenuBtn = document.getElementById("winMenuBtn");
+      const winEyebrow = document.getElementById("winEyebrow");
+      const winTitle = document.getElementById("winTitle");
+      const winStars = document.getElementById("winStars");
+      const winSub = document.getElementById("winSub");
+      const btnRestart = document.getElementById("btnRestart");
+      const btnLevels = document.getElementById("btnLevels");
+      const btnMute = document.getElementById("btnMute");
+      const btnPause = document.getElementById("btnPause");
+
+      // Persistent progress
+      let progress = { stars: {}, lastLevel: 0 };
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+        if (saved && typeof saved === "object") {
+          progress.stars = saved.stars || {};
+          progress.lastLevel = Number.isInteger(saved.lastLevel) ? saved.lastLevel : 0;
+        }
+      } catch (_) {}
+
+      function saveProgress() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+        } catch (_) {}
+      }
+
+      // Procedural Web Audio engine
+      let audioCtx = null;
+      let muted = false;
+
+      function ensureAudio() {
+        if (muted) return null;
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === "suspended") {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      }
+
+      function playSnipSound() {
+        const ac = ensureAudio();
+        if (!ac) return;
+        const now = ac.currentTime;
+        // Short crisp metallic snip
+        const osc = ac.createOscillator();
+        const gain = ac.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(920, now);
+        osc.frequency.exponentialRampToValueAtTime(240, now + 0.065);
+        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+        osc.connect(gain);
+        gain.connect(ac.destination);
+        osc.start(now);
+        osc.stop(now + 0.075);
+      }
+
+      function playStarSound(count) {
+        const ac = ensureAudio();
+        if (!ac) return;
+        const freqs = [587.33, 739.99, 987.77]; // D5, F#5, B5
+        const freq = freqs[Math.min(count - 1, freqs.length - 1)] || 587.33;
+        const now = ac.currentTime;
+        const osc = ac.createOscillator();
+        const gain = ac.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, now);
+        osc.frequency.exponentialRampToValueAtTime(freq * 1.12, now + 0.14);
+        gain.gain.setValueAtTime(0.2, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+        osc.connect(gain);
+        gain.connect(ac.destination);
+        osc.start(now);
+        osc.stop(now + 0.25);
+      }
+
+      function playHookSnapSound() {
+        const ac = ensureAudio();
+        if (!ac) return;
+        const now = ac.currentTime;
+        const osc = ac.createOscillator();
+        const gain = ac.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(310, now);
+        osc.frequency.exponentialRampToValueAtTime(520, now + 0.08);
+        gain.gain.setValueAtTime(0.16, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+        osc.connect(gain);
+        gain.connect(ac.destination);
+        osc.start(now);
+        osc.stop(now + 0.1);
+      }
+
+      function playWinSound() {
+        const ac = ensureAudio();
+        if (!ac) return;
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((f, i) => {
+          const now = ac.currentTime + i * 0.085;
+          const osc = ac.createOscillator();
+          const gain = ac.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(f, now);
+          gain.gain.setValueAtTime(0.18, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+          osc.connect(gain);
+          gain.connect(ac.destination);
+          osc.start(now);
+          osc.stop(now + 0.28);
+        });
+      }
+
+      function playMissSound() {
+        const ac = ensureAudio();
+        if (!ac) return;
+        const now = ac.currentTime;
+        const osc = ac.createOscillator();
+        const gain = ac.createGain();
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(280, now);
+        osc.frequency.exponentialRampToValueAtTime(115, now + 0.28);
+        gain.gain.setValueAtTime(0.11, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+        osc.connect(gain);
+        gain.connect(ac.destination);
+        osc.start(now);
+        osc.stop(now + 0.32);
+      }
+
+      function vibrate(ms) {
+        if (window.DGamesHaptics && typeof window.DGamesHaptics.tap === "function") {
+          window.DGamesHaptics.tap();
+        } else if (navigator.vibrate) {
+          try { navigator.vibrate(ms); } catch (_) {}
+        }
+      }
+
+      // Game State
+      let currentLevelIdx = Math.max(0, Math.min(progress.lastLevel || 0, LEVELS.length - 1));
+      let mode = "menu"; // "menu" | "playing" | "paused" | "won" | "missed"
+      let simTime = 0;
+      let missTimer = 0;
+      let winTimer = 0;
+      let blinkTimer = 2.4;
+      let blinkDur = 0;
+      let shakeTime = 0;
+      let candy = null;
+      let ropes = [];
+      let looseRopes = [];
+      let autoHooks = [];
+      let stars = [];
+      let particles = [];
+      let slashTrail = [];
+      let collectedStars = 0;
+      let pointerDown = false;
+      let lastPointer = null;
+
+      function createRope(ax, ay, endX, endY, totalLength, nodeCount) {
+        const nodes = [];
+        const segLen = totalLength / (nodeCount - 1);
+        for (let i = 0; i < nodeCount; i++) {
+          const t = i / (nodeCount - 1);
+          const x = ax + (endX - ax) * t;
+          const y = ay + (endY - ay) * t;
+          nodes.push({ x, y, ox: x, oy: y, pinned: i === 0 });
+        }
+        return {
+          ax,
+          ay,
+          segLen,
+          nodes,
+          attached: true,
+          tension: 0,
+        };
+      }
+
+      function loadLevel(idx, startPlaying = true) {
+        currentLevelIdx = (idx + LEVELS.length) % LEVELS.length;
+        progress.lastLevel = currentLevelIdx;
+        saveProgress();
+
+        const lvl = LEVELS[currentLevelIdx];
+        candy = {
+          x: lvl.candy.x,
+          y: lvl.candy.y,
+          ox: lvl.candy.x,
+          oy: lvl.candy.y,
+          angle: 0,
+          angVel: 0,
+          eaten: false,
+          scale: 1,
+        };
+
+        ropes = lvl.ropes.map((r) =>
+          createRope(r.ax, r.ay, candy.x, candy.y, r.length, r.nodes || 11)
+        );
+        looseRopes = [];
+        autoHooks = lvl.autoHooks.map((h) => ({
+          ...h,
+          triggered: false,
+          pulse: 0,
+        }));
+        stars = lvl.stars.map((s, i) => ({
+          x: s.x,
+          y: s.y,
+          collected: false,
+          bobPhase: i * 1.4,
+          scale: 1,
+        }));
+        particles = [];
+        slashTrail = [];
+        collectedStars = 0;
+        missTimer = 0;
+        winTimer = 0;
+        shakeTime = 0;
+
+        hudLevel.textContent = `${lvl.id} ${lvl.name}`;
+        hintFooter.textContent = lvl.hint;
+        updateHudStars();
+
+        menuOverlay.classList.add("hidden");
+        pauseOverlay.classList.add("hidden");
+        winOverlay.classList.add("hidden");
+        mode = startPlaying ? "playing" : "menu";
+        if (!startPlaying) {
+          renderLevelMenu();
+          menuOverlay.classList.remove("hidden");
+        }
+      }
+
+      function updateHudStars() {
+        let html = "";
+        for (let i = 0; i < 3; i++) {
+          html += `<span class="${i < collectedStars ? "lit" : ""}">★</span>`;
+        }
+        hudStars.innerHTML = html;
+      }
+
+      function getTotalStars() {
+        return LEVELS.reduce((acc, lvl) => acc + (progress.stars[lvl.id] || 0), 0);
+      }
+
+      function renderLevelMenu() {
+        totalStarsBadge.textContent = `★ ${getTotalStars()} / ${LEVELS.length * 3} Stars`;
+        levelGrid.innerHTML = "";
+        LEVELS.forEach((lvl, idx) => {
+          const best = progress.stars[lvl.id] || 0;
+          const btn = document.createElement("button");
+          btn.className = "level-tile" + (idx === currentLevelIdx ? " active" : "");
+          const starStr = "★".repeat(best) + "☆".repeat(3 - best);
+          btn.innerHTML = `
+            <span class="level-num">${lvl.id}</span>
+            <span class="level-name">${lvl.name}</span>
+            <span class="level-stars">${starStr}</span>
+          `;
+          btn.addEventListener("click", () => {
+            loadLevel(idx, true);
+          });
+          levelGrid.appendChild(btn);
+        });
+        playBtn.textContent = `Play ${LEVELS[currentLevelIdx].id}`;
+      }
+
+      function spawnParticles(x, y, color, count, speed = 170) {
+        for (let i = 0; i < count; i++) {
+          const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.5;
+          const spd = speed * (0.45 + Math.random() * 0.75);
+          particles.push({
+            x,
+            y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 40,
+            life: 0.45 + Math.random() * 0.35,
+            maxLife: 0.8,
+            r: 3 + Math.random() * 4.5,
+            color,
+          });
+        }
+      }
+
+      // 2D line segment intersection for exact swipe cutting
+      function segmentsIntersect(ax, ay, bx, by, cx, cy, dx, dy) {
+        const ccw = (p1x, p1y, p2x, p2y, p3x, p3y) =>
+          (p3y - p1y) * (p2x - p1x) > (p2y - p1y) * (p3x - p1x);
+        return (
+          ccw(ax, ay, cx, cy, dx, dy) !== ccw(bx, by, cx, cy, dx, dy) &&
+          ccw(ax, ay, bx, by, cx, cy) !== ccw(ax, ay, bx, by, dx, dy)
+        );
+      }
+
+      function cutRopeAt(ropeIndex, segIndex) {
+        const r = ropes[ropeIndex];
+        if (!r) return;
+        const cutNode = r.nodes[Math.min(segIndex, r.nodes.length - 1)];
+
+        // Split into two decaying loose tails for visual juice
+        const upperNodes = r.nodes.slice(0, segIndex + 1).map((n) => ({ ...n }));
+        const lowerNodes = r.nodes.slice(segIndex + 1).map((n) => ({ ...n, pinned: false }));
+        if (upperNodes.length >= 2) {
+          looseRopes.push({ nodes: upperNodes, segLen: r.segLen, alpha: 1 });
+        }
+        if (lowerNodes.length >= 2) {
+          looseRopes.push({ nodes: lowerNodes, segLen: r.segLen, alpha: 1 });
+        }
+
+        ropes.splice(ropeIndex, 1);
+        spawnParticles(cutNode.x, cutNode.y, "#f7dca8", 9, 130);
+        playSnipSound();
+        vibrate(14);
+      }
+
+      function checkSwipeCut(x1, y1, x2, y2) {
+        if (mode !== "playing") return;
+        for (let ri = ropes.length - 1; ri >= 0; ri--) {
+          const r = ropes[ri];
+          for (let i = 0; i < r.nodes.length - 1; i++) {
+            const a = r.nodes[i];
+            const b = r.nodes[i + 1];
+            if (segmentsIntersect(x1, y1, x2, y2, a.x, a.y, b.x, b.y)) {
+              cutRopeAt(ri, i);
+              break;
+            }
+          }
+        }
+      }
+
+      // Physics step (60Hz fixed timestep)
+      function stepPhysics(dt) {
+        simTime += dt;
+
+        // Blink timer for Om Nom
+        blinkTimer -= dt;
+        if (blinkTimer <= 0) {
+          blinkDur = 0.14;
+          blinkTimer = 2.6 + Math.random() * 2.2;
+        }
+        if (blinkDur > 0) blinkDur -= dt;
+        if (shakeTime > 0) shakeTime = Math.max(0, shakeTime - dt);
+
+        // Fade slash trail
+        for (let i = slashTrail.length - 1; i >= 0; i--) {
+          slashTrail[i].life -= dt * 4.5;
+          if (slashTrail[i].life <= 0) slashTrail.splice(i, 1);
+        }
+
+        // Update particles
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.vy += 420 * dt;
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.life -= dt;
+          if (p.life <= 0) particles.splice(i, 1);
+        }
+
+        // Update decaying loose rope tails
+        for (let li = looseRopes.length - 1; li >= 0; li--) {
+          const lr = looseRopes[li];
+          lr.alpha -= dt * 1.9;
+          if (lr.alpha <= 0) {
+            looseRopes.splice(li, 1);
+            continue;
+          }
+          for (const n of lr.nodes) {
+            if (n.pinned) continue;
+            const vx = (n.x - n.ox) * 0.985;
+            const vy = (n.y - n.oy) * 0.985;
+            n.ox = n.x;
+            n.oy = n.y;
+            n.x += vx;
+            n.y += vy + GRAVITY * dt * dt;
+          }
+          for (let it = 0; it < 5; it++) {
+            for (let i = 0; i < lr.nodes.length - 1; i++) {
+              const a = lr.nodes[i];
+              const b = lr.nodes[i + 1];
+              const dx = b.x - a.x;
+              const dy = b.y - a.y;
+              const dist = Math.hypot(dx, dy) || 0.0001;
+              if (dist > lr.segLen) {
+                const diff = (dist - lr.segLen) / dist;
+                if (!a.pinned && !b.pinned) {
+                  a.x += dx * diff * 0.5;
+                  a.y += dy * diff * 0.5;
+                  b.x -= dx * diff * 0.5;
+                  b.y -= dy * diff * 0.5;
+                } else if (a.pinned) {
+                  b.x -= dx * diff;
+                  b.y -= dy * diff;
+                }
+              }
+            }
+          }
+        }
+
+        if (mode === "won") {
+          winTimer += dt;
+          if (candy && candy.scale > 0) {
+            candy.scale = Math.max(0, candy.scale - dt * 5);
+          }
+          return;
+        }
+
+        if (mode === "missed") {
+          missTimer += dt;
+          if (missTimer > 0.85) {
+            loadLevel(currentLevelIdx, true);
+          }
+          return;
+        }
+
+        if (mode !== "playing" || !candy) return;
+
+        // 1. Integrate candy (Verlet)
+        const cvx = (candy.x - candy.ox) * AIR_DAMP;
+        const cvy = (candy.y - candy.oy) * AIR_DAMP;
+        candy.ox = candy.x;
+        candy.oy = candy.y;
+        candy.x += cvx;
+        candy.y += cvy + GRAVITY * dt * dt;
+        candy.angle += cvx * 0.032;
+
+        // 2. Integrate rope intermediate nodes
+        for (const r of ropes) {
+          for (let i = 1; i < r.nodes.length - 1; i++) {
+            const n = r.nodes[i];
+            const vx = (n.x - n.ox) * 0.992;
+            const vy = (n.y - n.oy) * 0.992;
+            n.ox = n.x;
+            n.oy = n.y;
+            n.x += vx;
+            n.y += vy + GRAVITY * 0.65 * dt * dt;
+          }
+        }
+
+        // 3. Constraint relaxation (14 iterations for taut, crisp rope feel)
+        for (let iter = 0; iter < ROPE_ITERS; iter++) {
+          for (const r of ropes) {
+            const last = r.nodes[r.nodes.length - 1];
+            last.x = candy.x;
+            last.y = candy.y;
+            r.nodes[0].x = r.ax;
+            r.nodes[0].y = r.ay;
+
+            let maxStretch = 0;
+            for (let i = 0; i < r.nodes.length - 1; i++) {
+              const a = r.nodes[i];
+              const b = r.nodes[i + 1];
+              const dx = b.x - a.x;
+              const dy = b.y - a.y;
+              const dist = Math.hypot(dx, dy) || 0.0001;
+              if (dist > r.segLen) {
+                const stretch = dist - r.segLen;
+                if (stretch > maxStretch) maxStretch = stretch;
+                const diff = stretch / dist;
+                const isLast = i + 1 === r.nodes.length - 1;
+                if (a.pinned) {
+                  if (isLast) {
+                    candy.x -= dx * diff;
+                    candy.y -= dy * diff;
+                    b.x = candy.x;
+                    b.y = candy.y;
+                  } else {
+                    b.x -= dx * diff;
+                    b.y -= dy * diff;
+                  }
+                } else if (isLast) {
+                  // Candy has higher mass than rope nodes
+                  a.x += dx * diff * 0.72;
+                  a.y += dy * diff * 0.72;
+                  candy.x -= dx * diff * 0.28;
+                  candy.y -= dy * diff * 0.28;
+                  b.x = candy.x;
+                  b.y = candy.y;
+                } else {
+                  a.x += dx * diff * 0.5;
+                  a.y += dy * diff * 0.5;
+                  b.x -= dx * diff * 0.5;
+                  b.y -= dy * diff * 0.5;
+                }
+              }
+            }
+            if (iter === ROPE_ITERS - 1) {
+              r.tension = Math.min(1, maxStretch / (r.segLen * 0.35));
+            }
+          }
+
+          // Keep candy within soft side walls only if way off
+          if (candy.x < CANDY_R && ropes.length > 0) {
+            candy.x = CANDY_R;
+          } else if (candy.x > WORLD_W - CANDY_R && ropes.length > 0) {
+            candy.x = WORLD_W - CANDY_R;
+          }
+        }
+
+        // 4. Check Auto-Attach Dotted Rope Hooks
+        for (const h of autoHooks) {
+          h.pulse += dt * 3;
+          if (!h.triggered) {
+            const dist = Math.hypot(candy.x - h.ax, candy.y - h.ay);
+            if (dist <= h.radius) {
+              h.triggered = true;
+              const len = Math.max(70, Math.min(h.ropeLength, dist + 8));
+              ropes.push(createRope(h.ax, h.ay, candy.x, candy.y, len, h.nodes || 10));
+              spawnParticles(h.ax, h.ay, "#ffe89e", 10, 120);
+              playHookSnapSound();
+              vibrate(18);
+            }
+          }
+        }
+
+        // 5. Check Star collection
+        for (const s of stars) {
+          if (!s.collected) {
+            const d = Math.hypot(candy.x - s.x, candy.y - s.y);
+            if (d < CANDY_R + STAR_R) {
+              s.collected = true;
+              collectedStars++;
+              updateHudStars();
+              spawnParticles(s.x, s.y, "#ffd447", 16, 200);
+              playStarSound(collectedStars);
+              vibrate(20);
+            }
+          }
+        }
+
+        // 6. Check Om Nom catch
+        const lvl = LEVELS[currentLevelIdx];
+        const distOm = Math.hypot(candy.x - lvl.omnom.x, candy.y - (lvl.omnom.y - 8));
+        if (distOm < OMNOM_CATCH_R) {
+          mode = "won";
+          candy.eaten = true;
+          winTimer = 0;
+          ropes = [];
+          spawnParticles(lvl.omnom.x, lvl.omnom.y - 16, "#ff5c6a", 16, 210);
+          spawnParticles(lvl.omnom.x, lvl.omnom.y - 16, "#98ef51", 12, 180);
+          playWinSound();
+          vibrate(35);
+
+          // Persist best stars
+          const prevBest = progress.stars[lvl.id] || 0;
+          if (collectedStars > prevBest) {
+            progress.stars[lvl.id] = collectedStars;
+            saveProgress();
+          }
+
+          setTimeout(() => {
+            if (mode !== "won") return;
+            winEyebrow.textContent = `${lvl.id} ${lvl.name} Cleared!`;
+            winTitle.textContent = collectedStars === 3 ? "Perfect Chomp!" : collectedStars === 2 ? "Sweet Catch!" : "Yummy!";
+            let sHtml = "";
+            for (let i = 0; i < 3; i++) {
+              sHtml += `<span class="${i < collectedStars ? "lit" : ""}">★</span>`;
+            }
+            winStars.innerHTML = sHtml;
+            const isLast = currentLevelIdx === LEVELS.length - 1;
+            winSub.textContent = isLast
+              ? `You cleared all 6 Cardboard Box levels! Total stars: ${getTotalStars()} / ${LEVELS.length * 3}.`
+              : `Collected ${collectedStars} of 3 stars. Ready for ${LEVELS[currentLevelIdx + 1].id}?`;
+            nextLevelBtn.textContent = isLast ? "Play Again ↻" : "Next Level →";
+            winOverlay.classList.remove("hidden");
+          }, 560);
+          return;
+        }
+
+        // 7. Check out-of-bounds miss
+        if (candy.y > WORLD_H + 70 || candy.x < -80 || candy.x > WORLD_W + 80) {
+          mode = "missed";
+          missTimer = 0;
+          shakeTime = 0.25;
+          playMissSound();
+          vibrate(40);
+        }
+      }
+
+      // Rendering
+      function drawCardboardBackground() {
+        const bgGrad = ctx.createLinearGradient(0, 0, 0, WORLD_H);
+        bgGrad.addColorStop(0, "#c89d6c");
+        bgGrad.addColorStop(0.55, "#a77a4d");
+        bgGrad.addColorStop(1, "#7b5431");
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+
+        // Corrugated horizontal ribs
+        ctx.strokeStyle = "rgba(56, 32, 12, 0.08)";
+        ctx.lineWidth = 2;
+        for (let y = 36; y < WORLD_H; y += 44) {
+          ctx.beginPath();
+          ctx.moveTo(0, y);
+          ctx.lineTo(WORLD_W, y);
+          ctx.stroke();
+        }
+
+        // Box seam border
+        ctx.save();
+        ctx.strokeStyle = "rgba(74, 44, 18, 0.42)";
+        ctx.lineWidth = 3;
+        ctx.setLineDash([10, 8]);
+        ctx.strokeRect(18, 18, WORLD_W - 36, WORLD_H - 36);
+        ctx.restore();
+
+        // Warm vignette
+        const vig = ctx.createRadialGradient(
+          WORLD_W * 0.5, WORLD_H * 0.42, 120,
+          WORLD_W * 0.5, WORLD_H * 0.5, 520
+        );
+        vig.addColorStop(0, "rgba(255, 245, 220, 0.06)");
+        vig.addColorStop(1, "rgba(28, 14, 5, 0.45)");
+        ctx.fillStyle = vig;
+        ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+      }
+
+      function drawAutoHooks() {
+        for (const h of autoHooks) {
+          ctx.save();
+          if (!h.triggered) {
+            ctx.beginPath();
+            ctx.setLineDash([9, 8]);
+            ctx.lineDashOffset = -simTime * 22;
+            ctx.arc(h.ax, h.ay, h.radius, 0, Math.PI * 2);
+            ctx.strokeStyle = "rgba(255, 242, 206, 0.65)";
+            ctx.lineWidth = 3;
+            ctx.stroke();
+            ctx.setLineDash([]);
+          }
+          // Brass pin
+          ctx.beginPath();
+          ctx.arc(h.ax, h.ay, 11, 0, Math.PI * 2);
+          ctx.fillStyle = h.triggered ? "#d89c3f" : "#9c6d32";
+          ctx.fill();
+          ctx.lineWidth = 3;
+          ctx.strokeStyle = "#47270c";
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(h.ax - 3, h.ay - 3, 3, 0, Math.PI * 2);
+          ctx.fillStyle = "#ffebb8";
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      function drawRope(r, alpha = 1, badgeNum = null) {
+        if (!r.nodes || r.nodes.length < 2) return;
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+
+        // Dark outer braid
+        ctx.beginPath();
+        ctx.moveTo(r.nodes[0].x, r.nodes[0].y);
+        for (let i = 1; i < r.nodes.length; i++) {
+          ctx.lineTo(r.nodes[i].x, r.nodes[i].y);
+        }
+        ctx.strokeStyle = "#4d2f12";
+        ctx.lineWidth = 8.5;
+        ctx.stroke();
+
+        // Inner braided fiber (tints warm red under heavy tension)
+        const t = r.tension || 0;
+        const innerColor = t > 0.55 ? "#f58a54" : "#deb372";
+        ctx.strokeStyle = innerColor;
+        ctx.lineWidth = 4.5;
+        ctx.setLineDash([8, 5]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Anchor brass pin
+        if (r.ax !== undefined) {
+          ctx.beginPath();
+          ctx.arc(r.ax, r.ay, 13, 0, Math.PI * 2);
+          ctx.fillStyle = "#cf9238";
+          ctx.fill();
+          ctx.lineWidth = 3.5;
+          ctx.strokeStyle = "#4a2a0d";
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(r.ax - 3.5, r.ay - 3.5, 3.5, 0, Math.PI * 2);
+          ctx.fillStyle = "#ffebb8";
+          ctx.fill();
+
+          // Optional small keyboard shortcut badge (1-4)
+          if (badgeNum !== null) {
+            ctx.fillStyle = "#2b1708";
+            ctx.font = "bold 11px system-ui, sans-serif";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(String(badgeNum), r.ax, r.ay + 0.5);
+          }
+        }
+        ctx.restore();
+      }
+
+      function drawStar(s) {
+        if (s.collected) return;
+        const bobY = Math.sin(simTime * 3.2 + s.bobPhase) * 5;
+        const rot = Math.sin(simTime * 1.8 + s.bobPhase) * 0.14;
+
+        ctx.save();
+        ctx.translate(s.x, s.y + bobY);
+        ctx.rotate(rot);
+
+        // Soft golden halo
+        const halo = ctx.createRadialGradient(0, 0, 4, 0, 0, 32);
+        halo.addColorStop(0, "rgba(255, 224, 92, 0.45)");
+        halo.addColorStop(1, "rgba(255, 224, 92, 0)");
+        ctx.fillStyle = halo;
+        ctx.beginPath();
+        ctx.arc(0, 0, 32, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 5-point star polygon
+        ctx.beginPath();
+        for (let i = 0; i < 10; i++) {
+          const r = i % 2 === 0 ? STAR_R : STAR_R * 0.46;
+          const ang = -Math.PI / 2 + (i * Math.PI) / 5;
+          const px = Math.cos(ang) * r;
+          const py = Math.sin(ang) * r;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+
+        const grad = ctx.createLinearGradient(0, -STAR_R, 0, STAR_R);
+        grad.addColorStop(0, "#fff5a0");
+        grad.addColorStop(0.55, "#ffd02b");
+        grad.addColorStop(1, "#e28800");
+        ctx.fillStyle = grad;
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = "#8a4b00";
+        ctx.stroke();
+
+        ctx.restore();
+      }
+
+      function drawCandy() {
+        if (!candy || candy.scale <= 0.01) return;
+        ctx.save();
+        ctx.translate(candy.x, candy.y);
+        ctx.scale(candy.scale, candy.scale);
+        ctx.rotate(candy.angle);
+
+        // Drop shadow
+        ctx.beginPath();
+        ctx.arc(0, 4, CANDY_R, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(30, 14, 5, 0.28)";
+        ctx.fill();
+
+        // Peppermint sphere
+        const grad = ctx.createRadialGradient(-7, -8, 3, 0, 0, CANDY_R);
+        grad.addColorStop(0, "#fff2f2");
+        grad.addColorStop(0.35, "#ff4d5a");
+        grad.addColorStop(1, "#b41425");
+        ctx.beginPath();
+        ctx.arc(0, 0, CANDY_R, 0, Math.PI * 2);
+        ctx.fillStyle = grad;
+        ctx.fill();
+
+        // Swirl stripes clipped inside candy
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(0, 0, CANDY_R - 2, 0, Math.PI * 2);
+        ctx.clip();
+        ctx.strokeStyle = "rgba(255, 246, 232, 0.92)";
+        ctx.lineWidth = 5;
+        ctx.lineCap = "round";
+        for (let y = -14; y <= 14; y += 14) {
+          ctx.beginPath();
+          ctx.moveTo(-24, y - 5);
+          ctx.quadraticCurveTo(0, y + 6, 24, y - 5);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // Rim & glossy highlight
+        ctx.beginPath();
+        ctx.arc(0, 0, CANDY_R, 0, Math.PI * 2);
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = "#780e1a";
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.ellipse(-7, -9, 7, 3.8, -0.45, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(255, 255, 255, 0.65)";
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      function drawOmNom() {
+        const lvl = LEVELS[currentLevelIdx];
+        const ox = lvl.omnom.x;
+        const oy = lvl.omnom.y;
+
+        const dist = candy ? Math.hypot(candy.x - ox, candy.y - oy) : 999;
+        const anticipating = mode === "playing" && dist < OMNOM_ANTICIPATE_R;
+        const chewing = mode === "won";
+        const sad = mode === "missed";
+
+        const breath = chewing
+          ? 1 + Math.sin(simTime * 22) * 0.08
+          : 1 + Math.sin(simTime * 3.1) * 0.03;
+
+        ctx.save();
+        ctx.translate(ox, oy);
+
+        // Wooden crate / pedestal
+        ctx.fillStyle = "#6c4322";
+        ctx.strokeStyle = "#3a200b";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.roundRect(-64, 24, 128, 22, 8);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.scale(1 / Math.sqrt(breath), breath);
+
+        // Feet
+        ctx.fillStyle = "#48971a";
+        ctx.strokeStyle = "#25570a";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.ellipse(-22, 27, 13, 7, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.ellipse(22, 27, 13, 7, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Green body
+        const bodyGrad = ctx.createRadialGradient(-10, -14, 6, 0, 0, 48);
+        bodyGrad.addColorStop(0, "#9be94e");
+        bodyGrad.addColorStop(0.65, "#5bb922");
+        bodyGrad.addColorStop(1, "#33780f");
+        ctx.fillStyle = bodyGrad;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 44, 36, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Top antenna tuft
+        ctx.beginPath();
+        ctx.moveTo(0, -35);
+        ctx.quadraticCurveTo(9, -52, 2, -53);
+        ctx.quadraticCurveTo(-5, -51, 0, -35);
+        ctx.fillStyle = "#5bb922";
+        ctx.fill();
+        ctx.stroke();
+
+        // Mouth
+        if (anticipating) {
+          ctx.beginPath();
+          ctx.ellipse(0, 12, 22, 15, 0, 0, Math.PI * 2);
+          ctx.fillStyle = "#420b13";
+          ctx.fill();
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.ellipse(0, 20, 13, 6, 0, 0, Math.PI * 2);
+          ctx.fillStyle = "#ea5b71";
+          ctx.fill();
+          // Tiny fangs
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath();
+          ctx.moveTo(-13, 1); ctx.lineTo(-7, 1); ctx.lineTo(-10, 8); ctx.closePath(); ctx.fill();
+          ctx.beginPath();
+          ctx.moveTo(7, 1); ctx.lineTo(13, 1); ctx.lineTo(10, 8); ctx.closePath(); ctx.fill();
+        } else if (chewing) {
+          const chompH = 4 + Math.abs(Math.sin(simTime * 18)) * 8;
+          ctx.beginPath();
+          ctx.ellipse(0, 12, 18, chompH, 0, 0, Math.PI * 2);
+          ctx.fillStyle = "#420b13";
+          ctx.fill();
+          ctx.stroke();
+        } else if (sad) {
+          ctx.beginPath();
+          ctx.arc(0, 22, 13, Math.PI * 1.15, Math.PI * 1.85);
+          ctx.strokeStyle = "#25570a";
+          ctx.lineWidth = 3.5;
+          ctx.stroke();
+        } else {
+          ctx.beginPath();
+          ctx.arc(0, 8, 15, 0.15 * Math.PI, 0.85 * Math.PI);
+          ctx.strokeStyle = "#25570a";
+          ctx.lineWidth = 3.5;
+          ctx.stroke();
+        }
+
+        // Eyes tracking candy
+        const lookAng = candy ? Math.atan2(candy.y - (oy - 10), candy.x - ox) : -Math.PI / 2;
+        const px = Math.cos(lookAng) * 4.5;
+        const py = Math.sin(lookAng) * 4.5;
+        const eyePositions = [-16, 16];
+
+        eyePositions.forEach((ex) => {
+          ctx.beginPath();
+          ctx.arc(ex, -10, 13, 0, Math.PI * 2);
+          ctx.fillStyle = "#ffffff";
+          ctx.fill();
+          ctx.lineWidth = 3;
+          ctx.strokeStyle = "#25570a";
+          ctx.stroke();
+
+          if (blinkDur > 0 && !anticipating) {
+            ctx.beginPath();
+            ctx.moveTo(ex - 9, -10);
+            ctx.lineTo(ex + 9, -10);
+            ctx.strokeStyle = "#25570a";
+            ctx.lineWidth = 3;
+            ctx.stroke();
+          } else {
+            ctx.beginPath();
+            ctx.arc(ex + px, -10 + py, 5.5, 0, Math.PI * 2);
+            ctx.fillStyle = "#191919";
+            ctx.fill();
+            ctx.beginPath();
+            ctx.arc(ex + px - 2, -12 + py, 2, 0, Math.PI * 2);
+            ctx.fillStyle = "#ffffff";
+            ctx.fill();
+          }
+        });
+
+        ctx.restore();
+      }
+
+      function drawTutorialHint() {
+        const lvl = LEVELS[currentLevelIdx];
+        if (mode !== "playing" || !lvl.tutorialSwipe || ropes.length === 0) return;
+        const { x1, y1, x2, y2 } = lvl.tutorialSwipe;
+        const t = (simTime * 0.9) % 1;
+        const cx = x1 + (x2 - x1) * t;
+        const cy = y1 + (y2 - y1) * t;
+
+        ctx.save();
+        ctx.strokeStyle = "rgba(255, 248, 220, 0.55)";
+        ctx.lineWidth = 3;
+        ctx.setLineDash([7, 7]);
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.beginPath();
+        ctx.arc(cx, cy, 10, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(255, 255, 255, 0.9)";
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawSlashTrail() {
+        if (slashTrail.length < 2) return;
+        ctx.save();
+        ctx.lineCap = "round";
+        for (let i = 1; i < slashTrail.length; i++) {
+          const p0 = slashTrail[i - 1];
+          const p1 = slashTrail[i];
+          const a = Math.max(0, Math.min(1, p1.life));
+          ctx.beginPath();
+          ctx.moveTo(p0.x, p0.y);
+          ctx.lineTo(p1.x, p1.y);
+          ctx.strokeStyle = `rgba(218, 249, 255, ${a * 0.92})`;
+          ctx.lineWidth = 2 + a * 7;
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      function drawParticles() {
+        for (const p of particles) {
+          const a = Math.max(0, p.life / p.maxLife);
+          ctx.save();
+          ctx.globalAlpha = a;
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r * a, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      function render() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const targetW = Math.round(WORLD_W * dpr);
+        const targetH = Math.round(WORLD_H * dpr);
+        if (canvas.width !== targetW || canvas.height !== targetH) {
+          canvas.width = targetW;
+          canvas.height = targetH;
+        }
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        ctx.save();
+        if (shakeTime > 0) {
+          const mag = shakeTime * 24;
+          ctx.translate((Math.random() - 0.5) * mag, (Math.random() - 0.5) * mag);
+        }
+
+        drawCardboardBackground();
+        drawAutoHooks();
+        for (const lr of looseRopes) drawRope(lr, Math.max(0, lr.alpha));
+        ropes.forEach((r, idx) => drawRope(r, 1, idx + 1));
+        for (const s of stars) drawStar(s);
+        drawOmNom();
+        drawCandy();
+        drawTutorialHint();
+        drawParticles();
+        drawSlashTrail();
+
+        ctx.restore();
+      }
+
+      // Pointer / Touch Coordinate Mapping
+      function getWorldPoint(clientX, clientY) {
+        const rect = canvas.getBoundingClientRect();
+        return {
+          x: ((clientX - rect.left) / rect.width) * WORLD_W,
+          y: ((clientY - rect.top) / rect.height) * WORLD_H,
+        };
+      }
+
+      function onPointerDown(e) {
+        if (mode !== "playing") return;
+        ensureAudio();
+        pointerDown = true;
+        const pt = getWorldPoint(e.clientX, e.clientY);
+        lastPointer = pt;
+        slashTrail.push({ x: pt.x, y: pt.y, life: 1 });
+      }
+
+      function onPointerMove(e) {
+        if (!pointerDown || mode !== "playing") return;
+        const pt = getWorldPoint(e.clientX, e.clientY);
+        if (lastPointer) {
+          checkSwipeCut(lastPointer.x, lastPointer.y, pt.x, pt.y);
+        }
+        lastPointer = pt;
+        slashTrail.push({ x: pt.x, y: pt.y, life: 1 });
+        if (slashTrail.length > 18) slashTrail.shift();
+      }
+
+      function onPointerUp() {
+        pointerDown = false;
+        lastPointer = null;
+      }
+
+      canvas.addEventListener("pointerdown", (e) => {
+        if (canvas.setPointerCapture) {
+          try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+        }
+        onPointerDown(e);
+      });
+      canvas.addEventListener("pointermove", onPointerMove);
+      window.addEventListener("pointerup", onPointerUp);
+      window.addEventListener("pointercancel", onPointerUp);
+
+      // Keyboard Controls
+      window.addEventListener("keydown", (e) => {
+        if (e.code === "KeyR") {
+          if (mode === "playing" || mode === "missed" || mode === "paused") {
+            loadLevel(currentLevelIdx, true);
+          }
+          return;
+        }
+        if (e.code === "KeyP" || e.code === "Escape") {
+          if (mode === "playing") {
+            mode = "paused";
+            pauseOverlay.classList.remove("hidden");
+          } else if (mode === "paused") {
+            mode = "playing";
+            pauseOverlay.classList.add("hidden");
+          }
+          return;
+        }
+        if (e.code === "KeyM") {
+          toggleMute();
+          return;
+        }
+        if ((e.code === "Space" || e.code === "Enter") && mode === "won") {
+          e.preventDefault();
+          loadLevel((currentLevelIdx + 1) % LEVELS.length, true);
+          return;
+        }
+        if (mode === "playing" && e.key >= "1" && e.key <= "4") {
+          const idx = parseInt(e.key, 10) - 1;
+          if (idx < ropes.length) {
+            const mid = Math.floor(ropes[idx].nodes.length / 2);
+            cutRopeAt(idx, mid);
+          }
+        }
+      });
+
+      function toggleMute() {
+        muted = !muted;
+        btnMute.textContent = muted ? "🔇" : "🔊";
+      }
+
+      // UI Button Bindings
+      btnRestart.addEventListener("click", () => loadLevel(currentLevelIdx, true));
+      btnLevels.addEventListener("click", () => {
+        mode = "menu";
+        pauseOverlay.classList.add("hidden");
+        winOverlay.classList.add("hidden");
+        renderLevelMenu();
+        menuOverlay.classList.remove("hidden");
+      });
+      btnMute.addEventListener("click", toggleMute);
+      btnPause.addEventListener("click", () => {
+        if (mode === "playing") {
+          mode = "paused";
+          pauseOverlay.classList.remove("hidden");
+        } else if (mode === "paused") {
+          mode = "playing";
+          pauseOverlay.classList.add("hidden");
+        }
+      });
+      playBtn.addEventListener("click", () => {
+        ensureAudio();
+        loadLevel(currentLevelIdx, true);
+      });
+      resumeBtn.addEventListener("click", () => {
+        mode = "playing";
+        pauseOverlay.classList.add("hidden");
+      });
+      pauseRestartBtn.addEventListener("click", () => loadLevel(currentLevelIdx, true));
+      pauseMenuBtn.addEventListener("click", () => {
+        mode = "menu";
+        pauseOverlay.classList.add("hidden");
+        renderLevelMenu();
+        menuOverlay.classList.remove("hidden");
+      });
+      nextLevelBtn.addEventListener("click", () => loadLevel((currentLevelIdx + 1) % LEVELS.length, true));
+      replayBtn.addEventListener("click", () => loadLevel(currentLevelIdx, true));
+      winMenuBtn.addEventListener("click", () => {
+        mode = "menu";
+        winOverlay.classList.add("hidden");
+        renderLevelMenu();
+        menuOverlay.classList.remove("hidden");
+      });
+
+      // Auto-pause on tab hidden
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden && mode === "playing") {
+          mode = "paused";
+          pauseOverlay.classList.remove("hidden");
+        }
+      });
+
+      // Fixed-timestep 60Hz loop
+      let lastTime = performance.now();
+      let accumulator = 0;
+
+      function loop(now) {
+        const rawDt = Math.min((now - lastTime) / 1000, 0.05);
+        lastTime = now;
+
+        if (mode !== "paused" && mode !== "menu") {
+          accumulator += rawDt;
+          while (accumulator >= FIXED_DT) {
+            stepPhysics(FIXED_DT);
+            accumulator -= FIXED_DT;
+          }
+        }
+        render();
+        requestAnimationFrame(loop);
+      }
+
+      // Initialize on level 1-1 behind menu
+      loadLevel(currentLevelIdx, false);
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>
