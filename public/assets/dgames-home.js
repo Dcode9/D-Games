@@ -213,6 +213,17 @@
       time: "2–6 min",
     },
     {
+      id: "cut-the-rope",
+      title: "Cut the Rope",
+      category: "puzzle",
+      genre: "Physics",
+      tag: "Swipe",
+      desc: "Swipe Verlet ropes, pop floating bubbles, blast air cushions, dodge spikes, and feed Om Nom across 12 levels.",
+      img: "/assets/covers/cut-the-rope.svg",
+      url: "/cut-the-rope/",
+      time: "2–8 min",
+    },
+    {
       id: "circuit-stitch",
       title: "Circuit Stitch",
       category: "puzzle",
