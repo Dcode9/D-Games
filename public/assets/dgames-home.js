@@ -218,7 +218,7 @@
       category: "puzzle",
       genre: "Physics",
       tag: "Swipe",
-      desc: "Swipe realistic Verlet ropes, trigger auto-hooks, collect 3 stars, and feed candy to Om Nom.",
+      desc: "Swipe Verlet ropes, pop floating bubbles, blast air cushions, dodge spikes, and feed Om Nom across 12 levels.",
       img: "/assets/covers/cut-the-rope.svg",
       url: "/cut-the-rope/",
       time: "2–8 min",

@@ -8,12 +8,9 @@
   <style>
     :root {
       --ctr-bg: #26170c;
-      --ctr-panel: rgba(38, 23, 12, 0.88);
       --ctr-gold: #ffd447;
       --ctr-green: #6ad32e;
-      --ctr-red: #ff4d5a;
       --ctr-cream: #fff5e1;
-      --ctr-border: rgba(255, 224, 158, 0.25);
     }
 
     * {
@@ -65,7 +62,6 @@
       touch-action: none;
     }
 
-    /* Compact floating HUD */
     .hud-bar {
       position: absolute;
       top: 10px;
@@ -92,7 +88,7 @@
       gap: 6px;
       padding: 6px 11px;
       border-radius: 999px;
-      background: rgba(35, 20, 9, 0.78);
+      background: rgba(24, 15, 9, 0.78);
       border: 1px solid rgba(255, 224, 158, 0.3);
       color: var(--ctr-cream);
       font-size: 13px;
@@ -115,7 +111,7 @@
     .hud-btn {
       appearance: none;
       border: 1px solid rgba(255, 224, 158, 0.32);
-      background: rgba(35, 20, 9, 0.8);
+      background: rgba(24, 15, 9, 0.8);
       color: var(--ctr-cream);
       min-width: 36px;
       height: 36px;
@@ -131,13 +127,8 @@
       transition: transform 0.12s ease, background 0.15s ease;
     }
 
-    .hud-btn:hover {
-      background: rgba(65, 39, 19, 0.92);
-    }
-
-    .hud-btn:active {
-      transform: scale(0.93);
-    }
+    .hud-btn:hover { background: rgba(55, 34, 18, 0.92); }
+    .hud-btn:active { transform: scale(0.93); }
 
     .hint-footer {
       position: absolute;
@@ -146,41 +137,40 @@
       transform: translateX(-50%);
       padding: 4px 12px;
       border-radius: 999px;
-      background: rgba(30, 17, 7, 0.68);
-      border: 1px solid rgba(255, 224, 158, 0.2);
-      color: rgba(255, 244, 220, 0.86);
+      background: rgba(22, 14, 8, 0.72);
+      border: 1px solid rgba(255, 224, 158, 0.22);
+      color: rgba(255, 244, 220, 0.9);
       font-size: 11px;
       font-weight: 600;
       white-space: nowrap;
+      max-width: 94%;
+      overflow: hidden;
+      text-overflow: ellipsis;
       pointer-events: none;
       z-index: 8;
     }
 
-    /* Overlays */
     .overlay {
       position: absolute;
       inset: 0;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 20px;
-      background: rgba(22, 12, 5, 0.72);
+      padding: 18px;
+      background: rgba(18, 10, 5, 0.74);
       backdrop-filter: blur(6px);
       z-index: 20;
-      transition: opacity 0.2s ease;
     }
 
-    .overlay.hidden {
-      display: none;
-    }
+    .overlay.hidden { display: none; }
 
     .modal-card {
       width: 100%;
-      max-width: 390px;
-      background: linear-gradient(180deg, #3b2413 0%, #26160a 100%);
+      max-width: 400px;
+      background: linear-gradient(180deg, #3b2413 0%, #241409 100%);
       border: 2px solid rgba(245, 203, 120, 0.42);
       border-radius: 22px;
-      padding: 22px 20px;
+      padding: 20px 18px;
       text-align: center;
       box-shadow: 0 24px 50px rgba(0, 0, 0, 0.65);
     }
@@ -196,23 +186,65 @@
       font-weight: 800;
       letter-spacing: 0.9px;
       text-transform: uppercase;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
     }
 
     .modal-card h1,
     .modal-card h2 {
-      margin: 0 0 8px;
-      font-size: 28px;
+      margin: 0 0 6px;
+      font-size: 26px;
       font-weight: 900;
       letter-spacing: -0.4px;
       color: #fff6df;
     }
 
     .modal-sub {
-      margin: 0 0 16px;
-      font-size: 14px;
+      margin: 0 0 12px;
+      font-size: 13px;
       line-height: 1.45;
-      color: rgba(255, 240, 212, 0.82);
+      color: rgba(255, 240, 212, 0.84);
+    }
+
+    .box-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin: 10px 0 12px;
+    }
+
+    .box-tab {
+      appearance: none;
+      border: 1.5px solid rgba(245, 203, 120, 0.3);
+      background: rgba(255, 232, 185, 0.08);
+      color: var(--ctr-cream);
+      border-radius: 12px;
+      padding: 8px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      transition: all 0.15s ease;
+    }
+
+    .box-tab span.box-sub {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ctr-gold);
+    }
+
+    .box-tab.active {
+      border-color: var(--ctr-green);
+      background: rgba(106, 211, 46, 0.2);
+      box-shadow: 0 0 0 1px rgba(106, 211, 46, 0.4);
+    }
+
+    .box-tab.fabric.active {
+      border-color: #4bd5ff;
+      background: rgba(56, 178, 224, 0.22);
+      box-shadow: 0 0 0 1px rgba(75, 213, 255, 0.45);
     }
 
     .big-stars {
@@ -230,8 +262,8 @@
     .level-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin: 14px 0 18px;
+      gap: 9px;
+      margin: 8px 0 16px;
     }
 
     .level-tile {
@@ -239,7 +271,7 @@
       border: 1.5px solid rgba(245, 203, 120, 0.34);
       background: rgba(255, 232, 185, 0.08);
       border-radius: 14px;
-      padding: 10px 6px;
+      padding: 9px 6px;
       color: var(--ctr-cream);
       cursor: pointer;
       display: flex;
@@ -260,26 +292,17 @@
       background: rgba(106, 211, 46, 0.18);
     }
 
-    .level-num {
-      font-size: 18px;
-      font-weight: 900;
-    }
-
+    .level-num { font-size: 17px; font-weight: 900; }
     .level-name {
       font-size: 10px;
       font-weight: 700;
-      opacity: 0.8;
+      opacity: 0.82;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
       max-width: 100%;
     }
-
-    .level-stars {
-      font-size: 12px;
-      letter-spacing: 1px;
-      color: var(--ctr-gold);
-    }
+    .level-stars { font-size: 12px; letter-spacing: 1px; color: var(--ctr-gold); }
 
     .btn-row {
       display: flex;
@@ -319,15 +342,13 @@
       cursor: pointer;
     }
 
-    .secondary-btn:hover {
-      background: rgba(255, 232, 185, 0.18);
-    }
+    .secondary-btn:hover { background: rgba(255, 232, 185, 0.18); }
 
     .total-star-badge {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      margin-bottom: 6px;
+      margin-bottom: 4px;
       padding: 4px 12px;
       border-radius: 999px;
       background: rgba(255, 212, 71, 0.14);
@@ -356,15 +377,24 @@
         </div>
       </div>
 
-      <div class="hint-footer" id="hintFooter">Swipe across ropes to cut · Keys 1–4 cut · R restart</div>
+      <div class="hint-footer" id="hintFooter">Swipe ropes to cut · Tap bubbles & air cushions · R restart</div>
 
       <!-- Menu / Level Select Overlay -->
       <div class="overlay" id="menuOverlay">
         <div class="modal-card">
-          <div class="modal-eyebrow">Box 1 · Cardboard Box</div>
+          <div class="modal-eyebrow" id="menuBoxEyebrow">2 Boxes · 12 Levels</div>
           <h1>Cut the Rope</h1>
-          <div class="total-star-badge" id="totalStarsBadge">★ 0 / 18 Stars</div>
-          <p class="modal-sub">Swipe ropes with realistic pendulum physics, collect all 3 stars, and feed candy to Om Nom.</p>
+          <div class="total-star-badge" id="totalStarsBadge">★ 0 / 36 Stars</div>
+          <div class="box-tabs" id="boxTabs">
+            <button class="box-tab active" id="tabBox0">
+              <span>Box 1 · Cardboard</span>
+              <span class="box-sub" id="box0Stars">★ 0 / 18</span>
+            </button>
+            <button class="box-tab fabric" id="tabBox1">
+              <span>Box 2 · Fabric</span>
+              <span class="box-sub" id="box1Stars">★ 0 / 18</span>
+            </button>
+          </div>
           <div class="level-grid" id="levelGrid"></div>
           <div class="btn-row">
             <button class="primary-btn" id="playBtn">Play Level</button>
@@ -412,36 +442,32 @@
       const WORLD_H = 800;
       const FIXED_DT = 1 / 60;
       const GRAVITY = 960;
+      const BUBBLE_LIFT = -260;
       const AIR_DAMP = 0.9975;
       const ROPE_ITERS = 14;
       const CANDY_R = 23;
       const STAR_R = 22;
+      const BUBBLE_R = 38;
+      const CUSHION_R = 36;
       const OMNOM_CATCH_R = 50;
       const OMNOM_ANTICIPATE_R = 165;
       const STORAGE_KEY = "dgames_cut_the_rope_v1";
 
-      // 6 Handcrafted Cardboard Box Levels (Day 1)
+      // 12 Handcrafted Levels across 2 Boxes
       const LEVELS = [
+        // === BOX 1: CARDBOARD BOX ===
         {
-          id: "1-1",
-          name: "First Snip",
+          id: "1-1", box: 0, name: "First Snip",
           hint: "Swipe across the rope to drop the candy straight into Om Nom!",
           candy: { x: 320, y: 215 },
           omnom: { x: 320, y: 710 },
-          ropes: [
-            { ax: 320, ay: 72, length: 145, nodes: 10 },
-          ],
-          autoHooks: [],
-          stars: [
-            { x: 320, y: 345 },
-            { x: 320, y: 455 },
-            { x: 320, y: 565 },
-          ],
+          ropes: [{ ax: 320, ay: 72, length: 145, nodes: 10 }],
+          autoHooks: [], bubbles: [], cushions: [], spikes: [],
+          stars: [{ x: 320, y: 345 }, { x: 320, y: 455 }, { x: 320, y: 565 }],
           tutorialSwipe: { x1: 255, y1: 140, x2: 385, y2: 140 },
         },
         {
-          id: "1-2",
-          name: "Double Arc",
+          id: "1-2", box: 0, name: "Double Arc",
           hint: "Cut the left rope first to swing through the stars, then snip the right!",
           candy: { x: 295, y: 235 },
           omnom: { x: 435, y: 710 },
@@ -449,16 +475,11 @@
             { ax: 165, ay: 95, length: 200, nodes: 12 },
             { ax: 435, ay: 95, length: 205, nodes: 12 },
           ],
-          autoHooks: [],
-          stars: [
-            { x: 410, y: 318 },
-            { x: 452, y: 445 },
-            { x: 440, y: 575 },
-          ],
+          autoHooks: [], bubbles: [], cushions: [], spikes: [],
+          stars: [{ x: 410, y: 318 }, { x: 452, y: 445 }, { x: 440, y: 575 }],
         },
         {
-          id: "1-3",
-          name: "Twin Swing",
+          id: "1-3", box: 0, name: "Twin Swing",
           hint: "Release the right rope to build a wide pendulum swing across all 3 stars.",
           candy: { x: 385, y: 215 },
           omnom: { x: 195, y: 710 },
@@ -466,35 +487,22 @@
             { ax: 245, ay: 82, length: 215, nodes: 13 },
             { ax: 500, ay: 95, length: 185, nodes: 12 },
           ],
-          autoHooks: [],
-          stars: [
-            { x: 290, y: 302 },
-            { x: 195, y: 395 },
-            { x: 195, y: 550 },
-          ],
+          autoHooks: [], bubbles: [], cushions: [], spikes: [],
+          stars: [{ x: 290, y: 302 }, { x: 195, y: 395 }, { x: 195, y: 550 }],
         },
         {
-          id: "1-4",
-          name: "Auto-Catch",
+          id: "1-4", box: 0, name: "Auto-Catch",
           hint: "Drop into the dotted ring—an automatic rope will snap on and catch the candy!",
           candy: { x: 185, y: 175 },
           omnom: { x: 425, y: 710 },
-          ropes: [
-            { ax: 185, ay: 68, length: 112, nodes: 9 },
-          ],
-          autoHooks: [
-            { ax: 315, ay: 340, radius: 145, ropeLength: 138, nodes: 11 },
-          ],
-          stars: [
-            { x: 185, y: 295 },
-            { x: 315, y: 478 },
-            { x: 425, y: 565 },
-          ],
+          ropes: [{ ax: 185, ay: 68, length: 112, nodes: 9 }],
+          autoHooks: [{ ax: 315, ay: 340, radius: 145, ropeLength: 138, nodes: 11 }],
+          bubbles: [], cushions: [], spikes: [],
+          stars: [{ x: 185, y: 295 }, { x: 315, y: 478 }, { x: 425, y: 565 }],
         },
         {
-          id: "1-5",
-          name: "Cradle Drop",
-          hint: "Three ropes hold the candy. Snip the outer ropes in order to sweep the stars.",
+          id: "1-5", box: 0, name: "Cradle Drop",
+          hint: "Three ropes hold the candy. Snip outer ropes in order to sweep the stars.",
           candy: { x: 320, y: 245 },
           omnom: { x: 320, y: 710 },
           ropes: [
@@ -502,31 +510,101 @@
             { ax: 320, ay: 72, length: 178, nodes: 11 },
             { ax: 495, ay: 110, length: 225, nodes: 13 },
           ],
-          autoHooks: [],
-          stars: [
-            { x: 225, y: 345 },
-            { x: 395, y: 375 },
-            { x: 320, y: 550 },
-          ],
+          autoHooks: [], bubbles: [], cushions: [], spikes: [],
+          stars: [{ x: 225, y: 345 }, { x: 395, y: 375 }, { x: 320, y: 550 }],
         },
         {
-          id: "1-6",
-          name: "Chain Relay",
-          hint: "Swing from the first rope into Auto-Hook A, then launch into Auto-Hook B!",
+          id: "1-6", box: 0, name: "Chain Relay",
+          hint: "Swing from Rope 1 into Auto-Hook A, then launch into Auto-Hook B!",
           candy: { x: 155, y: 165 },
           omnom: { x: 475, y: 710 },
-          ropes: [
-            { ax: 155, ay: 64, length: 105, nodes: 9 },
-          ],
+          ropes: [{ ax: 155, ay: 64, length: 105, nodes: 9 }],
           autoHooks: [
             { ax: 265, ay: 270, radius: 130, ropeLength: 122, nodes: 10 },
             { ax: 430, ay: 405, radius: 135, ropeLength: 128, nodes: 10 },
           ],
-          stars: [
-            { x: 155, y: 265 },
-            { x: 295, y: 392 },
-            { x: 475, y: 560 },
+          bubbles: [], cushions: [], spikes: [],
+          stars: [{ x: 155, y: 265 }, { x: 295, y: 392 }, { x: 475, y: 560 }],
+        },
+
+        // === BOX 2: FABRIC BOX (Day 2) ===
+        {
+          id: "2-1", box: 1, name: "Soap Lift",
+          hint: "Cut the rope to catch the bubble, float through the stars, then tap bubble (or Space) to pop!",
+          candy: { x: 320, y: 500 },
+          omnom: { x: 320, y: 710 },
+          ropes: [{ ax: 320, ay: 375, length: 125, nodes: 10 }],
+          autoHooks: [],
+          bubbles: [{ x: 320, y: 575 }],
+          cushions: [],
+          spikes: [],
+          stars: [{ x: 320, y: 290 }, { x: 320, y: 185 }, { x: 320, y: 615 }],
+        },
+        {
+          id: "2-2", box: 1, name: "Puff & Swing",
+          hint: "Tap the blue Air Cushion (or press D) to blow the candy into a big swing!",
+          candy: { x: 245, y: 315 },
+          omnom: { x: 445, y: 710 },
+          ropes: [{ ax: 245, ay: 115, length: 205, nodes: 12 }],
+          autoHooks: [],
+          bubbles: [],
+          cushions: [{ x: 105, y: 315, angle: 0, power: 480 }],
+          spikes: [],
+          stars: [{ x: 375, y: 285 }, { x: 435, y: 435 }, { x: 445, y: 575 }],
+        },
+        {
+          id: "2-3", box: 1, name: "Spike Alley",
+          hint: "Watch the spikes! Cut the left rope to swing safely around the hazard bar.",
+          candy: { x: 255, y: 220 },
+          omnom: { x: 455, y: 710 },
+          ropes: [
+            { ax: 135, ay: 95, length: 175, nodes: 11 },
+            { ax: 395, ay: 95, length: 195, nodes: 12 },
           ],
+          autoHooks: [],
+          bubbles: [],
+          cushions: [],
+          spikes: [{ x1: 120, y1: 430, x2: 330, y2: 430 }],
+          stars: [{ x: 435, y: 285 }, { x: 465, y: 435 }, { x: 455, y: 575 }],
+        },
+        {
+          id: "2-4", box: 1, name: "Bungee Bounce",
+          hint: "Pink bungee ropes stretch and recoil! Snip the side rope to slingshot into the bubble.",
+          candy: { x: 460, y: 255 },
+          omnom: { x: 205, y: 710 },
+          ropes: [
+            { ax: 285, ay: 110, length: 195, nodes: 12, elastic: true },
+            { ax: 535, ay: 175, length: 110, nodes: 8 },
+          ],
+          autoHooks: [],
+          bubbles: [{ x: 205, y: 350 }],
+          cushions: [],
+          spikes: [{ x1: 355, y1: 525, x2: 535, y2: 525 }],
+          stars: [{ x: 295, y: 325 }, { x: 205, y: 210 }, { x: 205, y: 560 }],
+        },
+        {
+          id: "2-5", box: 1, name: "Wind Tunnel",
+          hint: "Float up in the bubble, tap the Air Cushion to drift over the spikes, then pop above Om Nom!",
+          candy: { x: 175, y: 535 },
+          omnom: { x: 465, y: 710 },
+          ropes: [{ ax: 175, ay: 425, length: 110, nodes: 9 }],
+          autoHooks: [],
+          bubbles: [{ x: 175, y: 585 }],
+          cushions: [{ x: 75, y: 235, angle: 0, power: 440 }],
+          spikes: [{ x1: 285, y1: 375, x2: 285, y2: 660 }],
+          stars: [{ x: 175, y: 250 }, { x: 355, y: 235 }, { x: 465, y: 545 }],
+        },
+        {
+          id: "2-6", box: 1, name: "Grand Finale",
+          hint: "Combine the bungee swing, auto-hook, air cushion, and bubble to clear the Fabric Box!",
+          candy: { x: 160, y: 185 },
+          omnom: { x: 475, y: 710 },
+          ropes: [{ ax: 160, ay: 70, length: 120, nodes: 10, elastic: true }],
+          autoHooks: [{ ax: 285, ay: 275, radius: 135, ropeLength: 130, nodes: 11 }],
+          bubbles: [{ x: 475, y: 450 }],
+          cushions: [{ x: 78, y: 195, angle: 0, power: 460 }],
+          spikes: [{ x1: 125, y1: 540, x2: 335, y2: 540 }],
+          stars: [{ x: 285, y: 405 }, { x: 475, y: 245 }, { x: 475, y: 575 }],
         },
       ];
 
@@ -541,6 +619,10 @@
       const winOverlay = document.getElementById("winOverlay");
       const levelGrid = document.getElementById("levelGrid");
       const totalStarsBadge = document.getElementById("totalStarsBadge");
+      const tabBox0 = document.getElementById("tabBox0");
+      const tabBox1 = document.getElementById("tabBox1");
+      const box0Stars = document.getElementById("box0Stars");
+      const box1Stars = document.getElementById("box1Stars");
       const playBtn = document.getElementById("playBtn");
       const resumeBtn = document.getElementById("resumeBtn");
       const pauseRestartBtn = document.getElementById("pauseRestartBtn");
@@ -568,9 +650,7 @@
       } catch (_) {}
 
       function saveProgress() {
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
-        } catch (_) {}
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(progress)); } catch (_) {}
       }
 
       // Procedural Web Audio engine
@@ -589,94 +669,44 @@
         return audioCtx;
       }
 
-      function playSnipSound() {
+      function playTone(type, f1, f2, dur, vol = 0.16, delay = 0) {
         const ac = ensureAudio();
         if (!ac) return;
-        const now = ac.currentTime;
-        // Short crisp metallic snip
+        const now = ac.currentTime + delay;
         const osc = ac.createOscillator();
         const gain = ac.createGain();
-        osc.type = "triangle";
-        osc.frequency.setValueAtTime(920, now);
-        osc.frequency.exponentialRampToValueAtTime(240, now + 0.065);
-        gain.gain.setValueAtTime(0.18, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+        osc.type = type;
+        osc.frequency.setValueAtTime(f1, now);
+        if (f2 !== f1) osc.frequency.exponentialRampToValueAtTime(Math.max(40, f2), now + dur);
+        gain.gain.setValueAtTime(vol, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
         osc.connect(gain);
         gain.connect(ac.destination);
         osc.start(now);
-        osc.stop(now + 0.075);
+        osc.stop(now + dur + 0.02);
       }
+
+      const playSnipSound = () => playTone("triangle", 920, 240, 0.07, 0.18);
+      const playHookSnapSound = () => playTone("sine", 310, 520, 0.085, 0.16);
+      const playBubbleCaptureSound = () => playTone("sine", 360, 740, 0.12, 0.16);
+      const playBubblePopSound = () => playTone("sine", 780, 180, 0.06, 0.2);
+      const playPuffSound = () => playTone("triangle", 220, 110, 0.14, 0.18);
+      const playShatterSound = () => {
+        playTone("sawtooth", 540, 120, 0.18, 0.16);
+        playTone("square", 320, 90, 0.22, 0.12, 0.04);
+      };
+      const playMissSound = () => playTone("sawtooth", 280, 115, 0.28, 0.11);
 
       function playStarSound(count) {
-        const ac = ensureAudio();
-        if (!ac) return;
-        const freqs = [587.33, 739.99, 987.77]; // D5, F#5, B5
-        const freq = freqs[Math.min(count - 1, freqs.length - 1)] || 587.33;
-        const now = ac.currentTime;
-        const osc = ac.createOscillator();
-        const gain = ac.createGain();
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(freq, now);
-        osc.frequency.exponentialRampToValueAtTime(freq * 1.12, now + 0.14);
-        gain.gain.setValueAtTime(0.2, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
-        osc.connect(gain);
-        gain.connect(ac.destination);
-        osc.start(now);
-        osc.stop(now + 0.25);
-      }
-
-      function playHookSnapSound() {
-        const ac = ensureAudio();
-        if (!ac) return;
-        const now = ac.currentTime;
-        const osc = ac.createOscillator();
-        const gain = ac.createGain();
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(310, now);
-        osc.frequency.exponentialRampToValueAtTime(520, now + 0.08);
-        gain.gain.setValueAtTime(0.16, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
-        osc.connect(gain);
-        gain.connect(ac.destination);
-        osc.start(now);
-        osc.stop(now + 0.1);
+        const freqs = [587.33, 739.99, 987.77];
+        const f = freqs[Math.min(count - 1, freqs.length - 1)] || 587.33;
+        playTone("sine", f, f * 1.12, 0.22, 0.2);
       }
 
       function playWinSound() {
-        const ac = ensureAudio();
-        if (!ac) return;
-        const notes = [523.25, 659.25, 783.99, 1046.5];
-        notes.forEach((f, i) => {
-          const now = ac.currentTime + i * 0.085;
-          const osc = ac.createOscillator();
-          const gain = ac.createGain();
-          osc.type = "triangle";
-          osc.frequency.setValueAtTime(f, now);
-          gain.gain.setValueAtTime(0.18, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
-          osc.connect(gain);
-          gain.connect(ac.destination);
-          osc.start(now);
-          osc.stop(now + 0.28);
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+          playTone("triangle", f, f, 0.24, 0.17, i * 0.085);
         });
-      }
-
-      function playMissSound() {
-        const ac = ensureAudio();
-        if (!ac) return;
-        const now = ac.currentTime;
-        const osc = ac.createOscillator();
-        const gain = ac.createGain();
-        osc.type = "sawtooth";
-        osc.frequency.setValueAtTime(280, now);
-        osc.frequency.exponentialRampToValueAtTime(115, now + 0.28);
-        gain.gain.setValueAtTime(0.11, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
-        osc.connect(gain);
-        gain.connect(ac.destination);
-        osc.start(now);
-        osc.stop(now + 0.32);
       }
 
       function vibrate(ms) {
@@ -689,6 +719,7 @@
 
       // Game State
       let currentLevelIdx = Math.max(0, Math.min(progress.lastLevel || 0, LEVELS.length - 1));
+      let selectedMenuBox = LEVELS[currentLevelIdx].box || 0;
       let mode = "menu"; // "menu" | "playing" | "paused" | "won" | "missed"
       let simTime = 0;
       let missTimer = 0;
@@ -700,14 +731,18 @@
       let ropes = [];
       let looseRopes = [];
       let autoHooks = [];
+      let bubbles = [];
+      let cushions = [];
+      let spikes = [];
       let stars = [];
       let particles = [];
+      let windPuffs = [];
       let slashTrail = [];
       let collectedStars = 0;
       let pointerDown = false;
       let lastPointer = null;
 
-      function createRope(ax, ay, endX, endY, totalLength, nodeCount) {
+      function createRope(ax, ay, endX, endY, totalLength, nodeCount, elastic = false) {
         const nodes = [];
         const segLen = totalLength / (nodeCount - 1);
         for (let i = 0; i < nodeCount; i++) {
@@ -716,18 +751,12 @@
           const y = ay + (endY - ay) * t;
           nodes.push({ x, y, ox: x, oy: y, pinned: i === 0 });
         }
-        return {
-          ax,
-          ay,
-          segLen,
-          nodes,
-          attached: true,
-          tension: 0,
-        };
+        return { ax, ay, segLen, nodes, attached: true, tension: 0, elastic: !!elastic };
       }
 
       function loadLevel(idx, startPlaying = true) {
         currentLevelIdx = (idx + LEVELS.length) % LEVELS.length;
+        selectedMenuBox = LEVELS[currentLevelIdx].box;
         progress.lastLevel = currentLevelIdx;
         saveProgress();
 
@@ -738,28 +767,29 @@
           ox: lvl.candy.x,
           oy: lvl.candy.y,
           angle: 0,
-          angVel: 0,
           eaten: false,
+          shattered: false,
           scale: 1,
+          bubble: null,
         };
 
-        ropes = lvl.ropes.map((r) =>
-          createRope(r.ax, r.ay, candy.x, candy.y, r.length, r.nodes || 11)
+        ropes = (lvl.ropes || []).map((r) =>
+          createRope(r.ax, r.ay, candy.x, candy.y, r.length, r.nodes || 11, r.elastic)
         );
         looseRopes = [];
-        autoHooks = lvl.autoHooks.map((h) => ({
-          ...h,
-          triggered: false,
-          pulse: 0,
+        autoHooks = (lvl.autoHooks || []).map((h) => ({ ...h, triggered: false, pulse: 0 }));
+        bubbles = (lvl.bubbles || []).map((b, i) => ({
+          x: b.x, y: b.y, active: true, popped: false, phase: i * 1.7,
         }));
-        stars = lvl.stars.map((s, i) => ({
-          x: s.x,
-          y: s.y,
-          collected: false,
-          bobPhase: i * 1.4,
-          scale: 1,
+        cushions = (lvl.cushions || []).map((c) => ({
+          ...c, squeeze: 0, cooldown: 0,
+        }));
+        spikes = (lvl.spikes || []).map((sp) => ({ ...sp }));
+        stars = (lvl.stars || []).map((s, i) => ({
+          x: s.x, y: s.y, collected: false, bobPhase: i * 1.4,
         }));
         particles = [];
+        windPuffs = [];
         slashTrail = [];
         collectedStars = 0;
         missTimer = 0;
@@ -788,14 +818,25 @@
         hudStars.innerHTML = html;
       }
 
+      function getBoxStars(boxIdx) {
+        return LEVELS.filter((l) => l.box === boxIdx)
+          .reduce((acc, l) => acc + (progress.stars[l.id] || 0), 0);
+      }
+
       function getTotalStars() {
         return LEVELS.reduce((acc, lvl) => acc + (progress.stars[lvl.id] || 0), 0);
       }
 
       function renderLevelMenu() {
         totalStarsBadge.textContent = `★ ${getTotalStars()} / ${LEVELS.length * 3} Stars`;
+        box0Stars.textContent = `★ ${getBoxStars(0)} / 18`;
+        box1Stars.textContent = `★ ${getBoxStars(1)} / 18`;
+        tabBox0.classList.toggle("active", selectedMenuBox === 0);
+        tabBox1.classList.toggle("active", selectedMenuBox === 1);
+
         levelGrid.innerHTML = "";
         LEVELS.forEach((lvl, idx) => {
+          if (lvl.box !== selectedMenuBox) return;
           const best = progress.stars[lvl.id] || 0;
           const btn = document.createElement("button");
           btn.className = "level-tile" + (idx === currentLevelIdx ? " active" : "");
@@ -805,9 +846,7 @@
             <span class="level-name">${lvl.name}</span>
             <span class="level-stars">${starStr}</span>
           `;
-          btn.addEventListener("click", () => {
-            loadLevel(idx, true);
-          });
+          btn.addEventListener("click", () => loadLevel(idx, true));
           levelGrid.appendChild(btn);
         });
         playBtn.textContent = `Play ${LEVELS[currentLevelIdx].id}`;
@@ -818,8 +857,7 @@
           const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.5;
           const spd = speed * (0.45 + Math.random() * 0.75);
           particles.push({
-            x,
-            y,
+            x, y,
             vx: Math.cos(ang) * spd,
             vy: Math.sin(ang) * spd - 40,
             life: 0.45 + Math.random() * 0.35,
@@ -830,7 +868,65 @@
         }
       }
 
-      // 2D line segment intersection for exact swipe cutting
+      function popCandyBubble() {
+        if (!candy || !candy.bubble) return false;
+        const b = candy.bubble;
+        b.popped = true;
+        b.active = false;
+        candy.bubble = null;
+        spawnParticles(candy.x, candy.y, "#bceeff", 14, 180);
+        playBubblePopSound();
+        vibrate(14);
+        return true;
+      }
+
+      function triggerAirCushion(c) {
+        if (c.cooldown > 0 || mode !== "playing" || !candy) return;
+        c.squeeze = 1;
+        c.cooldown = 0.28;
+        playPuffSound();
+        vibrate(16);
+
+        const dirX = Math.cos(c.angle);
+        const dirY = Math.sin(c.angle);
+
+        // Spawn visible wind streaks
+        for (let i = 0; i < 6; i++) {
+          const spread = (Math.random() - 0.5) * 34;
+          const px = c.x + dirX * 36 - dirY * spread;
+          const py = c.y + dirY * 36 + dirX * spread;
+          windPuffs.push({
+            x: px, y: py,
+            vx: dirX * (420 + Math.random() * 140),
+            vy: dirY * (420 + Math.random() * 140),
+            life: 0.32 + Math.random() * 0.14,
+            maxLife: 0.46,
+            len: 18 + Math.random() * 16,
+            angle: c.angle,
+          });
+        }
+
+        // Apply impulse if candy is inside cushion's wind cone
+        const toX = candy.x - c.x;
+        const toY = candy.y - c.y;
+        const along = toX * dirX + toY * dirY;
+        const perp = Math.abs(-toX * dirY + toY * dirX);
+        if (along > -20 && along < 370 && perp < 125 + along * 0.25) {
+          const falloff = Math.max(0.35, 1 - along / 420);
+          const imp = (c.power || 450) * falloff * FIXED_DT;
+          candy.ox -= dirX * imp;
+          candy.oy -= dirY * imp;
+        }
+      }
+
+      function pointToSegmentDist(px, py, x1, y1, x2, y2) {
+        const dx = x2 - x1;
+        const dy = y2 - y1;
+        const len2 = dx * dx + dy * dy || 1;
+        const t = Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / len2));
+        return Math.hypot(px - (x1 + dx * t), py - (y1 + dy * t));
+      }
+
       function segmentsIntersect(ax, ay, bx, by, cx, cy, dx, dy) {
         const ccw = (p1x, p1y, p2x, p2y, p3x, p3y) =>
           (p3y - p1y) * (p2x - p1x) > (p2y - p1y) * (p3x - p1x);
@@ -845,18 +941,13 @@
         if (!r) return;
         const cutNode = r.nodes[Math.min(segIndex, r.nodes.length - 1)];
 
-        // Split into two decaying loose tails for visual juice
         const upperNodes = r.nodes.slice(0, segIndex + 1).map((n) => ({ ...n }));
         const lowerNodes = r.nodes.slice(segIndex + 1).map((n) => ({ ...n, pinned: false }));
-        if (upperNodes.length >= 2) {
-          looseRopes.push({ nodes: upperNodes, segLen: r.segLen, alpha: 1 });
-        }
-        if (lowerNodes.length >= 2) {
-          looseRopes.push({ nodes: lowerNodes, segLen: r.segLen, alpha: 1 });
-        }
+        if (upperNodes.length >= 2) looseRopes.push({ nodes: upperNodes, segLen: r.segLen, alpha: 1, elastic: r.elastic });
+        if (lowerNodes.length >= 2) looseRopes.push({ nodes: lowerNodes, segLen: r.segLen, alpha: 1, elastic: r.elastic });
 
         ropes.splice(ropeIndex, 1);
-        spawnParticles(cutNode.x, cutNode.y, "#f7dca8", 9, 130);
+        spawnParticles(cutNode.x, cutNode.y, r.elastic ? "#ff8fd4" : "#f7dca8", 9, 130);
         playSnipSound();
         vibrate(14);
       }
@@ -876,11 +967,25 @@
         }
       }
 
+      function shatterCandy() {
+        if (!candy || candy.shattered) return;
+        candy.shattered = true;
+        candy.scale = 0;
+        candy.bubble = null;
+        ropes = [];
+        mode = "missed";
+        missTimer = 0;
+        shakeTime = 0.35;
+        spawnParticles(candy.x, candy.y, "#ff4d5a", 16, 230);
+        spawnParticles(candy.x, candy.y, "#fff5e1", 12, 200);
+        playShatterSound();
+        vibrate(45);
+      }
+
       // Physics step (60Hz fixed timestep)
       function stepPhysics(dt) {
         simTime += dt;
 
-        // Blink timer for Om Nom
         blinkTimer -= dt;
         if (blinkTimer <= 0) {
           blinkDur = 0.14;
@@ -889,13 +994,24 @@
         if (blinkDur > 0) blinkDur -= dt;
         if (shakeTime > 0) shakeTime = Math.max(0, shakeTime - dt);
 
-        // Fade slash trail
+        for (const c of cushions) {
+          if (c.squeeze > 0) c.squeeze = Math.max(0, c.squeeze - dt * 5.2);
+          if (c.cooldown > 0) c.cooldown = Math.max(0, c.cooldown - dt);
+        }
+
         for (let i = slashTrail.length - 1; i >= 0; i--) {
           slashTrail[i].life -= dt * 4.5;
           if (slashTrail[i].life <= 0) slashTrail.splice(i, 1);
         }
 
-        // Update particles
+        for (let i = windPuffs.length - 1; i >= 0; i--) {
+          const w = windPuffs[i];
+          w.x += w.vx * dt;
+          w.y += w.vy * dt;
+          w.life -= dt;
+          if (w.life <= 0) windPuffs.splice(i, 1);
+        }
+
         for (let i = particles.length - 1; i >= 0; i--) {
           const p = particles[i];
           p.vy += 420 * dt;
@@ -905,7 +1021,6 @@
           if (p.life <= 0) particles.splice(i, 1);
         }
 
-        // Update decaying loose rope tails
         for (let li = looseRopes.length - 1; li >= 0; li--) {
           const lr = looseRopes[li];
           lr.alpha -= dt * 1.9;
@@ -932,13 +1047,10 @@
               if (dist > lr.segLen) {
                 const diff = (dist - lr.segLen) / dist;
                 if (!a.pinned && !b.pinned) {
-                  a.x += dx * diff * 0.5;
-                  a.y += dy * diff * 0.5;
-                  b.x -= dx * diff * 0.5;
-                  b.y -= dy * diff * 0.5;
+                  a.x += dx * diff * 0.5; a.y += dy * diff * 0.5;
+                  b.x -= dx * diff * 0.5; b.y -= dy * diff * 0.5;
                 } else if (a.pinned) {
-                  b.x -= dx * diff;
-                  b.y -= dy * diff;
+                  b.x -= dx * diff; b.y -= dy * diff;
                 }
               }
             }
@@ -947,30 +1059,37 @@
 
         if (mode === "won") {
           winTimer += dt;
-          if (candy && candy.scale > 0) {
-            candy.scale = Math.max(0, candy.scale - dt * 5);
-          }
+          if (candy && candy.scale > 0) candy.scale = Math.max(0, candy.scale - dt * 5);
           return;
         }
 
         if (mode === "missed") {
           missTimer += dt;
-          if (missTimer > 0.85) {
-            loadLevel(currentLevelIdx, true);
-          }
+          if (missTimer > 0.85) loadLevel(currentLevelIdx, true);
           return;
         }
 
         if (mode !== "playing" || !candy) return;
 
-        // 1. Integrate candy (Verlet)
-        const cvx = (candy.x - candy.ox) * AIR_DAMP;
-        const cvy = (candy.y - candy.oy) * AIR_DAMP;
+        // 1. Integrate candy (normal gravity or buoyant bubble float)
+        const inBubble = !!candy.bubble;
+        const damp = inBubble ? 0.968 : AIR_DAMP;
+        const cvx = (candy.x - candy.ox) * damp;
+        const cvy = (candy.y - candy.oy) * damp;
         candy.ox = candy.x;
         candy.oy = candy.y;
-        candy.x += cvx;
-        candy.y += cvy + GRAVITY * dt * dt;
+        const accelY = inBubble ? BUBBLE_LIFT : GRAVITY;
+        const wobbleX = inBubble ? Math.sin(simTime * 3.8) * 18 * dt * dt : 0;
+        candy.x += cvx + wobbleX;
+        candy.y += cvy + accelY * dt * dt;
         candy.angle += cvx * 0.032;
+
+        if (inBubble) {
+          candy.bubble.x = candy.x;
+          candy.bubble.y = candy.y;
+          // Auto-pop if bubble hits top wall
+          if (candy.y < 36) popCandyBubble();
+        }
 
         // 2. Integrate rope intermediate nodes
         for (const r of ropes) {
@@ -985,7 +1104,7 @@
           }
         }
 
-        // 3. Constraint relaxation (14 iterations for taut, crisp rope feel)
+        // 3. Constraint relaxation (rigid ropes + springy elastic bungee ropes)
         for (let iter = 0; iter < ROPE_ITERS; iter++) {
           for (const r of ropes) {
             const last = r.nodes[r.nodes.length - 1];
@@ -994,7 +1113,9 @@
             r.nodes[0].x = r.ax;
             r.nodes[0].y = r.ay;
 
+            const stiffness = r.elastic ? 0.24 : 1.0;
             let maxStretch = 0;
+
             for (let i = 0; i < r.nodes.length - 1; i++) {
               const a = r.nodes[i];
               const b = r.nodes[i + 1];
@@ -1004,31 +1125,22 @@
               if (dist > r.segLen) {
                 const stretch = dist - r.segLen;
                 if (stretch > maxStretch) maxStretch = stretch;
-                const diff = stretch / dist;
+                const diff = (stretch / dist) * stiffness;
                 const isLast = i + 1 === r.nodes.length - 1;
                 if (a.pinned) {
                   if (isLast) {
-                    candy.x -= dx * diff;
-                    candy.y -= dy * diff;
-                    b.x = candy.x;
-                    b.y = candy.y;
+                    candy.x -= dx * diff; candy.y -= dy * diff;
+                    b.x = candy.x; b.y = candy.y;
                   } else {
-                    b.x -= dx * diff;
-                    b.y -= dy * diff;
+                    b.x -= dx * diff; b.y -= dy * diff;
                   }
                 } else if (isLast) {
-                  // Candy has higher mass than rope nodes
-                  a.x += dx * diff * 0.72;
-                  a.y += dy * diff * 0.72;
-                  candy.x -= dx * diff * 0.28;
-                  candy.y -= dy * diff * 0.28;
-                  b.x = candy.x;
-                  b.y = candy.y;
+                  a.x += dx * diff * 0.72; a.y += dy * diff * 0.72;
+                  candy.x -= dx * diff * 0.28; candy.y -= dy * diff * 0.28;
+                  b.x = candy.x; b.y = candy.y;
                 } else {
-                  a.x += dx * diff * 0.5;
-                  a.y += dy * diff * 0.5;
-                  b.x -= dx * diff * 0.5;
-                  b.y -= dy * diff * 0.5;
+                  a.x += dx * diff * 0.5; a.y += dy * diff * 0.5;
+                  b.x -= dx * diff * 0.5; b.y -= dy * diff * 0.5;
                 }
               }
             }
@@ -1037,15 +1149,27 @@
             }
           }
 
-          // Keep candy within soft side walls only if way off
-          if (candy.x < CANDY_R && ropes.length > 0) {
-            candy.x = CANDY_R;
-          } else if (candy.x > WORLD_W - CANDY_R && ropes.length > 0) {
-            candy.x = WORLD_W - CANDY_R;
+          if (candy.x < CANDY_R && (ropes.length > 0 || candy.bubble)) candy.x = CANDY_R;
+          else if (candy.x > WORLD_W - CANDY_R && (ropes.length > 0 || candy.bubble)) candy.x = WORLD_W - CANDY_R;
+        }
+
+        // 4. Check Bubble capture
+        if (!candy.bubble) {
+          for (const b of bubbles) {
+            if (b.active && !b.popped) {
+              if (Math.hypot(candy.x - b.x, candy.y - b.y) < BUBBLE_R + CANDY_R * 0.45) {
+                candy.bubble = b;
+                // Dampen downward plunge on capture for juicy float transition
+                candy.oy = candy.y - (candy.y - candy.oy) * 0.25;
+                playBubbleCaptureSound();
+                vibrate(14);
+                break;
+              }
+            }
           }
         }
 
-        // 4. Check Auto-Attach Dotted Rope Hooks
+        // 5. Check Auto-Attach Dotted Rope Hooks
         for (const h of autoHooks) {
           h.pulse += dt * 3;
           if (!h.triggered) {
@@ -1053,7 +1177,7 @@
             if (dist <= h.radius) {
               h.triggered = true;
               const len = Math.max(70, Math.min(h.ropeLength, dist + 8));
-              ropes.push(createRope(h.ax, h.ay, candy.x, candy.y, len, h.nodes || 10));
+              ropes.push(createRope(h.ax, h.ay, candy.x, candy.y, len, h.nodes || 10, false));
               spawnParticles(h.ax, h.ay, "#ffe89e", 10, 120);
               playHookSnapSound();
               vibrate(18);
@@ -1061,11 +1185,19 @@
           }
         }
 
-        // 5. Check Star collection
+        // 6. Check Spike Bar collisions
+        for (const sp of spikes) {
+          const dist = pointToSegmentDist(candy.x, candy.y, sp.x1, sp.y1, sp.x2, sp.y2);
+          if (dist < CANDY_R + 9) {
+            shatterCandy();
+            return;
+          }
+        }
+
+        // 7. Check Star collection
         for (const s of stars) {
           if (!s.collected) {
-            const d = Math.hypot(candy.x - s.x, candy.y - s.y);
-            if (d < CANDY_R + STAR_R) {
+            if (Math.hypot(candy.x - s.x, candy.y - s.y) < CANDY_R + STAR_R) {
               s.collected = true;
               collectedStars++;
               updateHudStars();
@@ -1076,12 +1208,12 @@
           }
         }
 
-        // 6. Check Om Nom catch
+        // 8. Check Om Nom catch
         const lvl = LEVELS[currentLevelIdx];
-        const distOm = Math.hypot(candy.x - lvl.omnom.x, candy.y - (lvl.omnom.y - 8));
-        if (distOm < OMNOM_CATCH_R) {
+        if (Math.hypot(candy.x - lvl.omnom.x, candy.y - (lvl.omnom.y - 8)) < OMNOM_CATCH_R) {
           mode = "won";
           candy.eaten = true;
+          candy.bubble = null;
           winTimer = 0;
           ropes = [];
           spawnParticles(lvl.omnom.x, lvl.omnom.y - 16, "#ff5c6a", 16, 210);
@@ -1089,7 +1221,6 @@
           playWinSound();
           vibrate(35);
 
-          // Persist best stars
           const prevBest = progress.stars[lvl.id] || 0;
           if (collectedStars > prevBest) {
             progress.stars[lvl.id] = collectedStars;
@@ -1101,22 +1232,20 @@
             winEyebrow.textContent = `${lvl.id} ${lvl.name} Cleared!`;
             winTitle.textContent = collectedStars === 3 ? "Perfect Chomp!" : collectedStars === 2 ? "Sweet Catch!" : "Yummy!";
             let sHtml = "";
-            for (let i = 0; i < 3; i++) {
-              sHtml += `<span class="${i < collectedStars ? "lit" : ""}">★</span>`;
-            }
+            for (let i = 0; i < 3; i++) sHtml += `<span class="${i < collectedStars ? "lit" : ""}">★</span>`;
             winStars.innerHTML = sHtml;
             const isLast = currentLevelIdx === LEVELS.length - 1;
             winSub.textContent = isLast
-              ? `You cleared all 6 Cardboard Box levels! Total stars: ${getTotalStars()} / ${LEVELS.length * 3}.`
-              : `Collected ${collectedStars} of 3 stars. Ready for ${LEVELS[currentLevelIdx + 1].id}?`;
+              ? `All 12 levels across both boxes cleared! Total stars: ${getTotalStars()} / ${LEVELS.length * 3}.`
+              : `Collected ${collectedStars} of 3 stars. Next up: ${LEVELS[currentLevelIdx + 1].id} ${LEVELS[currentLevelIdx + 1].name}!`;
             nextLevelBtn.textContent = isLast ? "Play Again ↻" : "Next Level →";
             winOverlay.classList.remove("hidden");
           }, 560);
           return;
         }
 
-        // 7. Check out-of-bounds miss
-        if (candy.y > WORLD_H + 70 || candy.x < -80 || candy.x > WORLD_W + 80) {
+        // 9. Out-of-bounds miss
+        if (candy.y > WORLD_H + 70 || candy.y < -95 || candy.x < -80 || candy.x > WORLD_W + 80) {
           mode = "missed";
           missTimer = 0;
           shakeTime = 0.25;
@@ -1126,41 +1255,162 @@
       }
 
       // Rendering
-      function drawCardboardBackground() {
-        const bgGrad = ctx.createLinearGradient(0, 0, 0, WORLD_H);
-        bgGrad.addColorStop(0, "#c89d6c");
-        bgGrad.addColorStop(0.55, "#a77a4d");
-        bgGrad.addColorStop(1, "#7b5431");
-        ctx.fillStyle = bgGrad;
-        ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+      function drawBoxBackground() {
+        const lvl = LEVELS[currentLevelIdx];
+        if (lvl.box === 1) {
+          // Box 2: Quilted Denim/Teal Fabric Box
+          const bgGrad = ctx.createLinearGradient(0, 0, 0, WORLD_H);
+          bgGrad.addColorStop(0, "#2f5f7a");
+          bgGrad.addColorStop(0.55, "#234a61");
+          bgGrad.addColorStop(1, "#163042");
+          ctx.fillStyle = bgGrad;
+          ctx.fillRect(0, 0, WORLD_W, WORLD_H);
 
-        // Corrugated horizontal ribs
-        ctx.strokeStyle = "rgba(56, 32, 12, 0.08)";
-        ctx.lineWidth = 2;
-        for (let y = 36; y < WORLD_H; y += 44) {
-          ctx.beginPath();
-          ctx.moveTo(0, y);
-          ctx.lineTo(WORLD_W, y);
-          ctx.stroke();
+          // Diamond quilted stitching
+          ctx.strokeStyle = "rgba(186, 232, 255, 0.08)";
+          ctx.lineWidth = 1.5;
+          for (let x = -WORLD_H; x < WORLD_W + WORLD_H; x += 64) {
+            ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x + WORLD_H, WORLD_H); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(x + WORLD_H, 0); ctx.lineTo(x, WORLD_H); ctx.stroke();
+          }
+
+          ctx.save();
+          ctx.strokeStyle = "rgba(245, 203, 120, 0.48)";
+          ctx.lineWidth = 3;
+          ctx.setLineDash([10, 8]);
+          ctx.strokeRect(18, 18, WORLD_W - 36, WORLD_H - 36);
+          ctx.restore();
+        } else {
+          // Box 1: Corrugated Cardboard Box
+          const bgGrad = ctx.createLinearGradient(0, 0, 0, WORLD_H);
+          bgGrad.addColorStop(0, "#c89d6c");
+          bgGrad.addColorStop(0.55, "#a77a4d");
+          bgGrad.addColorStop(1, "#7b5431");
+          ctx.fillStyle = bgGrad;
+          ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+
+          ctx.strokeStyle = "rgba(56, 32, 12, 0.08)";
+          ctx.lineWidth = 2;
+          for (let y = 36; y < WORLD_H; y += 44) {
+            ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(WORLD_W, y); ctx.stroke();
+          }
+
+          ctx.save();
+          ctx.strokeStyle = "rgba(74, 44, 18, 0.42)";
+          ctx.lineWidth = 3;
+          ctx.setLineDash([10, 8]);
+          ctx.strokeRect(18, 18, WORLD_W - 36, WORLD_H - 36);
+          ctx.restore();
         }
 
-        // Box seam border
-        ctx.save();
-        ctx.strokeStyle = "rgba(74, 44, 18, 0.42)";
-        ctx.lineWidth = 3;
-        ctx.setLineDash([10, 8]);
-        ctx.strokeRect(18, 18, WORLD_W - 36, WORLD_H - 36);
-        ctx.restore();
-
-        // Warm vignette
         const vig = ctx.createRadialGradient(
           WORLD_W * 0.5, WORLD_H * 0.42, 120,
           WORLD_W * 0.5, WORLD_H * 0.5, 520
         );
-        vig.addColorStop(0, "rgba(255, 245, 220, 0.06)");
-        vig.addColorStop(1, "rgba(28, 14, 5, 0.45)");
+        vig.addColorStop(0, "rgba(255, 245, 220, 0.05)");
+        vig.addColorStop(1, "rgba(12, 10, 8, 0.42)");
         ctx.fillStyle = vig;
         ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+      }
+
+      function drawSpikes() {
+        for (const sp of spikes) {
+          const dx = sp.x2 - sp.x1;
+          const dy = sp.y2 - sp.y1;
+          const len = Math.hypot(dx, dy);
+          const ang = Math.atan2(dy, dx);
+          const teeth = Math.max(4, Math.floor(len / 22));
+
+          ctx.save();
+          ctx.translate(sp.x1, sp.y1);
+          ctx.rotate(ang);
+
+          // Metallic bar
+          ctx.fillStyle = "#3c434d";
+          ctx.strokeStyle = "#191d24";
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.roundRect(-4, -7, len + 8, 14, 5);
+          ctx.fill();
+          ctx.stroke();
+
+          // Sharp steel teeth on both sides
+          ctx.fillStyle = "#cfd8e3";
+          ctx.strokeStyle = "#262c36";
+          ctx.lineWidth = 2;
+          const step = len / teeth;
+          for (let i = 0; i < teeth; i++) {
+            const x0 = i * step;
+            const xm = x0 + step * 0.5;
+            const x1 = x0 + step;
+            ctx.beginPath();
+            ctx.moveTo(x0 + 2, -6); ctx.lineTo(xm, -18); ctx.lineTo(x1 - 2, -6);
+            ctx.closePath(); ctx.fill(); ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(x0 + 2, 6); ctx.lineTo(xm, 18); ctx.lineTo(x1 - 2, 6);
+            ctx.closePath(); ctx.fill(); ctx.stroke();
+          }
+          ctx.restore();
+        }
+      }
+
+      function drawAirCushions() {
+        for (const c of cushions) {
+          ctx.save();
+          ctx.translate(c.x, c.y);
+          ctx.rotate(c.angle);
+
+          const sq = c.squeeze || 0;
+          ctx.scale(1 - sq * 0.25, 1 + sq * 0.2);
+
+          // Nozzle
+          ctx.fillStyle = "#d9a248";
+          ctx.strokeStyle = "#4d2f12";
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.roundRect(14, -10, 22, 20, 4);
+          ctx.fill();
+          ctx.stroke();
+
+          // Rubber blue bulb
+          const grad = ctx.createRadialGradient(-8, -8, 4, 0, 0, 32);
+          grad.addColorStop(0, "#87e4ff");
+          grad.addColorStop(0.55, "#2b9fd9");
+          grad.addColorStop(1, "#135a8a");
+          ctx.fillStyle = grad;
+          ctx.strokeStyle = "#0b3654";
+          ctx.lineWidth = 3.5;
+          ctx.beginPath();
+          ctx.ellipse(-4, 0, 28, 25, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          // Gloss highlight
+          ctx.fillStyle = "rgba(255,255,255,0.5)";
+          ctx.beginPath();
+          ctx.ellipse(-12, -9, 9, 4.5, -0.3, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.restore();
+        }
+      }
+
+      function drawWindPuffs() {
+        for (const w of windPuffs) {
+          const a = Math.max(0, w.life / w.maxLife);
+          ctx.save();
+          ctx.translate(w.x, w.y);
+          ctx.rotate(w.angle);
+          ctx.strokeStyle = `rgba(220, 248, 255, ${a * 0.85})`;
+          ctx.lineWidth = 3;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(-w.len * 0.5, 0);
+          ctx.lineTo(w.len * 0.5, 0);
+          ctx.stroke();
+          ctx.restore();
+        }
       }
 
       function drawAutoHooks() {
@@ -1176,7 +1426,6 @@
             ctx.stroke();
             ctx.setLineDash([]);
           }
-          // Brass pin
           ctx.beginPath();
           ctx.arc(h.ax, h.ay, 11, 0, Math.PI * 2);
           ctx.fillStyle = h.triggered ? "#d89c3f" : "#9c6d32";
@@ -1199,48 +1448,76 @@
         ctx.lineCap = "round";
         ctx.lineJoin = "round";
 
-        // Dark outer braid
         ctx.beginPath();
         ctx.moveTo(r.nodes[0].x, r.nodes[0].y);
-        for (let i = 1; i < r.nodes.length; i++) {
-          ctx.lineTo(r.nodes[i].x, r.nodes[i].y);
-        }
-        ctx.strokeStyle = "#4d2f12";
+        for (let i = 1; i < r.nodes.length; i++) ctx.lineTo(r.nodes[i].x, r.nodes[i].y);
+        ctx.strokeStyle = r.elastic ? "#59153c" : "#4d2f12";
         ctx.lineWidth = 8.5;
         ctx.stroke();
 
-        // Inner braided fiber (tints warm red under heavy tension)
         const t = r.tension || 0;
-        const innerColor = t > 0.55 ? "#f58a54" : "#deb372";
+        const innerColor = r.elastic
+          ? (t > 0.55 ? "#ffbee8" : "#ff62b8")
+          : (t > 0.55 ? "#f58a54" : "#deb372");
         ctx.strokeStyle = innerColor;
         ctx.lineWidth = 4.5;
-        ctx.setLineDash([8, 5]);
+        ctx.setLineDash(r.elastic ? [5, 5] : [8, 5]);
         ctx.stroke();
         ctx.setLineDash([]);
 
-        // Anchor brass pin
         if (r.ax !== undefined) {
           ctx.beginPath();
           ctx.arc(r.ax, r.ay, 13, 0, Math.PI * 2);
-          ctx.fillStyle = "#cf9238";
+          ctx.fillStyle = r.elastic ? "#d94b9a" : "#cf9238";
           ctx.fill();
           ctx.lineWidth = 3.5;
-          ctx.strokeStyle = "#4a2a0d";
+          ctx.strokeStyle = r.elastic ? "#4a0f31" : "#4a2a0d";
           ctx.stroke();
           ctx.beginPath();
           ctx.arc(r.ax - 3.5, r.ay - 3.5, 3.5, 0, Math.PI * 2);
           ctx.fillStyle = "#ffebb8";
           ctx.fill();
 
-          // Optional small keyboard shortcut badge (1-4)
           if (badgeNum !== null) {
-            ctx.fillStyle = "#2b1708";
+            ctx.fillStyle = r.elastic ? "#fff5fc" : "#2b1708";
             ctx.font = "bold 11px system-ui, sans-serif";
             ctx.textAlign = "center";
             ctx.textBaseline = "middle";
             ctx.fillText(String(badgeNum), r.ax, r.ay + 0.5);
           }
         }
+        ctx.restore();
+      }
+
+      function drawBubble(b) {
+        if (!b.active || b.popped) return;
+        const wobX = Math.sin(simTime * 2.5 + b.phase) * 2.5;
+        const wobY = Math.cos(simTime * 2.2 + b.phase) * 2.5;
+        const r = BUBBLE_R;
+
+        ctx.save();
+        ctx.translate(b.x + wobX, b.y + wobY);
+
+        const grad = ctx.createRadialGradient(-10, -10, 4, 0, 0, r);
+        grad.addColorStop(0, "rgba(255, 255, 255, 0.52)");
+        grad.addColorStop(0.55, "rgba(135, 224, 255, 0.22)");
+        grad.addColorStop(0.88, "rgba(195, 145, 255, 0.34)");
+        grad.addColorStop(1, "rgba(255, 255, 255, 0.65)");
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(0, 0, r, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = "rgba(225, 248, 255, 0.82)";
+        ctx.stroke();
+
+        // Specular crescent highlight
+        ctx.fillStyle = "rgba(255, 255, 255, 0.72)";
+        ctx.beginPath();
+        ctx.ellipse(-12, -14, 9, 4.5, -0.6, 0, Math.PI * 2);
+        ctx.fill();
+
         ctx.restore();
       }
 
@@ -1253,7 +1530,6 @@
         ctx.translate(s.x, s.y + bobY);
         ctx.rotate(rot);
 
-        // Soft golden halo
         const halo = ctx.createRadialGradient(0, 0, 4, 0, 0, 32);
         halo.addColorStop(0, "rgba(255, 224, 92, 0.45)");
         halo.addColorStop(1, "rgba(255, 224, 92, 0)");
@@ -1262,7 +1538,6 @@
         ctx.arc(0, 0, 32, 0, Math.PI * 2);
         ctx.fill();
 
-        // 5-point star polygon
         ctx.beginPath();
         for (let i = 0; i < 10; i++) {
           const r = i % 2 === 0 ? STAR_R : STAR_R * 0.46;
@@ -1294,13 +1569,11 @@
         ctx.scale(candy.scale, candy.scale);
         ctx.rotate(candy.angle);
 
-        // Drop shadow
         ctx.beginPath();
         ctx.arc(0, 4, CANDY_R, 0, Math.PI * 2);
         ctx.fillStyle = "rgba(30, 14, 5, 0.28)";
         ctx.fill();
 
-        // Peppermint sphere
         const grad = ctx.createRadialGradient(-7, -8, 3, 0, 0, CANDY_R);
         grad.addColorStop(0, "#fff2f2");
         grad.addColorStop(0.35, "#ff4d5a");
@@ -1310,7 +1583,6 @@
         ctx.fillStyle = grad;
         ctx.fill();
 
-        // Swirl stripes clipped inside candy
         ctx.save();
         ctx.beginPath();
         ctx.arc(0, 0, CANDY_R - 2, 0, Math.PI * 2);
@@ -1326,7 +1598,6 @@
         }
         ctx.restore();
 
-        // Rim & glossy highlight
         ctx.beginPath();
         ctx.arc(0, 0, CANDY_R, 0, Math.PI * 2);
         ctx.lineWidth = 3;
@@ -1358,9 +1629,8 @@
         ctx.save();
         ctx.translate(ox, oy);
 
-        // Wooden crate / pedestal
-        ctx.fillStyle = "#6c4322";
-        ctx.strokeStyle = "#3a200b";
+        ctx.fillStyle = lvl.box === 1 ? "#3e5768" : "#6c4322";
+        ctx.strokeStyle = lvl.box === 1 ? "#1d2d38" : "#3a200b";
         ctx.lineWidth = 3;
         ctx.beginPath();
         ctx.roundRect(-64, 24, 128, 22, 8);
@@ -1369,20 +1639,12 @@
 
         ctx.scale(1 / Math.sqrt(breath), breath);
 
-        // Feet
         ctx.fillStyle = "#48971a";
         ctx.strokeStyle = "#25570a";
         ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.ellipse(-22, 27, 13, 7, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.ellipse(22, 27, 13, 7, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(-22, 27, 13, 7, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(22, 27, 13, 7, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
 
-        // Green body
         const bodyGrad = ctx.createRadialGradient(-10, -14, 6, 0, 0, 48);
         bodyGrad.addColorStop(0, "#9be94e");
         bodyGrad.addColorStop(0.65, "#5bb922");
@@ -1393,7 +1655,6 @@
         ctx.fill();
         ctx.stroke();
 
-        // Top antenna tuft
         ctx.beginPath();
         ctx.moveTo(0, -35);
         ctx.quadraticCurveTo(9, -52, 2, -53);
@@ -1402,7 +1663,6 @@
         ctx.fill();
         ctx.stroke();
 
-        // Mouth
         if (anticipating) {
           ctx.beginPath();
           ctx.ellipse(0, 12, 22, 15, 0, 0, Math.PI * 2);
@@ -1413,12 +1673,9 @@
           ctx.ellipse(0, 20, 13, 6, 0, 0, Math.PI * 2);
           ctx.fillStyle = "#ea5b71";
           ctx.fill();
-          // Tiny fangs
           ctx.fillStyle = "#ffffff";
-          ctx.beginPath();
-          ctx.moveTo(-13, 1); ctx.lineTo(-7, 1); ctx.lineTo(-10, 8); ctx.closePath(); ctx.fill();
-          ctx.beginPath();
-          ctx.moveTo(7, 1); ctx.lineTo(13, 1); ctx.lineTo(10, 8); ctx.closePath(); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(-13, 1); ctx.lineTo(-7, 1); ctx.lineTo(-10, 8); ctx.closePath(); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(7, 1); ctx.lineTo(13, 1); ctx.lineTo(10, 8); ctx.closePath(); ctx.fill();
         } else if (chewing) {
           const chompH = 4 + Math.abs(Math.sin(simTime * 18)) * 8;
           ctx.beginPath();
@@ -1440,13 +1697,11 @@
           ctx.stroke();
         }
 
-        // Eyes tracking candy
         const lookAng = candy ? Math.atan2(candy.y - (oy - 10), candy.x - ox) : -Math.PI / 2;
         const px = Math.cos(lookAng) * 4.5;
         const py = Math.sin(lookAng) * 4.5;
-        const eyePositions = [-16, 16];
 
-        eyePositions.forEach((ex) => {
+        [-16, 16].forEach((ex) => {
           ctx.beginPath();
           ctx.arc(ex, -10, 13, 0, Math.PI * 2);
           ctx.fillStyle = "#ffffff";
@@ -1549,13 +1804,17 @@
           ctx.translate((Math.random() - 0.5) * mag, (Math.random() - 0.5) * mag);
         }
 
-        drawCardboardBackground();
+        drawBoxBackground();
+        drawSpikes();
         drawAutoHooks();
+        drawAirCushions();
+        drawWindPuffs();
         for (const lr of looseRopes) drawRope(lr, Math.max(0, lr.alpha));
         ropes.forEach((r, idx) => drawRope(r, 1, idx + 1));
         for (const s of stars) drawStar(s);
         drawOmNom();
         drawCandy();
+        for (const b of bubbles) drawBubble(b);
         drawTutorialHint();
         drawParticles();
         drawSlashTrail();
@@ -1575,8 +1834,24 @@
       function onPointerDown(e) {
         if (mode !== "playing") return;
         ensureAudio();
-        pointerDown = true;
         const pt = getWorldPoint(e.clientX, e.clientY);
+
+        // 1. Tap captured bubble to pop
+        if (candy && candy.bubble && Math.hypot(pt.x - candy.x, pt.y - candy.y) <= BUBBLE_R + 14) {
+          popCandyBubble();
+          return;
+        }
+
+        // 2. Tap Air Cushion to puff wind
+        for (const c of cushions) {
+          if (Math.hypot(pt.x - c.x, pt.y - c.y) <= CUSHION_R + 12) {
+            triggerAirCushion(c);
+            return;
+          }
+        }
+
+        // 3. Otherwise start rope-cutting swipe
+        pointerDown = true;
         lastPointer = pt;
         slashTrail.push({ x: pt.x, y: pt.y, life: 1 });
       }
@@ -1584,9 +1859,7 @@
       function onPointerMove(e) {
         if (!pointerDown || mode !== "playing") return;
         const pt = getWorldPoint(e.clientX, e.clientY);
-        if (lastPointer) {
-          checkSwipeCut(lastPointer.x, lastPointer.y, pt.x, pt.y);
-        }
+        if (lastPointer) checkSwipeCut(lastPointer.x, lastPointer.y, pt.x, pt.y);
         lastPointer = pt;
         slashTrail.push({ x: pt.x, y: pt.y, life: 1 });
         if (slashTrail.length > 18) slashTrail.shift();
@@ -1610,9 +1883,7 @@
       // Keyboard Controls
       window.addEventListener("keydown", (e) => {
         if (e.code === "KeyR") {
-          if (mode === "playing" || mode === "missed" || mode === "paused") {
-            loadLevel(currentLevelIdx, true);
-          }
+          if (mode === "playing" || mode === "missed" || mode === "paused") loadLevel(currentLevelIdx, true);
           return;
         }
         if (e.code === "KeyP" || e.code === "Escape") {
@@ -1625,20 +1896,23 @@
           }
           return;
         }
-        if (e.code === "KeyM") {
-          toggleMute();
-          return;
-        }
+        if (e.code === "KeyM") { toggleMute(); return; }
         if ((e.code === "Space" || e.code === "Enter") && mode === "won") {
           e.preventDefault();
           loadLevel((currentLevelIdx + 1) % LEVELS.length, true);
           return;
         }
-        if (mode === "playing" && e.key >= "1" && e.key <= "4") {
-          const idx = parseInt(e.key, 10) - 1;
-          if (idx < ropes.length) {
-            const mid = Math.floor(ropes[idx].nodes.length / 2);
-            cutRopeAt(idx, mid);
+        if (mode === "playing") {
+          if (e.code === "Space" || e.code === "KeyB") {
+            if (popCandyBubble()) { e.preventDefault(); return; }
+          }
+          if ((e.code === "KeyD" || e.code === "KeyA" || e.code === "KeyW") && cushions.length > 0) {
+            triggerAirCushion(cushions[0]);
+            return;
+          }
+          if (e.key >= "1" && e.key <= "4") {
+            const idx = parseInt(e.key, 10) - 1;
+            if (idx < ropes.length) cutRopeAt(idx, Math.floor(ropes[idx].nodes.length / 2));
           }
         }
       });
@@ -1649,6 +1923,8 @@
       }
 
       // UI Button Bindings
+      tabBox0.addEventListener("click", () => { selectedMenuBox = 0; renderLevelMenu(); });
+      tabBox1.addEventListener("click", () => { selectedMenuBox = 1; renderLevelMenu(); });
       btnRestart.addEventListener("click", () => loadLevel(currentLevelIdx, true));
       btnLevels.addEventListener("click", () => {
         mode = "menu";
@@ -1667,14 +1943,8 @@
           pauseOverlay.classList.add("hidden");
         }
       });
-      playBtn.addEventListener("click", () => {
-        ensureAudio();
-        loadLevel(currentLevelIdx, true);
-      });
-      resumeBtn.addEventListener("click", () => {
-        mode = "playing";
-        pauseOverlay.classList.add("hidden");
-      });
+      playBtn.addEventListener("click", () => { ensureAudio(); loadLevel(currentLevelIdx, true); });
+      resumeBtn.addEventListener("click", () => { mode = "playing"; pauseOverlay.classList.add("hidden"); });
       pauseRestartBtn.addEventListener("click", () => loadLevel(currentLevelIdx, true));
       pauseMenuBtn.addEventListener("click", () => {
         mode = "menu";
@@ -1691,7 +1961,6 @@
         menuOverlay.classList.remove("hidden");
       });
 
-      // Auto-pause on tab hidden
       document.addEventListener("visibilitychange", () => {
         if (document.hidden && mode === "playing") {
           mode = "paused";
@@ -1699,7 +1968,6 @@
         }
       });
 
-      // Fixed-timestep 60Hz loop
       let lastTime = performance.now();
       let accumulator = 0;
 
@@ -1718,7 +1986,6 @@
         requestAnimationFrame(loop);
       }
 
-      // Initialize on level 1-1 behind menu
       loadLevel(currentLevelIdx, false);
       requestAnimationFrame(loop);
     })();
