@@ -213,6 +213,17 @@
       time: "2–6 min",
     },
     {
+      id: "paper-io",
+      title: "Paper.io 2",
+      category: "arcade",
+      genre: "Arena",
+      tag: "Territory",
+      desc: "Glide outside your zone to claim land with smooth 360° steering, slice rival trails, and wear the #1 crown.",
+      img: "/assets/covers/paper-io.svg",
+      url: "/paper-io/",
+      time: "2–8 min",
+    },
+    {
       id: "circuit-stitch",
       title: "Circuit Stitch",
       category: "puzzle",
