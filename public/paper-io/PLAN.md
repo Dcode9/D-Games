@@ -11,8 +11,8 @@ High-fidelity HTML5 Canvas recreation of **Paper.io 2** for D'Games (`public/pap
 - [x] Original 640×420 illustrated SVG cover (`public/assets/covers/paper-io.svg`) and catalog registration in `public/assets/dgames-home.js`
 
 ## Day 2 — Game Modes, Unlockable Cube Skins, Arena Power-Ups & 100% Victory Polish
-- [ ] **3 Game Modes**: *Classic Arena* (standard map), *Small Map Frenzy* (compact high-action circular arena), and *Turbo Speed* (1.35× velocity & tighter turns)
-- [ ] **8 Unlockable Cube Skins**: Classic, Neon, Gold Crown, Ninja, Pixel, Sunset, Cyber, and Galaxy (unlocked via territory % / kill milestones and persisted in `localStorage`)
-- [ ] **Arena Power-Up Orbs**: Periodic collectible orbs for *Speed Boost* (5s burst), *Trail Shield* (protects ribbon from 1 cut), and *Wide Brush* (extra-wide capture trail)
-- [ ] **100% Full Map Victory Celebration** with confetti shower and special Crowned Champion badge
-- [ ] Headless Node smoke test covering all 3 modes & power-ups + PR finalization
+- [x] **3 Game Modes**: *Classic Arena* (standard map), *Small Map Frenzy* (compact high-action circular arena), and *Turbo Speed* (1.35× velocity & tighter turns)
+- [x] **8 Unlockable Cube Skins**: Classic, Neon, Sunset, Cyber, Ninja, Pixel, Galaxy, and Gold Crown (unlocked via territory % / kill milestones and persisted in `localStorage`)
+- [x] **Arena Power-Up Orbs**: Collectible orbs for *Speed Boost* (5s burst), *Trail Shield* (absorbs 1 rival trail cut), and *Wide Brush* (extra-wide capture trail) with live HUD badges
+- [x] **100% Full Map Victory Celebration** with confetti fountain, fanfare, and Crowned Champion badge
+- [x] Headless Node smoke test covering modes, skins & power-ups + PR finalization

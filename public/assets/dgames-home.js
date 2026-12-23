@@ -218,7 +218,7 @@
       category: "arcade",
       genre: "Arena",
       tag: "Territory",
-      desc: "Glide outside your zone to claim land with smooth 360° steering, slice rival trails, and wear the #1 crown.",
+      desc: "Claim territory with smooth 360° steering across 3 arena modes, 8 unlockable skins, and Speed/Shield/Wide power-ups.",
       img: "/assets/covers/paper-io.svg",
       url: "/paper-io/",
       time: "2–8 min",
