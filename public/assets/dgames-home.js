@@ -213,6 +213,17 @@
       time: "2–6 min",
     },
     {
+      id: "fireboy-watergirl",
+      title: "Fireboy & Watergirl",
+      category: "puzzle",
+      genre: "Co-op",
+      tag: "2P / Solo",
+      desc: "Guide Fireboy and Watergirl through Forest Temple levers, elevators, crates, and elemental pools to their twin doors.",
+      img: "/assets/covers/fireboy-watergirl.svg",
+      url: "/fireboy-watergirl/",
+      time: "3–10 min",
+    },
+    {
       id: "circuit-stitch",
       title: "Circuit Stitch",
       category: "puzzle",

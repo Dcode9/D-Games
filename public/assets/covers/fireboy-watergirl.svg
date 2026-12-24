@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" width="640" height="420">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2c2419"/>
+      <stop offset="55%" stop-color="#1e1810"/>
+      <stop offset="100%" stop-color="#120e09"/>
+    </linearGradient>
+    <radialGradient id="fireGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ff7a29" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#ff3b1f" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="waterGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#38d4ff" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#1478ff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="stone" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#6c5f48"/>
+      <stop offset="100%" stop-color="#453b2c"/>
+    </linearGradient>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="5" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <!-- Ancient Forest Temple backdrop -->
+  <rect width="640" height="420" fill="url(#bg)"/>
+  <!-- Subtle temple brick grid -->
+  <g stroke="#3d3223" stroke-width="2" opacity="0.45">
+    <line x1="0" y1="70" x2="640" y2="70"/>
+    <line x1="0" y1="140" x2="640" y2="140"/>
+    <line x1="0" y1="210" x2="640" y2="210"/>
+    <line x1="0" y1="280" x2="640" y2="280"/>
+    <line x1="120" y1="0" x2="120" y2="320"/>
+    <line x1="260" y1="0" x2="260" y2="320"/>
+    <line x1="400" y1="0" x2="400" y2="320"/>
+    <line x1="520" y1="0" x2="520" y2="320"/>
+  </g>
+
+  <!-- Ambient glows behind characters -->
+  <circle cx="215" cy="240" r="115" fill="url(#fireGlow)"/>
+  <circle cx="425" cy="240" r="115" fill="url(#waterGlow)"/>
+
+  <!-- Twin Temple Doors in background -->
+  <g opacity="0.88">
+    <!-- Red Fire Door -->
+    <path d="M 245 190 L 245 128 Q 275 102 305 128 L 305 190 Z" fill="#3a1914" stroke="#ff6230" stroke-width="3.5"/>
+    <path d="M 275 135 Q 287 150 275 168 Q 263 150 275 135 Z" fill="#ff7433"/>
+    <!-- Blue Water Door -->
+    <path d="M 335 190 L 335 128 Q 365 102 395 128 L 395 190 Z" fill="#12273a" stroke="#38cfff" stroke-width="3.5"/>
+    <path d="M 365 135 Q 377 154 365 168 Q 353 154 365 135 Z" fill="#38d4ff"/>
+  </g>
+
+  <!-- Stone platform ledges with moss -->
+  <rect x="0" y="328" width="640" height="92" fill="url(#stone)"/>
+  <rect x="0" y="324" width="640" height="8" fill="#5e8a35"/>
+
+  <!-- Lava Pool (left) & Water Pool (right) -->
+  <rect x="75" y="326" width="160" height="22" rx="8" fill="#ff481c"/>
+  <rect x="85" y="328" width="140" height="7" rx="3" fill="#ffae33" opacity="0.85"/>
+  <rect x="405" y="326" width="160" height="22" rx="8" fill="#1898ff"/>
+  <rect x="415" y="328" width="140" height="7" rx="3" fill="#8ae8ff" opacity="0.85"/>
+
+  <!-- Floating Elemental Gems -->
+  <g filter="url(#glow)">
+    <polygon points="155,215 170,235 155,255 140,235" fill="#ff4d2e" stroke="#ffd2b8" stroke-width="2.5"/>
+    <polygon points="485,215 500,235 485,255 470,235" fill="#2cc8ff" stroke="#d1f4ff" stroke-width="2.5"/>
+  </g>
+
+  <!-- Fireboy Character (left) -->
+  <g transform="translate(215,274)">
+    <!-- Flame hair -->
+    <path d="M -18,-36 Q -22,-66 -6,-56 Q 0,-78 12,-56 Q 24,-64 18,-36 Z" fill="#ff7b24" filter="url(#glow)"/>
+    <path d="M -10,-36 Q 0,-64 10,-36 Z" fill="#ffe169"/>
+    <!-- Body -->
+    <rect x="-12" y="-8" width="24" height="36" rx="10" fill="#e8371c" stroke="#7d1407" stroke-width="2.5"/>
+    <!-- Head -->
+    <circle cx="0" cy="-24" r="18" fill="#ff5426" stroke="#7d1407" stroke-width="2.5"/>
+    <!-- Eyes -->
+    <ellipse cx="-6" cy="-24" rx="4" ry="5" fill="#fff6c2"/>
+    <ellipse cx="7" cy="-24" rx="4" ry="5" fill="#fff6c2"/>
+    <circle cx="-5" cy="-24" r="2" fill="#2b0d06"/>
+    <circle cx="8" cy="-24" r="2" fill="#2b0d06"/>
+    <!-- Legs -->
+    <rect x="-10" y="26" width="8" height="22" rx="4" fill="#c92912"/>
+    <rect x="2" y="26" width="8" height="22" rx="4" fill="#c92912"/>
+  </g>
+
+  <!-- Watergirl Character (right) -->
+  <g transform="translate(425,274)">
+    <!-- Flowing water ponytail -->
+    <path d="M 10,-36 Q 34,-46 30,-22 Q 24,-10 14,-20 Z" fill="#32c5ff" filter="url(#glow)"/>
+    <path d="M -14,-36 Q 0,-60 14,-36 Z" fill="#70e1ff"/>
+    <!-- Body -->
+    <rect x="-12" y="-8" width="24" height="36" rx="10" fill="#1794f2" stroke="#084073" stroke-width="2.5"/>
+    <!-- Head -->
+    <circle cx="0" cy="-24" r="18" fill="#32beff" stroke="#084073" stroke-width="2.5"/>
+    <!-- Eyes -->
+    <ellipse cx="-7" cy="-24" rx="4" ry="5" fill="#e3fbff"/>
+    <ellipse cx="6" cy="-24" rx="4" ry="5" fill="#e3fbff"/>
+    <circle cx="-8" cy="-24" r="2" fill="#07223d"/>
+    <circle cx="5" cy="-24" r="2" fill="#07223d"/>
+    <!-- Legs -->
+    <rect x="-10" y="26" width="8" height="22" rx="4" fill="#1173c9"/>
+    <rect x="2" y="26" width="8" height="22" rx="4" fill="#1173c9"/>
+  </g>
+
+  <!-- Title Badge -->
+  <g transform="translate(22,22)">
+    <rect width="232" height="36" rx="18" fill="#14100a" fill-opacity="0.86" stroke="#d4a853" stroke-width="1.8"/>
+    <text x="116" y="23" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="900" letter-spacing="0.5" fill="#ffe6a8">FIREBOY &amp; WATERGIRL</text>
+  </g>
+</svg>
