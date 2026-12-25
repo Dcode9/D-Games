@@ -213,6 +213,17 @@
       time: "2–6 min",
     },
     {
+      id: "fireboy-watergirl",
+      title: "Fireboy & Watergirl",
+      category: "puzzle",
+      genre: "Co-op",
+      tag: "2P / Solo",
+      desc: "Co-op through 8 Forest Temples with elemental pools, crates, updraft wind fans, crumbling bridges, and A/B/C speed ranks.",
+      img: "/assets/covers/fireboy-watergirl.svg",
+      url: "/fireboy-watergirl/",
+      time: "3–10 min",
+    },
+    {
       id: "circuit-stitch",
       title: "Circuit Stitch",
       category: "puzzle",

@@ -1,0 +1,1539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Fireboy &amp; Watergirl — D'Games</title>
+  <link rel="stylesheet" href="/assets/dgames-ui.css" />
+  <style>
+    :root {
+      --fw-bg: #16110b;
+      --fw-gold: #e8bc5c;
+      --fw-fire: #ff5b2e;
+      --fw-water: #2cc8ff;
+      --fw-cream: #fff4df;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 25%, #2e2418 0%, #16110b 75%, #0d0a06 100%);
+      color: var(--fw-cream);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    .game-shell {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 8px;
+    }
+
+    .board-frame {
+      position: relative;
+      width: min(100%, 960px);
+      aspect-ratio: 3 / 2;
+      max-height: calc(100vh - 16px);
+      max-width: calc((100vh - 16px) * 1.5);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.7), 0 0 0 2px rgba(232, 188, 92, 0.3);
+      background: #1b150e;
+      touch-action: none;
+    }
+
+    canvas#gameCanvas { display: block; width: 100%; height: 100%; touch-action: none; }
+
+    .hud-bar {
+      position: absolute;
+      top: 8px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .hud-group { display: flex; align-items: center; gap: 6px; pointer-events: auto; }
+
+    .hud-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(20, 15, 10, 0.84);
+      border: 1px solid rgba(232, 188, 92, 0.34);
+      font-size: 12px;
+      font-weight: 800;
+      backdrop-filter: blur(6px);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .gem-fire { color: #ff7a52; }
+    .gem-water { color: #5cd8ff; }
+
+    .hud-btn {
+      appearance: none;
+      border: 1px solid rgba(232, 188, 92, 0.35);
+      background: rgba(20, 15, 10, 0.84);
+      color: var(--fw-cream);
+      min-width: 34px;
+      height: 34px;
+      padding: 0 9px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+    }
+
+    .hud-btn:hover { background: rgba(48, 36, 22, 0.94); }
+    .hud-btn.assist-on { border-color: #82e64b; color: #b5ff88; background: rgba(66, 138, 28, 0.35); }
+
+    .touch-controls {
+      position: absolute;
+      bottom: 8px;
+      left: 10px;
+      right: 10px;
+      display: none;
+      align-items: flex-end;
+      justify-content: space-between;
+      pointer-events: none;
+      z-index: 12;
+    }
+
+    @media (pointer: coarse), (max-width: 760px) {
+      .touch-controls { display: flex; }
+    }
+
+    .touch-cluster { display: flex; gap: 8px; pointer-events: auto; }
+
+    .t-btn {
+      appearance: none;
+      width: 50px;
+      height: 50px;
+      border-radius: 14px;
+      border: 2px solid rgba(255, 240, 200, 0.35);
+      background: rgba(22, 16, 10, 0.72);
+      color: #fff;
+      font-size: 18px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: none;
+    }
+
+    .t-btn.active-fire { border-color: var(--fw-fire); background: rgba(255, 91, 46, 0.3); }
+    .t-btn.active-water { border-color: var(--fw-water); background: rgba(44, 200, 255, 0.3); }
+
+    .overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      background: rgba(14, 10, 6, 0.78);
+      backdrop-filter: blur(6px);
+      z-index: 20;
+      overflow-y: auto;
+    }
+
+    .overlay.hidden { display: none; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 520px;
+      background: linear-gradient(180deg, #2d2318 0%, #1a140d 100%);
+      border: 2px solid rgba(232, 188, 92, 0.45);
+      border-radius: 20px;
+      padding: 18px 18px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+    }
+
+    .eyebrow {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(232, 188, 92, 0.16);
+      border: 1px solid rgba(232, 188, 92, 0.45);
+      color: #f7d37c;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.9px;
+      text-transform: uppercase;
+      margin-bottom: 5px;
+    }
+
+    .modal-card h1,
+    .modal-card h2 {
+      margin: 0 0 6px;
+      font-size: 25px;
+      font-weight: 900;
+      letter-spacing: -0.4px;
+    }
+
+    .modal-sub {
+      margin: 0 0 10px;
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: rgba(255, 240, 212, 0.82);
+    }
+
+    .controls-legend {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin: 8px 0 12px;
+    }
+
+    .legend-pill {
+      padding: 6px 8px;
+      border-radius: 11px;
+      font-size: 11px;
+      font-weight: 800;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .legend-pill.fire { border-color: rgba(255, 91, 46, 0.5); color: #ffb399; }
+    .legend-pill.water { border-color: rgba(44, 200, 255, 0.5); color: #9ee8ff; }
+
+    .temple-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+      margin: 8px 0 14px;
+    }
+
+    @media (max-width: 520px) {
+      .temple-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .temple-tile {
+      appearance: none;
+      border: 1.5px solid rgba(232, 188, 92, 0.34);
+      background: rgba(255, 236, 196, 0.07);
+      border-radius: 12px;
+      padding: 8px 7px;
+      color: var(--fw-cream);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 3px;
+      text-align: left;
+      transition: transform 0.12s ease, border-color 0.15s ease;
+    }
+
+    .temple-tile:hover { transform: translateY(-2px); border-color: var(--fw-gold); }
+    .temple-tile.active { border-color: #82e64b; background: rgba(130, 230, 75, 0.14); }
+    .temple-head { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 4px; }
+    .temple-title { font-size: 11.5px; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .temple-meta { font-size: 10px; opacity: 0.78; }
+
+    .rank-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 900;
+    }
+    .rank-A { background: #ffd447; color: #2b1a00; }
+    .rank-B { background: #cbd5e1; color: #1e293b; }
+    .rank-C { background: #d97742; color: #261004; }
+
+    .rank-big {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 54px;
+      height: 54px;
+      border-radius: 16px;
+      font-size: 30px;
+      font-weight: 900;
+      margin: 4px auto 10px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+    }
+
+    .btn-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+
+    .primary-btn {
+      appearance: none;
+      border: none;
+      border-radius: 13px;
+      padding: 11px 22px;
+      font-size: 14px;
+      font-weight: 900;
+      color: #241706;
+      background: linear-gradient(180deg, #ffe08a 0%, #e0a538 100%);
+      box-shadow: 0 5px 0 #8a5c11, 0 10px 20px rgba(0, 0, 0, 0.35);
+      cursor: pointer;
+    }
+
+    .primary-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #8a5c11; }
+
+    .secondary-btn {
+      appearance: none;
+      border: 1.5px solid rgba(232, 188, 92, 0.4);
+      border-radius: 13px;
+      padding: 10px 15px;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--fw-cream);
+      background: rgba(255, 232, 185, 0.08);
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body data-game="fireboy-watergirl">
+  <div class="game-shell">
+    <div class="board-frame">
+      <canvas id="gameCanvas" width="960" height="640" aria-label="Fireboy and Watergirl Forest Temple"></canvas>
+
+      <div class="hud-bar">
+        <div class="hud-group">
+          <div class="hud-pill" id="hudStage">Temple 1 · First Steps</div>
+          <div class="hud-pill" id="hudTimer">00:00</div>
+          <div class="hud-pill">
+            <span class="gem-fire" id="hudFireGems">♦ 0/2</span>
+            <span>·</span>
+            <span class="gem-water" id="hudWaterGems">♦ 0/2</span>
+          </div>
+        </div>
+        <div class="hud-group">
+          <button class="hud-btn" id="btnAssist" title="Solo Assist Auto-Follow (Tab)">Solo: OFF</button>
+          <button class="hud-btn" id="btnRestart" title="Restart (R)">↻</button>
+          <button class="hud-btn" id="btnMenu" title="Temples">☰</button>
+          <button class="hud-btn" id="btnMute" title="Mute (M)">🔊</button>
+          <button class="hud-btn" id="btnPause" title="Pause (P)">⏸</button>
+        </div>
+      </div>
+
+      <div class="touch-controls">
+        <div class="touch-cluster">
+          <button class="t-btn" id="tLeft" aria-label="Move Left">◀</button>
+          <button class="t-btn" id="tRight" aria-label="Move Right">▶</button>
+        </div>
+        <div class="touch-cluster">
+          <button class="t-btn active-fire" id="tSwitch" aria-label="Switch Hero">🔥/💧</button>
+          <button class="t-btn" id="tJump" aria-label="Jump">▲</button>
+        </div>
+      </div>
+
+      <!-- Menu / Temple Select Overlay -->
+      <div class="overlay" id="menuOverlay">
+        <div class="modal-card">
+          <div class="eyebrow">The Forest Temple · 8 Stages</div>
+          <h1>Fireboy &amp; Watergirl</h1>
+          <p class="modal-sub">Master elemental pools, levers, crates, updraft wind fans &amp; crumbling bridges to earn Rank A!</p>
+          <div class="controls-legend">
+            <div class="legend-pill fire">🔥 Fireboy: Arrow Keys</div>
+            <div class="legend-pill water">💧 Watergirl: W A S D · Tab Solo Assist</div>
+          </div>
+          <div class="temple-grid" id="templeGrid"></div>
+          <div class="btn-row">
+            <button class="primary-btn" id="playBtn">Enter Temple</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pause Overlay -->
+      <div class="overlay hidden" id="pauseOverlay">
+        <div class="modal-card">
+          <div class="eyebrow">Paused</div>
+          <h2>Temple Paused</h2>
+          <p class="modal-sub">Timer and mechanisms are frozen.</p>
+          <div class="btn-row">
+            <button class="primary-btn" id="resumeBtn">Resume</button>
+            <button class="secondary-btn" id="pauseRestartBtn">Restart</button>
+            <button class="secondary-btn" id="pauseMenuBtn">Temples</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stage Clear Overlay -->
+      <div class="overlay hidden" id="winOverlay">
+        <div class="modal-card">
+          <div class="eyebrow" id="winEyebrow">Temple Cleared!</div>
+          <h2 id="winTitle">Elemental Harmony!</h2>
+          <div class="rank-big rank-A" id="winRank">A</div>
+          <p class="modal-sub" id="winSub">Time: 00:24 · Gems: 4/4</p>
+          <div class="btn-row">
+            <button class="primary-btn" id="nextBtn">Next Temple →</button>
+            <button class="secondary-btn" id="replayBtn">Replay</button>
+            <button class="secondary-btn" id="winMenuBtn">Temples</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/haptics.js" defer></script>
+  <script>
+    (() => {
+      "use strict";
+
+      const WORLD_W = 960;
+      const WORLD_H = 640;
+      const FIXED_DT = 1 / 60;
+      const GRAVITY = 1180;
+      const MOVE_SPEED = 218;
+      const JUMP_VEL = -458;
+      const PLAYER_W = 22;
+      const PLAYER_H = 34;
+      const STORAGE_KEY = "dgames_fireboy_watergirl_v1";
+
+      const BORDER_WALLS = [
+        { x: 0, y: 0, w: 960, h: 32 },
+        { x: 0, y: 608, w: 960, h: 32 },
+        { x: 0, y: 0, w: 32, h: 640 },
+        { x: 928, y: 0, w: 32, h: 640 },
+      ];
+
+      // 8 Handcrafted Forest Temples (Day 1: T1–T4, Day 2: T5–T8)
+      const TEMPLES = [
+        {
+          id: "T1", name: "First Steps", parTime: 35,
+          fireSpawn: { x: 68, y: 554 }, waterSpawn: { x: 112, y: 554 },
+          fireDoor: { x: 816, y: 128 }, waterDoor: { x: 880, y: 128 },
+          solids: [
+            ...BORDER_WALLS,
+            { x: 768, y: 544, w: 160, h: 64 }, { x: 832, y: 480, w: 96, h: 64 },
+            { x: 160, y: 448, w: 672, h: 32 }, { x: 160, y: 320, w: 544, h: 32 },
+            { x: 640, y: 256, w: 96, h: 32 }, { x: 736, y: 192, w: 192, h: 32 },
+          ],
+          pools: [
+            { x: 256, y: 598, w: 96, h: 14, type: "lava" },
+            { x: 480, y: 598, w: 96, h: 14, type: "water" },
+            { x: 448, y: 438, w: 96, h: 14, type: "goo" },
+          ],
+          gems: [
+            { x: 304, y: 564, type: "fire" }, { x: 528, y: 564, type: "water" },
+            { x: 352, y: 278, type: "fire" }, { x: 512, y: 278, type: "water" },
+          ],
+          buttons: [
+            { id: "p1", x: 240, y: 440, w: 40, h: 8, color: "#a855f7" },
+            { id: "p1", x: 240, y: 312, w: 40, h: 8, color: "#a855f7" },
+          ],
+          levers: [{ id: "g1", x: 580, y: 300, color: "#f5b82e", flipped: false }],
+          platforms: [
+            { link: "p1", x1: 40, y1: 320, x2: 40, y2: 448, w: 112, h: 20, color: "#a855f7", speed: 120 },
+            { link: "g1", x1: 712, y1: 320, x2: 712, y2: 224, w: 80, h: 20, color: "#f5b82e", speed: 120 },
+          ],
+          crates: [], fans: [], crumblers: [],
+        },
+        {
+          id: "T2", name: "Twin Levers", parTime: 40,
+          fireSpawn: { x: 64, y: 554 }, waterSpawn: { x: 64, y: 394 },
+          fireDoor: { x: 432, y: 128 }, waterDoor: { x: 496, y: 128 },
+          solids: [
+            ...BORDER_WALLS,
+            { x: 32, y: 448, w: 768, h: 32 },
+            { x: 832, y: 544, w: 96, h: 64 }, { x: 832, y: 384, w: 96, h: 32 },
+            { x: 160, y: 320, w: 672, h: 32 },
+            { x: 352, y: 192, w: 256, h: 32 }, { x: 224, y: 256, w: 96, h: 32 }, { x: 640, y: 256, w: 96, h: 32 },
+          ],
+          pools: [
+            { x: 256, y: 598, w: 128, h: 14, type: "lava" }, { x: 544, y: 598, w: 128, h: 14, type: "lava" },
+            { x: 256, y: 438, w: 128, h: 14, type: "water" }, { x: 544, y: 438, w: 128, h: 14, type: "water" },
+          ],
+          gems: [
+            { x: 320, y: 562, type: "fire" }, { x: 608, y: 562, type: "fire" },
+            { x: 320, y: 402, type: "water" }, { x: 608, y: 402, type: "water" },
+          ],
+          buttons: [],
+          levers: [
+            { id: "l1", x: 456, y: 588, color: "#ff5b2e", flipped: false },
+            { id: "l2", x: 456, y: 428, color: "#2cc8ff", flipped: false },
+          ],
+          platforms: [
+            { link: "l1", x1: 704, y1: 352, x2: 704, y2: 260, w: 24, h: 96, color: "#ff5b2e", speed: 140 },
+            { link: "l2", x1: 704, y1: 480, x2: 704, y2: 388, w: 24, h: 128, color: "#2cc8ff", speed: 140 },
+          ],
+          crates: [], fans: [], crumblers: [],
+        },
+        {
+          id: "T3", name: "Crate Bridge", parTime: 45,
+          fireSpawn: { x: 68, y: 554 }, waterSpawn: { x: 112, y: 554 },
+          fireDoor: { x: 800, y: 128 }, waterDoor: { x: 864, y: 128 },
+          solids: [
+            ...BORDER_WALLS,
+            { x: 736, y: 512, w: 192, h: 96 }, { x: 160, y: 416, w: 576, h: 32 },
+            { x: 32, y: 288, w: 512, h: 32 }, { x: 672, y: 192, w: 256, h: 32 },
+          ],
+          pools: [
+            { x: 288, y: 598, w: 96, h: 14, type: "goo" },
+            { x: 352, y: 406, w: 96, h: 14, type: "lava" },
+            { x: 224, y: 278, w: 96, h: 14, type: "water" },
+          ],
+          gems: [
+            { x: 400, y: 372, type: "fire" }, { x: 272, y: 244, type: "water" },
+            { x: 544, y: 372, type: "water" }, { x: 128, y: 244, type: "fire" },
+          ],
+          buttons: [{ id: "c1", x: 544, y: 408, w: 44, h: 8, color: "#a855f7" }],
+          levers: [{ id: "c2", x: 112, y: 268, color: "#f5b82e", flipped: false }],
+          platforms: [
+            { link: "c1", x1: 40, y1: 288, x2: 40, y2: 416, w: 112, h: 20, color: "#a855f7", speed: 125 },
+            { link: "c2", x1: 560, y1: 288, x2: 560, y2: 208, w: 100, h: 20, color: "#f5b82e", speed: 125 },
+          ],
+          crates: [{ x: 560, y: 570 }, { x: 240, y: 380 }],
+          fans: [], crumblers: [],
+        },
+        {
+          id: "T4", name: "Acid Crossing", parTime: 50,
+          fireSpawn: { x: 64, y: 554 }, waterSpawn: { x: 872, y: 554 },
+          fireDoor: { x: 432, y: 128 }, waterDoor: { x: 496, y: 128 },
+          solids: [
+            ...BORDER_WALLS,
+            { x: 416, y: 544, w: 128, h: 64 },
+            { x: 32, y: 448, w: 256, h: 32 }, { x: 672, y: 448, w: 256, h: 32 },
+            { x: 352, y: 384, w: 256, h: 32 },
+            { x: 128, y: 288, w: 224, h: 32 }, { x: 608, y: 288, w: 224, h: 32 },
+            { x: 384, y: 192, w: 192, h: 32 },
+          ],
+          pools: [
+            { x: 224, y: 598, w: 160, h: 14, type: "lava" },
+            { x: 576, y: 598, w: 160, h: 14, type: "water" },
+            { x: 416, y: 374, w: 128, h: 14, type: "goo" },
+          ],
+          gems: [
+            { x: 304, y: 562, type: "fire" }, { x: 656, y: 562, type: "water" },
+            { x: 192, y: 410, type: "fire" }, { x: 768, y: 410, type: "water" },
+            { x: 240, y: 250, type: "fire" }, { x: 720, y: 250, type: "water" },
+          ],
+          buttons: [
+            { id: "a1", x: 140, y: 440, w: 40, h: 8, color: "#a855f7" },
+            { id: "a2", x: 780, y: 440, w: 40, h: 8, color: "#22d3ee" },
+          ],
+          levers: [
+            { id: "a1", x: 224, y: 268, color: "#a855f7", flipped: false },
+            { id: "a2", x: 736, y: 268, color: "#22d3ee", flipped: false },
+          ],
+          platforms: [
+            { link: "a1", x1: 836, y1: 448, x2: 836, y2: 288, w: 84, h: 20, color: "#a855f7", speed: 130 },
+            { link: "a2", x1: 40,  y1: 448, x2: 40,  y2: 288, w: 84, h: 20, color: "#22d3ee", speed: 130 },
+          ],
+          crates: [{ x: 464, y: 510 }],
+          fans: [], crumblers: [],
+        },
+
+        // === DAY 2 TEMPLES (T5–T8) ===
+        {
+          id: "T5", name: "Wind Shafts", parTime: 42,
+          fireSpawn: { x: 64, y: 554 }, waterSpawn: { x: 112, y: 554 },
+          fireDoor: { x: 800, y: 128 }, waterDoor: { x: 864, y: 128 },
+          solids: [
+            ...BORDER_WALLS,
+            { x: 32, y: 416, w: 736, h: 32 },
+            { x: 192, y: 256, w: 544, h: 32 },
+            { x: 736, y: 192, w: 192, h: 32 },
+          ],
+          pools: [
+            { x: 320, y: 598, w: 112, h: 14, type: "lava" },
+            { x: 544, y: 598, w: 112, h: 14, type: "water" },
+            { x: 384, y: 406, w: 112, h: 14, type: "goo" },
+          ],
+          gems: [
+            { x: 376, y: 562, type: "fire" }, { x: 600, y: 562, type: "water" },
+            { x: 840, y: 460, type: "fire" }, { x: 112, y: 300, type: "water" },
+          ],
+          buttons: [{ id: "f1", x: 540, y: 408, w: 44, h: 8, color: "#38bdf8" }],
+          levers: [{ id: "f1", x: 260, y: 236, color: "#38bdf8", flipped: false }],
+          platforms: [],
+          crates: [],
+          fans: [
+            // Permanent updraft shaft on right (Floor 1 -> Floor 2)
+            { x: 792, y: 608, w: 112, h: 245, power: 1650, color: "#86efac" },
+            // Button/lever-toggled updraft shaft on left (Floor 2 -> Floor 3)
+            { x: 56, y: 416, w: 112, h: 220, power: 1650, link: "f1", color: "#38bdf8" },
+          ],
+          crumblers: [],
+        },
+        {
+          id: "T6", name: "Crumbling Steps", parTime: 45,
+          fireSpawn: { x: 64, y: 554 }, waterSpawn: { x: 112, y: 554 },
+          fireDoor: { x: 784, y: 128 }, waterDoor: { x: 848, y: 128 },
+          solids: [
+            ...BORDER_WALLS,
+            { x: 768, y: 544, w: 160, h: 64 },
+            { x: 704, y: 448, w: 224, h: 32 },
+            { x: 32, y: 416, w: 192, h: 32 },
+            { x: 32, y: 288, w: 160, h: 32 },
+            { x: 704, y: 192, w: 224, h: 32 },
+          ],
+          pools: [
+            { x: 224, y: 598, w: 480, h: 14, type: "goo" },
+          ],
+          gems: [
+            { x: 336, y: 530, type: "fire" }, { x: 560, y: 530, type: "water" },
+            { x: 448, y: 382, type: "water" }, { x: 448, y: 220, type: "fire" },
+          ],
+          buttons: [], levers: [], platforms: [], crates: [],
+          fans: [{ x: 48, y: 416, w: 96, h: 185, power: 1620, color: "#86efac" }],
+          crumblers: [
+            // Bottom bridge over Acid Goo
+            { x: 256, y: 560, w: 96, h: 18 },
+            { x: 400, y: 560, w: 96, h: 18 },
+            { x: 544, y: 560, w: 96, h: 18 },
+            // Mid crumbling run (right -> left)
+            { x: 544, y: 432, w: 96, h: 18 },
+            { x: 384, y: 424, w: 96, h: 18 },
+            { x: 248, y: 416, w: 88, h: 18 },
+            // Top crumbling run (left -> Doors)
+            { x: 240, y: 272, w: 96, h: 18 },
+            { x: 400, y: 248, w: 96, h: 18 },
+            { x: 560, y: 224, w: 96, h: 18 },
+          ],
+        },
+        {
+          id: "T7", name: "Twin Elevators", parTime: 52,
+          fireSpawn: { x: 64, y: 554 }, waterSpawn: { x: 872, y: 554 },
+          fireDoor: { x: 432, y: 128 }, waterDoor: { x: 496, y: 128 },
+          solids: [
+            ...BORDER_WALLS,
+            { x: 32, y: 448, w: 224, h: 32 }, { x: 704, y: 448, w: 224, h: 32 },
+            { x: 352, y: 448, w: 256, h: 32 },
+            { x: 160, y: 288, w: 224, h: 32 }, { x: 576, y: 288, w: 224, h: 32 },
+            { x: 384, y: 192, w: 192, h: 32 },
+          ],
+          pools: [
+            { x: 256, y: 598, w: 160, h: 14, type: "lava" },
+            { x: 544, y: 598, w: 160, h: 14, type: "water" },
+          ],
+          gems: [
+            { x: 336, y: 562, type: "fire" }, { x: 624, y: 562, type: "water" },
+            { x: 224, y: 250, type: "fire" }, { x: 736, y: 250, type: "water" },
+            { x: 480, y: 408, type: "fire" }, { x: 480, y: 372, type: "water" },
+          ],
+          buttons: [
+            { id: "e1", x: 420, y: 440, w: 40, h: 8, color: "#a855f7" },
+            { id: "e2", x: 500, y: 440, w: 40, h: 8, color: "#f5b82e" },
+          ],
+          levers: [
+            { id: "e1", x: 220, y: 268, color: "#a855f7", flipped: false },
+            { id: "e2", x: 740, y: 268, color: "#f5b82e", flipped: false },
+          ],
+          platforms: [
+            { link: "e1", x1: 264, y1: 448, x2: 264, y2: 288, w: 80, h: 20, color: "#a855f7", speed: 135 },
+            { link: "e2", x1: 616, y1: 448, x2: 616, y2: 288, w: 80, h: 20, color: "#f5b82e", speed: 135 },
+          ],
+          crates: [{ x: 465, y: 568 }],
+          fans: [
+            { x: 48, y: 608, w: 96, h: 215, power: 1650, color: "#86efac" },
+            { x: 816, y: 608, w: 96, h: 215, power: 1650, color: "#86efac" },
+          ],
+          crumblers: [{ x: 432, y: 288, w: 96, h: 18 }],
+        },
+        {
+          id: "T8", name: "Grand Sanctum", parTime: 60,
+          fireSpawn: { x: 64, y: 554 }, waterSpawn: { x: 112, y: 554 },
+          fireDoor: { x: 432, y: 128 }, waterDoor: { x: 496, y: 128 },
+          solids: [
+            ...BORDER_WALLS,
+            { x: 192, y: 464, w: 576, h: 32 },
+            { x: 32, y: 320, w: 288, h: 32 }, { x: 640, y: 320, w: 288, h: 32 },
+            { x: 352, y: 192, w: 256, h: 32 },
+          ],
+          pools: [
+            { x: 256, y: 598, w: 128, h: 14, type: "lava" },
+            { x: 512, y: 598, w: 128, h: 14, type: "water" },
+            { x: 416, y: 454, w: 128, h: 14, type: "goo" },
+          ],
+          gems: [
+            { x: 320, y: 562, type: "fire" }, { x: 576, y: 562, type: "water" },
+            { x: 160, y: 282, type: "fire" }, { x: 800, y: 282, type: "water" },
+            { x: 480, y: 282, type: "fire" }, { x: 480, y: 248, type: "water" },
+          ],
+          buttons: [
+            { id: "s1", x: 256, y: 456, w: 42, h: 8, color: "#38bdf8" },
+            { id: "s2", x: 660, y: 456, w: 42, h: 8, color: "#f5b82e" },
+          ],
+          levers: [
+            { id: "s1", x: 140, y: 300, color: "#38bdf8", flipped: false },
+            { id: "s2", x: 820, y: 300, color: "#f5b82e", flipped: false },
+          ],
+          platforms: [
+            { link: "s2", x1: 608, y1: 320, x2: 608, y2: 208, w: 80, h: 20, color: "#f5b82e", speed: 130 },
+          ],
+          crates: [{ x: 320, y: 428 }],
+          fans: [
+            { x: 800, y: 608, w: 104, h: 195, power: 1650, color: "#86efac" },
+            { x: 56, y: 464, w: 104, h: 205, power: 1650, link: "s1", color: "#38bdf8" },
+          ],
+          crumblers: [
+            { x: 352, y: 320, w: 96, h: 18 },
+            { x: 512, y: 320, w: 96, h: 18 },
+          ],
+        },
+      ];
+
+      // DOM Refs
+      const canvas = document.getElementById("gameCanvas");
+      const ctx = canvas.getContext("2d");
+      const hudStage = document.getElementById("hudStage");
+      const hudTimer = document.getElementById("hudTimer");
+      const hudFireGems = document.getElementById("hudFireGems");
+      const hudWaterGems = document.getElementById("hudWaterGems");
+      const menuOverlay = document.getElementById("menuOverlay");
+      const pauseOverlay = document.getElementById("pauseOverlay");
+      const winOverlay = document.getElementById("winOverlay");
+      const templeGrid = document.getElementById("templeGrid");
+      const playBtn = document.getElementById("playBtn");
+      const resumeBtn = document.getElementById("resumeBtn");
+      const pauseRestartBtn = document.getElementById("pauseRestartBtn");
+      const pauseMenuBtn = document.getElementById("pauseMenuBtn");
+      const nextBtn = document.getElementById("nextBtn");
+      const replayBtn = document.getElementById("replayBtn");
+      const winMenuBtn = document.getElementById("winMenuBtn");
+      const winEyebrow = document.getElementById("winEyebrow");
+      const winTitle = document.getElementById("winTitle");
+      const winRank = document.getElementById("winRank");
+      const winSub = document.getElementById("winSub");
+      const btnAssist = document.getElementById("btnAssist");
+      const btnRestart = document.getElementById("btnRestart");
+      const btnMenu = document.getElementById("btnMenu");
+      const btnMute = document.getElementById("btnMute");
+      const btnPause = document.getElementById("btnPause");
+      const tLeft = document.getElementById("tLeft");
+      const tRight = document.getElementById("tRight");
+      const tJump = document.getElementById("tJump");
+      const tSwitch = document.getElementById("tSwitch");
+
+      let progress = { cleared: {}, lastTemple: 0 };
+      try {
+        const s = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+        if (s && typeof s === "object") {
+          progress.cleared = s.cleared || {};
+          progress.lastTemple = Number.isInteger(s.lastTemple) ? s.lastTemple : 0;
+        }
+      } catch (_) {}
+
+      function saveProgress() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(progress)); } catch (_) {}
+      }
+
+      // Procedural Web Audio
+      let audioCtx = null;
+      let muted = false;
+
+      function ensureAudio() {
+        if (muted) return null;
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+        return audioCtx;
+      }
+
+      function playTone(type, f1, f2, dur, vol = 0.14, delay = 0) {
+        const ac = ensureAudio();
+        if (!ac) return;
+        const now = ac.currentTime + delay;
+        const osc = ac.createOscillator();
+        const gain = ac.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(f1, now);
+        if (f2 !== f1) osc.frequency.exponentialRampToValueAtTime(Math.max(40, f2), now + dur);
+        gain.gain.setValueAtTime(vol, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        osc.connect(gain);
+        gain.connect(ac.destination);
+        osc.start(now);
+        osc.stop(now + dur + 0.02);
+      }
+
+      const playJumpSound = (isFire) => playTone("sine", isFire ? 340 : 410, isFire ? 560 : 660, 0.09, 0.11);
+      const playGemSound = (isFire) => playTone("triangle", isFire ? 660 : 784, isFire ? 990 : 1175, 0.16, 0.16);
+      const playSwitchSound = () => playTone("square", 240, 380, 0.08, 0.1);
+      const playCrumbleSound = () => playTone("sawtooth", 180, 80, 0.16, 0.12);
+      const playHazardSound = () => playTone("sawtooth", 300, 90, 0.28, 0.14);
+      function playWinSound() {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => playTone("triangle", f, f, 0.24, 0.16, i * 0.085));
+      }
+
+      function vibrate(ms) {
+        if (window.DGamesHaptics && typeof window.DGamesHaptics.tap === "function") window.DGamesHaptics.tap();
+        else if (navigator.vibrate) { try { navigator.vibrate(ms); } catch (_) {} }
+      }
+
+      // State
+      let currentIdx = Math.max(0, Math.min(progress.lastTemple || 0, TEMPLES.length - 1));
+      let mode = "menu";
+      let soloAssist = false;
+      let lastControlled = "fire";
+      let simTime = 0;
+      let stageTime = 0;
+      let deadTimer = 0;
+      let fireboy = null;
+      let watergirl = null;
+      let solids = [];
+      let pools = [];
+      let gems = [];
+      let buttons = [];
+      let levers = [];
+      let platforms = [];
+      let crates = [];
+      let fans = [];
+      let crumblers = [];
+      let particles = [];
+      let doorProgress = 0;
+
+      const keys = {};
+      const touchState = { left: false, right: false, jump: false, activeHero: "fire" };
+
+      function makeHero(type, x, y) {
+        return {
+          type, x, y, w: PLAYER_W, h: PLAYER_H,
+          vx: 0, vy: 0, onGround: false, coyote: 0, facing: 1,
+          alive: true, atDoor: false, leverCooldown: 0,
+        };
+      }
+
+      function formatTime(sec) {
+        const s = Math.max(0, Math.floor(sec));
+        return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+      }
+
+      function computeRank(sec, gotGems, totalGems, parTime) {
+        if (gotGems === totalGems && sec <= parTime) return "A";
+        if (gotGems === totalGems || sec <= parTime * 1.35) return "B";
+        return "C";
+      }
+
+      function rankOrder(r) { return r === "A" ? 3 : r === "B" ? 2 : r === "C" ? 1 : 0; }
+
+      function loadTemple(idx, startPlaying = true) {
+        currentIdx = (idx + TEMPLES.length) % TEMPLES.length;
+        progress.lastTemple = currentIdx;
+        saveProgress();
+
+        const t = TEMPLES[currentIdx];
+        fireboy = makeHero("fire", t.fireSpawn.x, t.fireSpawn.y);
+        watergirl = makeHero("water", t.waterSpawn.x, t.waterSpawn.y);
+        solids = t.solids.map((s) => ({ ...s }));
+        pools = t.pools.map((p) => ({ ...p }));
+        gems = t.gems.map((g, i) => ({ ...g, collected: false, phase: i * 1.1 }));
+        buttons = t.buttons.map((b) => ({ ...b, pressed: false }));
+        levers = t.levers.map((l) => ({ ...l, flipped: !!l.flipped }));
+        platforms = t.platforms.map((p) => ({ ...p, x: p.x1, y: p.y1, prevX: p.x1, prevY: p.y1 }));
+        crates = t.crates.map((c) => ({ x: c.x, y: c.y, w: 30, h: 30, vx: 0, vy: 0 }));
+        fans = (t.fans || []).map((f) => ({ ...f, active: !f.link }));
+        crumblers = (t.crumblers || []).map((cr) => ({
+          ...cr, state: "solid", timer: 0, // "solid" | "shaking" | "gone"
+        }));
+        particles = [];
+        stageTime = 0;
+        deadTimer = 0;
+        doorProgress = 0;
+
+        hudStage.textContent = `T${currentIdx + 1} · ${t.name}`;
+        updateGemHud();
+
+        menuOverlay.classList.add("hidden");
+        pauseOverlay.classList.add("hidden");
+        winOverlay.classList.add("hidden");
+        mode = startPlaying ? "playing" : "menu";
+        if (!startPlaying) {
+          renderTempleMenu();
+          menuOverlay.classList.remove("hidden");
+        }
+      }
+
+      function updateGemHud() {
+        const fireTotal = gems.filter((g) => g.type === "fire").length;
+        const fireGot = gems.filter((g) => g.type === "fire" && g.collected).length;
+        const waterTotal = gems.filter((g) => g.type === "water").length;
+        const waterGot = gems.filter((g) => g.type === "water" && g.collected).length;
+        hudFireGems.textContent = `♦ ${fireGot}/${fireTotal}`;
+        hudWaterGems.textContent = `♦ ${waterGot}/${waterTotal}`;
+      }
+
+      function renderTempleMenu() {
+        templeGrid.innerHTML = "";
+        TEMPLES.forEach((t, idx) => {
+          const rec = progress.cleared[t.id];
+          const btn = document.createElement("button");
+          btn.className = "temple-tile" + (idx === currentIdx ? " active" : "");
+          const rankHtml = rec && rec.rank ? `<span class="rank-pill rank-${rec.rank}">${rec.rank}</span>` : "";
+          btn.innerHTML = `
+            <div class="temple-head">
+              <span class="temple-title">${idx + 1}. ${t.name}</span>
+              ${rankHtml}
+            </div>
+            <span class="temple-meta">${rec ? `${formatTime(rec.bestTime)} · ♦${rec.bestGems}/${t.gems.length}` : `Par ${formatTime(t.parTime)}`}</span>
+          `;
+          btn.addEventListener("click", () => loadTemple(idx, true));
+          templeGrid.appendChild(btn);
+        });
+        playBtn.textContent = `Enter Temple ${currentIdx + 1}`;
+      }
+
+      function spawnParticles(x, y, color, count = 14) {
+        for (let i = 0; i < count; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const spd = 60 + Math.random() * 170;
+          particles.push({
+            x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 50,
+            r: 3 + Math.random() * 4, color, life: 0.45 + Math.random() * 0.35, maxLife: 0.8,
+          });
+        }
+      }
+
+      function aabbOverlap(a, b) {
+        return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+      }
+
+      function getAllColliders(excludeCrate = null) {
+        const list = [];
+        for (const s of solids) list.push(s);
+        for (const p of platforms) list.push(p);
+        for (const cr of crumblers) if (cr.state !== "gone") list.push(cr);
+        for (const c of crates) if (c !== excludeCrate) list.push(c);
+        return list;
+      }
+
+      function moveBodyWithCollisions(body, dt, isHero = false) {
+        const colliders = getAllColliders(isHero ? null : body);
+
+        body.x += body.vx * dt;
+        for (const c of colliders) {
+          if (aabbOverlap(body, c)) {
+            if (isHero && crates.includes(c)) c.vx = (body.vx > 0 ? 1 : -1) * 125;
+            if (body.vx > 0) body.x = c.x - body.w;
+            else if (body.vx < 0) body.x = c.x + c.w;
+            body.vx = 0;
+          }
+        }
+
+        body.y += body.vy * dt;
+        if (isHero) body.onGround = false;
+        for (const c of colliders) {
+          if (aabbOverlap(body, c)) {
+            if (body.vy > 0) {
+              body.y = c.y - body.h;
+              body.vy = 0;
+              if (isHero) {
+                body.onGround = true;
+                body.coyote = 0.09;
+                if (c.prevX !== undefined) { body.x += (c.x - c.prevX); body.y += (c.y - c.prevY); }
+                if (c.state === "solid") { c.state = "shaking"; c.timer = 0.65; }
+              }
+            } else if (body.vy < 0) {
+              body.y = c.y + c.h;
+              body.vy = 0;
+            }
+          }
+        }
+      }
+
+      function killHero(hero) {
+        if (!hero.alive || mode !== "playing") return;
+        hero.alive = false;
+        mode = "dead";
+        deadTimer = 0;
+        spawnParticles(hero.x + hero.w * 0.5, hero.y + hero.h * 0.5, hero.type === "fire" ? "#ff6830" : "#38d4ff", 24);
+        playHazardSound();
+        vibrate(45);
+      }
+
+      function isHazardAhead(hero, dir) {
+        const probe = { x: hero.x + dir * 24, y: hero.y + hero.h - 2, w: hero.w, h: 16 };
+        for (const p of pools) {
+          const deadly = p.type === "goo" || (hero.type === "fire" && p.type === "water") || (hero.type === "water" && p.type === "lava");
+          if (deadly && aabbOverlap(probe, p)) return true;
+        }
+        return false;
+      }
+
+      function stepPhysics(dt) {
+        simTime += dt;
+
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.vy += 380 * dt;
+          p.x += p.vx * dt; p.y += p.vy * dt;
+          p.life -= dt;
+          if (p.life <= 0) particles.splice(i, 1);
+        }
+
+        if (mode === "dead") {
+          deadTimer += dt;
+          if (deadTimer >= 0.85) loadTemple(currentIdx, true);
+          return;
+        }
+
+        if (mode !== "playing") return;
+
+        stageTime += dt;
+        hudTimer.textContent = formatTime(stageTime);
+
+        // 1. Evaluate Buttons & Levers
+        const activeLinks = {};
+        for (const b of buttons) {
+          const box = { x: b.x, y: b.y - 4, w: b.w, h: b.h + 6 };
+          const was = b.pressed;
+          b.pressed = aabbOverlap(fireboy, box) || aabbOverlap(watergirl, box) || crates.some((c) => aabbOverlap(c, box));
+          if (b.pressed && !was) playSwitchSound();
+          if (b.pressed) activeLinks[b.id] = true;
+        }
+        for (const l of levers) {
+          const lbox = { x: l.x - 16, y: l.y - 16, w: 32, h: 32 };
+          [fireboy, watergirl].forEach((h) => {
+            if (h.leverCooldown <= 0 && aabbOverlap(h, lbox)) {
+              l.flipped = !l.flipped;
+              h.leverCooldown = 0.55;
+              playSwitchSound();
+              vibrate(12);
+            }
+          });
+          if (l.flipped) activeLinks[l.id] = true;
+        }
+
+        // 2. Update Platforms, Fans & Crumblers
+        for (const p of platforms) {
+          p.prevX = p.x; p.prevY = p.y;
+          const active = !!activeLinks[p.link];
+          const tx = active ? p.x2 : p.x1;
+          const ty = active ? p.y2 : p.y1;
+          const dist = Math.hypot(tx - p.x, ty - p.y);
+          if (dist > 0.5) {
+            const step = Math.min(dist, (p.speed || 120) * dt);
+            p.x += ((tx - p.x) / dist) * step;
+            p.y += ((ty - p.y) / dist) * step;
+          }
+        }
+
+        for (const f of fans) {
+          f.active = f.link ? !!activeLinks[f.link] : true;
+        }
+
+        for (const cr of crumblers) {
+          if (cr.state === "shaking") {
+            cr.timer -= dt;
+            if (cr.timer <= 0) {
+              cr.state = "gone";
+              cr.timer = 2.4;
+              spawnParticles(cr.x + cr.w * 0.5, cr.y + 8, "#8c7a5e", 12);
+              playCrumbleSound();
+            }
+          } else if (cr.state === "gone") {
+            cr.timer -= dt;
+            if (cr.timer <= 0) cr.state = "solid";
+          }
+        }
+
+        // 3. Update Crates + Wind Fan Lift
+        for (const c of crates) {
+          c.vy = Math.min(620, c.vy + GRAVITY * dt);
+          for (const f of fans) {
+            if (f.active && aabbOverlap(c, { x: f.x, y: f.y - f.h, w: f.w, h: f.h })) {
+              c.vy = Math.max(-210, c.vy - f.power * 0.85 * dt);
+            }
+          }
+          moveBodyWithCollisions(c, dt, false);
+          c.vx *= 0.72;
+        }
+
+        // 4. Update Heroes + Solo Assist + Wind Fans
+        let fireLeft = keys.ArrowLeft || (touchState.activeHero === "fire" && touchState.left);
+        let fireRight = keys.ArrowRight || (touchState.activeHero === "fire" && touchState.right);
+        let fireJump = keys.ArrowUp || (touchState.activeHero === "fire" && touchState.jump);
+
+        let waterLeft = keys.KeyA || (touchState.activeHero === "water" && touchState.left);
+        let waterRight = keys.KeyD || (touchState.activeHero === "water" && touchState.right);
+        let waterJump = keys.KeyW || (touchState.activeHero === "water" && touchState.jump);
+
+        if (fireLeft || fireRight || fireJump) lastControlled = "fire";
+        if (waterLeft || waterRight || waterJump) lastControlled = "water";
+
+        if (soloAssist) {
+          const leader = lastControlled === "fire" ? fireboy : watergirl;
+          const follower = lastControlled === "fire" ? watergirl : fireboy;
+          const followerManual = lastControlled === "fire" ? (waterLeft || waterRight || waterJump) : (fireLeft || fireRight || fireJump);
+          if (!followerManual) {
+            const dx = leader.x - follower.x;
+            const dy = leader.y - follower.y;
+            if (Math.abs(dx) > 42) {
+              const dir = dx > 0 ? 1 : -1;
+              if (!isHazardAhead(follower, dir)) {
+                if (follower.type === "water") { waterLeft = dir < 0; waterRight = dir > 0; }
+                else { fireLeft = dir < 0; fireRight = dir > 0; }
+              }
+            }
+            if (dy < -42 && Math.abs(dx) < 120 && follower.onGround) {
+              if (follower.type === "water") waterJump = true;
+              else fireJump = true;
+            }
+          }
+        }
+
+        const updateHero = (hero, left, right, jump) => {
+          if (hero.leverCooldown > 0) hero.leverCooldown -= dt;
+          if (hero.coyote > 0) hero.coyote -= dt;
+
+          const dir = (right ? 1 : 0) - (left ? 1 : 0);
+          hero.vx = dir * MOVE_SPEED;
+          if (dir !== 0) hero.facing = dir;
+
+          if (jump && (hero.onGround || hero.coyote > 0)) {
+            hero.vy = JUMP_VEL;
+            hero.onGround = false;
+            hero.coyote = 0;
+            playJumpSound(hero.type === "fire");
+          }
+
+          hero.vy = Math.min(650, hero.vy + GRAVITY * dt);
+
+          // Updraft Wind Fan Buoyancy
+          for (const f of fans) {
+            if (f.active && aabbOverlap(hero, { x: f.x, y: f.y - f.h, w: f.w, h: f.h })) {
+              hero.vy = Math.max(-255, hero.vy - f.power * dt);
+            }
+          }
+
+          moveBodyWithCollisions(hero, dt, true);
+        };
+
+        updateHero(fireboy, fireLeft, fireRight, fireJump);
+        updateHero(watergirl, waterLeft, waterRight, waterJump);
+
+        // 5. Elemental Pool Hazard Checks
+        for (const pool of pools) {
+          if (aabbOverlap(fireboy, pool) && (pool.type === "water" || pool.type === "goo")) { killHero(fireboy); return; }
+          if (aabbOverlap(watergirl, pool) && (pool.type === "lava" || pool.type === "goo")) { killHero(watergirl); return; }
+        }
+
+        // 6. Gems
+        for (const g of gems) {
+          if (g.collected) continue;
+          const gbox = { x: g.x - 14, y: g.y - 14, w: 28, h: 28 };
+          if (g.type === "fire" && aabbOverlap(fireboy, gbox)) {
+            g.collected = true; updateGemHud(); spawnParticles(g.x, g.y, "#ff5b2e", 14); playGemSound(true); vibrate(14);
+          } else if (g.type === "water" && aabbOverlap(watergirl, gbox)) {
+            g.collected = true; updateGemHud(); spawnParticles(g.x, g.y, "#2cc8ff", 14); playGemSound(false); vibrate(14);
+          }
+        }
+
+        // 7. Twin Exit Doors
+        const t = TEMPLES[currentIdx];
+        fireboy.atDoor = aabbOverlap(fireboy, { x: t.fireDoor.x, y: t.fireDoor.y, w: 46, h: 64 });
+        watergirl.atDoor = aabbOverlap(watergirl, { x: t.waterDoor.x, y: t.waterDoor.y, w: 46, h: 64 });
+
+        if (fireboy.atDoor && watergirl.atDoor) {
+          doorProgress = Math.min(1, doorProgress + dt * 2.5);
+          if (doorProgress >= 1) {
+            mode = "won";
+            playWinSound();
+            vibrate(35);
+
+            const gotGems = gems.filter((g) => g.collected).length;
+            const rank = computeRank(stageTime, gotGems, gems.length, t.parTime);
+            const prev = progress.cleared[t.id];
+            progress.cleared[t.id] = {
+              bestTime: prev ? Math.min(prev.bestTime, stageTime) : stageTime,
+              bestGems: prev ? Math.max(prev.bestGems, gotGems) : gotGems,
+              rank: prev && rankOrder(prev.rank) > rankOrder(rank) ? prev.rank : rank,
+            };
+            saveProgress();
+
+            winEyebrow.textContent = `Temple ${currentIdx + 1} · ${t.name} Cleared!`;
+            winTitle.textContent = rank === "A" ? "Master of Elements!" : rank === "B" ? "Swift Harmony!" : "Temple Cleared!";
+            winRank.textContent = rank;
+            winRank.className = `rank-big rank-${rank}`;
+            winSub.textContent = `Time: ${formatTime(stageTime)} (Par ${formatTime(t.parTime)}) · Gems: ${gotGems}/${gems.length}`;
+            nextBtn.textContent = currentIdx === TEMPLES.length - 1 ? "Play Again ↻" : "Next Temple →";
+            winOverlay.classList.remove("hidden");
+          }
+        } else {
+          doorProgress = Math.max(0, doorProgress - dt * 3);
+        }
+      }
+
+      // Rendering
+      function drawTempleBackground() {
+        const g = ctx.createLinearGradient(0, 0, 0, WORLD_H);
+        g.addColorStop(0, "#292117");
+        g.addColorStop(1, "#17120c");
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+
+        ctx.strokeStyle = "rgba(80, 64, 44, 0.25)";
+        ctx.lineWidth = 2;
+        for (let y = 0; y < WORLD_H; y += 48) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(WORLD_W, y); ctx.stroke(); }
+        for (let x = 0; x < WORLD_W; x += 80) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, WORLD_H); ctx.stroke(); }
+      }
+
+      function drawFans() {
+        for (const f of fans) {
+          // Rising wind shaft column when active
+          if (f.active) {
+            const wg = ctx.createLinearGradient(0, f.y, 0, f.y - f.h);
+            wg.addColorStop(0, "rgba(180, 245, 255, 0.24)");
+            wg.addColorStop(1, "rgba(180, 245, 255, 0.02)");
+            ctx.fillStyle = wg;
+            ctx.fillRect(f.x, f.y - f.h, f.w, f.h);
+
+            // Animated rising wind streaks
+            ctx.strokeStyle = "rgba(220, 250, 255, 0.55)";
+            ctx.lineWidth = 2.5;
+            ctx.lineCap = "round";
+            for (let i = 0; i < 4; i++) {
+              const sx = f.x + 16 + ((f.w - 32) * i) / 3;
+              const phase = (simTime * 190 + i * 55) % f.h;
+              const sy = f.y - phase;
+              ctx.beginPath();
+              ctx.moveTo(sx, sy);
+              ctx.lineTo(sx, Math.max(f.y - f.h, sy - 24));
+              ctx.stroke();
+            }
+          }
+          // Stone vent grate base
+          ctx.fillStyle = f.active ? (f.color || "#86efac") : "#4a4337";
+          ctx.strokeStyle = "#1c160e";
+          ctx.lineWidth = 2.5;
+          ctx.fillRect(f.x + 4, f.y - 10, f.w - 8, 10);
+          ctx.strokeRect(f.x + 4, f.y - 10, f.w - 8, 10);
+        }
+      }
+
+      function drawSolids() {
+        for (const s of solids) {
+          const sg = ctx.createLinearGradient(s.x, s.y, s.x, s.y + s.h);
+          sg.addColorStop(0, "#6d6049");
+          sg.addColorStop(1, "#453b2b");
+          ctx.fillStyle = sg;
+          ctx.fillRect(s.x, s.y, s.w, s.h);
+          ctx.strokeStyle = "#2b2419";
+          ctx.lineWidth = 2;
+          ctx.strokeRect(s.x, s.y, s.w, s.h);
+          if (s.y > 0 && s.w >= 64) {
+            ctx.fillStyle = "#5c8834";
+            ctx.fillRect(s.x + 1, s.y, s.w - 2, 5);
+          }
+        }
+      }
+
+      function drawCrumblers() {
+        for (const cr of crumblers) {
+          if (cr.state === "gone") {
+            ctx.save();
+            ctx.strokeStyle = "rgba(232, 188, 92, 0.25)";
+            ctx.setLineDash([6, 6]);
+            ctx.lineWidth = 2;
+            ctx.strokeRect(cr.x, cr.y, cr.w, cr.h);
+            ctx.restore();
+            continue;
+          }
+          const ox = cr.state === "shaking" ? (Math.random() - 0.5) * 5 : 0;
+          ctx.fillStyle = cr.state === "shaking" ? "#a67c52" : "#806e52";
+          ctx.strokeStyle = "#2b2216";
+          ctx.lineWidth = 2;
+          ctx.fillRect(cr.x + ox, cr.y, cr.w, cr.h);
+          ctx.strokeRect(cr.x + ox, cr.y, cr.w, cr.h);
+          // Cracks
+          ctx.beginPath();
+          ctx.moveTo(cr.x + ox + cr.w * 0.3, cr.y);
+          ctx.lineTo(cr.x + ox + cr.w * 0.4, cr.y + cr.h * 0.6);
+          ctx.moveTo(cr.x + ox + cr.w * 0.7, cr.y + cr.h);
+          ctx.lineTo(cr.x + ox + cr.w * 0.62, cr.y + cr.h * 0.35);
+          ctx.strokeStyle = "#2b2216";
+          ctx.stroke();
+        }
+      }
+
+      function drawPools() {
+        for (const p of pools) {
+          const base = p.type === "lava" ? "#ff4619" : p.type === "water" ? "#1694ff" : "#3ad134";
+          const top = p.type === "lava" ? "#ffb638" : p.type === "water" ? "#8ce9ff" : "#adff66";
+          ctx.fillStyle = base;
+          ctx.fillRect(p.x, p.y, p.w, p.h);
+          ctx.fillStyle = top;
+          for (let x = p.x + 6; x < p.x + p.w - 6; x += 18) {
+            ctx.fillRect(x, p.y + Math.sin(simTime * 5 + x * 0.1) * 2, 10, 4);
+          }
+        }
+      }
+
+      function drawDoors() {
+        const t = TEMPLES[currentIdx];
+        const drawDoor = (d, isFire) => {
+          ctx.save();
+          ctx.fillStyle = isFire ? "#3d1812" : "#11283d";
+          ctx.strokeStyle = isFire ? "#ff6433" : "#38cfff";
+          ctx.lineWidth = 3.5;
+          ctx.beginPath();
+          ctx.roundRect(d.x, d.y, 46, 64, [20, 20, 2, 2]);
+          ctx.fill();
+          ctx.stroke();
+          if (isFire ? fireboy.atDoor : watergirl.atDoor) {
+            ctx.fillStyle = isFire ? "rgba(255, 110, 48, 0.38)" : "rgba(56, 207, 255, 0.38)";
+            ctx.fill();
+          }
+          ctx.fillStyle = isFire ? "#ff7a33" : "#40d4ff";
+          ctx.beginPath();
+          ctx.moveTo(d.x + 23, d.y + 18); ctx.lineTo(d.x + 31, d.y + 34);
+          ctx.lineTo(d.x + 23, d.y + 44); ctx.lineTo(d.x + 15, d.y + 34);
+          ctx.closePath(); ctx.fill();
+          ctx.restore();
+        };
+        drawDoor(t.fireDoor, true);
+        drawDoor(t.waterDoor, false);
+      }
+
+      function drawMechanisms() {
+        for (const p of platforms) {
+          ctx.fillStyle = p.color;
+          ctx.strokeStyle = "#1a140d";
+          ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.roundRect(p.x, p.y, p.w, p.h, 5); ctx.fill(); ctx.stroke();
+        }
+        for (const b of buttons) {
+          const h = b.pressed ? 4 : b.h;
+          ctx.fillStyle = b.color;
+          ctx.fillRect(b.x, b.y + (b.h - h), b.w, h);
+          ctx.strokeStyle = "#1a140d";
+          ctx.lineWidth = 2;
+          ctx.strokeRect(b.x, b.y + (b.h - h), b.w, h);
+        }
+        for (const l of levers) {
+          ctx.save();
+          ctx.translate(l.x, l.y + 16);
+          ctx.fillStyle = "#4d4232";
+          ctx.fillRect(-12, -4, 24, 8);
+          ctx.rotate(l.flipped ? 0.52 : -0.52);
+          ctx.strokeStyle = "#d9c6a3";
+          ctx.lineWidth = 4;
+          ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -24); ctx.stroke();
+          ctx.fillStyle = l.color;
+          ctx.beginPath(); ctx.arc(0, -24, 7, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        }
+        for (const c of crates) {
+          ctx.fillStyle = "#8c7451";
+          ctx.strokeStyle = "#362a1a";
+          ctx.lineWidth = 2.5;
+          ctx.fillRect(c.x, c.y, c.w, c.h);
+          ctx.strokeRect(c.x, c.y, c.w, c.h);
+          ctx.beginPath();
+          ctx.moveTo(c.x + 4, c.y + 4); ctx.lineTo(c.x + c.w - 4, c.y + c.h - 4);
+          ctx.moveTo(c.x + c.w - 4, c.y + 4); ctx.lineTo(c.x + 4, c.y + c.h - 4);
+          ctx.strokeStyle = "rgba(42, 31, 18, 0.55)";
+          ctx.stroke();
+        }
+      }
+
+      function drawGems() {
+        for (const g of gems) {
+          if (g.collected) continue;
+          const bob = Math.sin(simTime * 3.5 + g.phase) * 4;
+          ctx.save();
+          ctx.translate(g.x, g.y + bob);
+          ctx.beginPath();
+          ctx.moveTo(0, -13); ctx.lineTo(10, 0); ctx.lineTo(0, 13); ctx.lineTo(-10, 0);
+          ctx.closePath();
+          ctx.fillStyle = g.type === "fire" ? "#ff4e26" : "#2cc8ff";
+          ctx.fill();
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = g.type === "fire" ? "#ffd4bf" : "#d6f6ff";
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      function drawHero(h) {
+        if (!h.alive) return;
+        const isFire = h.type === "fire";
+        ctx.save();
+        ctx.translate(h.x + h.w * 0.5, h.y + h.h * 0.5);
+
+        const glow = ctx.createRadialGradient(0, -4, 4, 0, -4, 30);
+        glow.addColorStop(0, isFire ? "rgba(255, 110, 40, 0.35)" : "rgba(56, 207, 255, 0.35)");
+        glow.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = glow;
+        ctx.beginPath(); ctx.arc(0, -4, 30, 0, Math.PI * 2); ctx.fill();
+
+        if (isFire) {
+          const flick = Math.sin(simTime * 16) * 2.5;
+          ctx.fillStyle = "#ff8524";
+          ctx.beginPath(); ctx.moveTo(-9, -12); ctx.quadraticCurveTo(0, -30 + flick, 9, -12); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = "#ffe570";
+          ctx.beginPath(); ctx.moveTo(-4, -12); ctx.quadraticCurveTo(0, -22 - flick * 0.5, 4, -12); ctx.closePath(); ctx.fill();
+        } else {
+          ctx.fillStyle = "#59ddff";
+          ctx.beginPath(); ctx.ellipse(-h.facing * 9, -12, 7, 4, -0.4 * h.facing, 0, Math.PI * 2); ctx.fill();
+        }
+
+        ctx.fillStyle = isFire ? "#e63b1c" : "#1894f2";
+        ctx.strokeStyle = isFire ? "#731305" : "#073b6b";
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.roundRect(-8, -2, 16, 17, 6); ctx.fill(); ctx.stroke();
+
+        ctx.fillStyle = isFire ? "#ff5b2e" : "#33c4ff";
+        ctx.beginPath(); ctx.arc(0, -9, 10, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+        const ex = h.facing * 2;
+        ctx.fillStyle = "#fff8dc";
+        ctx.beginPath(); ctx.arc(-3 + ex, -9, 2.6, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(3.5 + ex, -9, 2.6, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#1a1109";
+        ctx.beginPath(); ctx.arc(-2.5 + ex, -9, 1.3, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(4 + ex, -9, 1.3, 0, Math.PI * 2); ctx.fill();
+
+        ctx.restore();
+      }
+
+      function render() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const tw = Math.round(WORLD_W * dpr);
+        const th = Math.round(WORLD_H * dpr);
+        if (canvas.width !== tw || canvas.height !== th) { canvas.width = tw; canvas.height = th; }
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        drawTempleBackground();
+        drawFans();
+        drawDoors();
+        drawSolids();
+        drawCrumblers();
+        drawPools();
+        drawMechanisms();
+        drawGems();
+        drawHero(fireboy);
+        drawHero(watergirl);
+
+        for (const p of particles) {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+          ctx.fillStyle = p.color;
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      function toggleAssist() {
+        soloAssist = !soloAssist;
+        btnAssist.textContent = soloAssist ? "Solo: ON" : "Solo: OFF";
+        btnAssist.classList.toggle("assist-on", soloAssist);
+      }
+
+      window.addEventListener("keydown", (e) => {
+        if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space", "Tab"].includes(e.code)) e.preventDefault();
+        keys[e.code] = true;
+        if (e.code === "Tab") { toggleAssist(); return; }
+        if (e.code === "KeyR" && (mode === "playing" || mode === "paused" || mode === "dead")) { loadTemple(currentIdx, true); return; }
+        if (e.code === "KeyP" || e.code === "Escape") {
+          if (mode === "playing") { mode = "paused"; pauseOverlay.classList.remove("hidden"); }
+          else if (mode === "paused") { mode = "playing"; pauseOverlay.classList.add("hidden"); }
+          return;
+        }
+        if (e.code === "KeyM") { toggleMute(); return; }
+        if ((e.code === "Space" || e.code === "Enter") && mode === "won") loadTemple((currentIdx + 1) % TEMPLES.length, true);
+      });
+
+      window.addEventListener("keyup", (e) => { keys[e.code] = false; });
+
+      function bindTouch(el, prop) {
+        if (!el) return;
+        const set = (v) => (e) => { e.preventDefault(); ensureAudio(); touchState[prop] = v; };
+        el.addEventListener("pointerdown", set(true));
+        el.addEventListener("pointerup", set(false));
+        el.addEventListener("pointercancel", set(false));
+        el.addEventListener("pointerleave", set(false));
+      }
+      bindTouch(tLeft, "left");
+      bindTouch(tRight, "right");
+      bindTouch(tJump, "jump");
+      if (tSwitch) {
+        tSwitch.addEventListener("pointerdown", (e) => {
+          e.preventDefault();
+          touchState.activeHero = touchState.activeHero === "fire" ? "water" : "fire";
+          tSwitch.classList.toggle("active-fire", touchState.activeHero === "fire");
+          tSwitch.classList.toggle("active-water", touchState.activeHero === "water");
+        });
+      }
+
+      function toggleMute() {
+        muted = !muted;
+        btnMute.textContent = muted ? "🔇" : "🔊";
+      }
+
+      btnAssist.addEventListener("click", toggleAssist);
+      btnRestart.addEventListener("click", () => loadTemple(currentIdx, true));
+      btnMenu.addEventListener("click", () => {
+        mode = "menu"; pauseOverlay.classList.add("hidden"); winOverlay.classList.add("hidden");
+        renderTempleMenu(); menuOverlay.classList.remove("hidden");
+      });
+      btnMute.addEventListener("click", toggleMute);
+      btnPause.addEventListener("click", () => {
+        if (mode === "playing") { mode = "paused"; pauseOverlay.classList.remove("hidden"); }
+        else if (mode === "paused") { mode = "playing"; pauseOverlay.classList.add("hidden"); }
+      });
+      playBtn.addEventListener("click", () => { ensureAudio(); loadTemple(currentIdx, true); });
+      resumeBtn.addEventListener("click", () => { mode = "playing"; pauseOverlay.classList.add("hidden"); });
+      pauseRestartBtn.addEventListener("click", () => loadTemple(currentIdx, true));
+      pauseMenuBtn.addEventListener("click", () => {
+        mode = "menu"; pauseOverlay.classList.add("hidden"); renderTempleMenu(); menuOverlay.classList.remove("hidden");
+      });
+      nextBtn.addEventListener("click", () => loadTemple((currentIdx + 1) % TEMPLES.length, true));
+      replayBtn.addEventListener("click", () => loadTemple(currentIdx, true));
+      winMenuBtn.addEventListener("click", () => {
+        mode = "menu"; winOverlay.classList.add("hidden"); renderTempleMenu(); menuOverlay.classList.remove("hidden");
+      });
+
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden && mode === "playing") {
+          mode = "paused";
+          pauseOverlay.classList.remove("hidden");
+        }
+      });
+
+      let lastTime = performance.now();
+      let accumulator = 0;
+
+      function loop(now) {
+        const rawDt = Math.min((now - lastTime) / 1000, 0.05);
+        lastTime = now;
+        if (mode !== "paused" && mode !== "menu") {
+          accumulator += rawDt;
+          while (accumulator >= FIXED_DT) {
+            stepPhysics(FIXED_DT);
+            accumulator -= FIXED_DT;
+          }
+        }
+        render();
+        requestAnimationFrame(loop);
+      }
+
+      loadTemple(currentIdx, false);
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>
