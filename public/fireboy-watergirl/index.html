@@ -8,7 +8,6 @@
   <style>
     :root {
       --fw-bg: #16110b;
-      --fw-panel: rgba(24, 18, 12, 0.88);
       --fw-gold: #e8bc5c;
       --fw-fire: #ff5b2e;
       --fw-water: #2cc8ff;
@@ -41,7 +40,6 @@
       align-items: center;
       justify-content: center;
       padding: 8px;
-      gap: 6px;
     }
 
     .board-frame {
@@ -57,14 +55,8 @@
       touch-action: none;
     }
 
-    canvas#gameCanvas {
-      display: block;
-      width: 100%;
-      height: 100%;
-      touch-action: none;
-    }
+    canvas#gameCanvas { display: block; width: 100%; height: 100%; touch-action: none; }
 
-    /* Compact floating HUD */
     .hud-bar {
       position: absolute;
       top: 8px;
@@ -78,12 +70,7 @@
       z-index: 10;
     }
 
-    .hud-group {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      pointer-events: auto;
-    }
+    .hud-group { display: flex; align-items: center; gap: 6px; pointer-events: auto; }
 
     .hud-pill {
       display: inline-flex;
@@ -93,7 +80,7 @@
       border-radius: 999px;
       background: rgba(20, 15, 10, 0.84);
       border: 1px solid rgba(232, 188, 92, 0.34);
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 800;
       backdrop-filter: blur(6px);
       font-variant-numeric: tabular-nums;
@@ -111,7 +98,7 @@
       height: 34px;
       padding: 0 9px;
       border-radius: 10px;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 800;
       display: inline-flex;
       align-items: center;
@@ -121,8 +108,8 @@
     }
 
     .hud-btn:hover { background: rgba(48, 36, 22, 0.94); }
+    .hud-btn.assist-on { border-color: #82e64b; color: #b5ff88; background: rgba(66, 138, 28, 0.35); }
 
-    /* Mobile Touch Controls (auto-shown on touch/narrow viewports) */
     .touch-controls {
       position: absolute;
       bottom: 8px;
@@ -139,11 +126,7 @@
       .touch-controls { display: flex; }
     }
 
-    .touch-cluster {
-      display: flex;
-      gap: 8px;
-      pointer-events: auto;
-    }
+    .touch-cluster { display: flex; gap: 8px; pointer-events: auto; }
 
     .t-btn {
       appearance: none;
@@ -164,28 +147,28 @@
     .t-btn.active-fire { border-color: var(--fw-fire); background: rgba(255, 91, 46, 0.3); }
     .t-btn.active-water { border-color: var(--fw-water); background: rgba(44, 200, 255, 0.3); }
 
-    /* Overlays */
     .overlay {
       position: absolute;
       inset: 0;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 16px;
-      background: rgba(14, 10, 6, 0.76);
+      padding: 14px;
+      background: rgba(14, 10, 6, 0.78);
       backdrop-filter: blur(6px);
       z-index: 20;
+      overflow-y: auto;
     }
 
     .overlay.hidden { display: none; }
 
     .modal-card {
       width: 100%;
-      max-width: 440px;
+      max-width: 520px;
       background: linear-gradient(180deg, #2d2318 0%, #1a140d 100%);
       border: 2px solid rgba(232, 188, 92, 0.45);
       border-radius: 20px;
-      padding: 20px 18px;
+      padding: 18px 18px;
       text-align: center;
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
     }
@@ -201,20 +184,20 @@
       font-weight: 800;
       letter-spacing: 0.9px;
       text-transform: uppercase;
-      margin-bottom: 6px;
+      margin-bottom: 5px;
     }
 
     .modal-card h1,
     .modal-card h2 {
       margin: 0 0 6px;
-      font-size: 26px;
+      font-size: 25px;
       font-weight: 900;
       letter-spacing: -0.4px;
     }
 
     .modal-sub {
-      margin: 0 0 12px;
-      font-size: 13px;
+      margin: 0 0 10px;
+      font-size: 12.5px;
       line-height: 1.45;
       color: rgba(255, 240, 212, 0.82);
     }
@@ -223,13 +206,13 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 8px;
-      margin: 10px 0 14px;
+      margin: 8px 0 12px;
     }
 
     .legend-pill {
-      padding: 7px 8px;
-      border-radius: 12px;
-      font-size: 11.5px;
+      padding: 6px 8px;
+      border-radius: 11px;
+      font-size: 11px;
       font-weight: 800;
       background: rgba(255, 255, 255, 0.06);
       border: 1px solid rgba(255, 255, 255, 0.14);
@@ -240,17 +223,21 @@
 
     .temple-grid {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 9px;
-      margin: 10px 0 16px;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+      margin: 8px 0 14px;
+    }
+
+    @media (max-width: 520px) {
+      .temple-grid { grid-template-columns: repeat(2, 1fr); }
     }
 
     .temple-tile {
       appearance: none;
       border: 1.5px solid rgba(232, 188, 92, 0.34);
       background: rgba(255, 236, 196, 0.07);
-      border-radius: 13px;
-      padding: 9px 10px;
+      border-radius: 12px;
+      padding: 8px 7px;
       color: var(--fw-cream);
       cursor: pointer;
       display: flex;
@@ -263,8 +250,37 @@
 
     .temple-tile:hover { transform: translateY(-2px); border-color: var(--fw-gold); }
     .temple-tile.active { border-color: #82e64b; background: rgba(130, 230, 75, 0.14); }
-    .temple-title { font-size: 13px; font-weight: 900; }
-    .temple-meta { font-size: 11px; opacity: 0.8; }
+    .temple-head { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 4px; }
+    .temple-title { font-size: 11.5px; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .temple-meta { font-size: 10px; opacity: 0.78; }
+
+    .rank-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 900;
+    }
+    .rank-A { background: #ffd447; color: #2b1a00; }
+    .rank-B { background: #cbd5e1; color: #1e293b; }
+    .rank-C { background: #d97742; color: #261004; }
+
+    .rank-big {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 54px;
+      height: 54px;
+      border-radius: 16px;
+      font-size: 30px;
+      font-weight: 900;
+      margin: 4px auto 10px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+    }
 
     .btn-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
 
@@ -273,7 +289,7 @@
       border: none;
       border-radius: 13px;
       padding: 11px 22px;
-      font-size: 14.5px;
+      font-size: 14px;
       font-weight: 900;
       color: #241706;
       background: linear-gradient(180deg, #ffe08a 0%, #e0a538 100%);
@@ -287,8 +303,8 @@
       appearance: none;
       border: 1.5px solid rgba(232, 188, 92, 0.4);
       border-radius: 13px;
-      padding: 11px 16px;
-      font-size: 13.5px;
+      padding: 10px 15px;
+      font-size: 13px;
       font-weight: 800;
       color: var(--fw-cream);
       background: rgba(255, 232, 185, 0.08);
@@ -312,6 +328,7 @@
           </div>
         </div>
         <div class="hud-group">
+          <button class="hud-btn" id="btnAssist" title="Solo Assist Auto-Follow (Tab)">Solo: OFF</button>
           <button class="hud-btn" id="btnRestart" title="Restart (R)">↻</button>
           <button class="hud-btn" id="btnMenu" title="Temples">☰</button>
           <button class="hud-btn" id="btnMute" title="Mute (M)">🔊</button>
@@ -319,7 +336,6 @@
         </div>
       </div>
 
-      <!-- Mobile Touch Controls -->
       <div class="touch-controls">
         <div class="touch-cluster">
           <button class="t-btn" id="tLeft" aria-label="Move Left">◀</button>
@@ -334,12 +350,12 @@
       <!-- Menu / Temple Select Overlay -->
       <div class="overlay" id="menuOverlay">
         <div class="modal-card">
-          <div class="eyebrow">The Forest Temple · 4 Stages</div>
+          <div class="eyebrow">The Forest Temple · 8 Stages</div>
           <h1>Fireboy &amp; Watergirl</h1>
-          <p class="modal-sub">Guide both elemental heroes to their matching doors. Avoid opposite pools &amp; green acid goo!</p>
+          <p class="modal-sub">Master elemental pools, levers, crates, updraft wind fans &amp; crumbling bridges to earn Rank A!</p>
           <div class="controls-legend">
             <div class="legend-pill fire">🔥 Fireboy: Arrow Keys</div>
-            <div class="legend-pill water">💧 Watergirl: W A S D</div>
+            <div class="legend-pill water">💧 Watergirl: W A S D · Tab Solo Assist</div>
           </div>
           <div class="temple-grid" id="templeGrid"></div>
           <div class="btn-row">
@@ -367,6 +383,7 @@
         <div class="modal-card">
           <div class="eyebrow" id="winEyebrow">Temple Cleared!</div>
           <h2 id="winTitle">Elemental Harmony!</h2>
+          <div class="rank-big rank-A" id="winRank">A</div>
           <p class="modal-sub" id="winSub">Time: 00:24 · Gems: 4/4</p>
           <div class="btn-row">
             <button class="primary-btn" id="nextBtn">Next Temple →</button>
@@ -393,32 +410,24 @@
       const PLAYER_H = 34;
       const STORAGE_KEY = "dgames_fireboy_watergirl_v1";
 
-      // 4 Handcrafted Forest Temple Levels (Day 1)
-      // All coordinates cleanly snapped to 32px grid for guaranteed jump solvability
+      const BORDER_WALLS = [
+        { x: 0, y: 0, w: 960, h: 32 },
+        { x: 0, y: 608, w: 960, h: 32 },
+        { x: 0, y: 0, w: 32, h: 640 },
+        { x: 928, y: 0, w: 32, h: 640 },
+      ];
+
+      // 8 Handcrafted Forest Temples (Day 1: T1–T4, Day 2: T5–T8)
       const TEMPLES = [
         {
-          id: "T1",
-          name: "First Steps",
-          fireSpawn: { x: 68, y: 554 },
-          waterSpawn: { x: 112, y: 554 },
-          fireDoor: { x: 816, y: 128 },
-          waterDoor: { x: 880, y: 128 },
+          id: "T1", name: "First Steps", parTime: 35,
+          fireSpawn: { x: 68, y: 554 }, waterSpawn: { x: 112, y: 554 },
+          fireDoor: { x: 816, y: 128 }, waterDoor: { x: 880, y: 128 },
           solids: [
-            // Outer border walls
-            { x: 0, y: 0, w: 960, h: 32 },
-            { x: 0, y: 608, w: 960, h: 32 },
-            { x: 0, y: 0, w: 32, h: 640 },
-            { x: 928, y: 0, w: 32, h: 640 },
-            // Step up on right from Floor 1 -> Floor 2
-            { x: 768, y: 544, w: 160, h: 64 },
-            { x: 832, y: 480, w: 96, h: 64 },
-            // Floor 2 (y=448)
-            { x: 160, y: 448, w: 672, h: 32 },
-            // Floor 3 (y=320)
-            { x: 160, y: 320, w: 544, h: 32 },
-            // Step up to Floor 4 (Doors at y=192)
-            { x: 640, y: 256, w: 96, h: 32 },
-            { x: 736, y: 192, w: 192, h: 32 },
+            ...BORDER_WALLS,
+            { x: 768, y: 544, w: 160, h: 64 }, { x: 832, y: 480, w: 96, h: 64 },
+            { x: 160, y: 448, w: 672, h: 32 }, { x: 160, y: 320, w: 544, h: 32 },
+            { x: 640, y: 256, w: 96, h: 32 }, { x: 736, y: 192, w: 192, h: 32 },
           ],
           pools: [
             { x: 256, y: 598, w: 96, h: 14, type: "lava" },
@@ -426,97 +435,58 @@
             { x: 448, y: 438, w: 96, h: 14, type: "goo" },
           ],
           gems: [
-            { x: 304, y: 564, type: "fire" },
-            { x: 528, y: 564, type: "water" },
-            { x: 352, y: 278, type: "fire" },
-            { x: 512, y: 278, type: "water" },
+            { x: 304, y: 564, type: "fire" }, { x: 528, y: 564, type: "water" },
+            { x: 352, y: 278, type: "fire" }, { x: 512, y: 278, type: "water" },
           ],
           buttons: [
             { id: "p1", x: 240, y: 440, w: 40, h: 8, color: "#a855f7" },
             { id: "p1", x: 240, y: 312, w: 40, h: 8, color: "#a855f7" },
           ],
-          levers: [
-            { id: "g1", x: 580, y: 300, color: "#f5b82e", flipped: false },
-          ],
+          levers: [{ id: "g1", x: 580, y: 300, color: "#f5b82e", flipped: false }],
           platforms: [
-            // Purple elevator on far left (moves between Floor 2 y=448 and Floor 3 y=320)
             { link: "p1", x1: 40, y1: 320, x2: 40, y2: 448, w: 112, h: 20, color: "#a855f7", speed: 120 },
-            // Gold bridge/elevator on Floor 3 -> Door ledge
             { link: "g1", x1: 712, y1: 320, x2: 712, y2: 224, w: 80, h: 20, color: "#f5b82e", speed: 120 },
           ],
-          crates: [],
+          crates: [], fans: [], crumblers: [],
         },
         {
-          id: "T2",
-          name: "Twin Levers",
-          fireSpawn: { x: 64, y: 554 },
-          waterSpawn: { x: 64, y: 394 },
-          fireDoor: { x: 432, y: 128 },
-          waterDoor: { x: 496, y: 128 },
+          id: "T2", name: "Twin Levers", parTime: 40,
+          fireSpawn: { x: 64, y: 554 }, waterSpawn: { x: 64, y: 394 },
+          fireDoor: { x: 432, y: 128 }, waterDoor: { x: 496, y: 128 },
           solids: [
-            { x: 0, y: 0, w: 960, h: 32 },
-            { x: 0, y: 608, w: 960, h: 32 },
-            { x: 0, y: 0, w: 32, h: 640 },
-            { x: 928, y: 0, w: 32, h: 640 },
-            // Middle divider floor for Watergirl (y=448)
+            ...BORDER_WALLS,
             { x: 32, y: 448, w: 768, h: 32 },
-            // Right stairs up from bottom to top
-            { x: 832, y: 544, w: 96, h: 64 },
-            { x: 832, y: 384, w: 96, h: 32 },
-            // Upper floor (y=320)
+            { x: 832, y: 544, w: 96, h: 64 }, { x: 832, y: 384, w: 96, h: 32 },
             { x: 160, y: 320, w: 672, h: 32 },
-            // Top sanctum ledge (y=192)
-            { x: 352, y: 192, w: 256, h: 32 },
-            { x: 224, y: 256, w: 96, h: 32 },
-            { x: 640, y: 256, w: 96, h: 32 },
+            { x: 352, y: 192, w: 256, h: 32 }, { x: 224, y: 256, w: 96, h: 32 }, { x: 640, y: 256, w: 96, h: 32 },
           ],
           pools: [
-            { x: 256, y: 598, w: 128, h: 14, type: "lava" },
-            { x: 544, y: 598, w: 128, h: 14, type: "lava" },
-            { x: 256, y: 438, w: 128, h: 14, type: "water" },
-            { x: 544, y: 438, w: 128, h: 14, type: "water" },
+            { x: 256, y: 598, w: 128, h: 14, type: "lava" }, { x: 544, y: 598, w: 128, h: 14, type: "lava" },
+            { x: 256, y: 438, w: 128, h: 14, type: "water" }, { x: 544, y: 438, w: 128, h: 14, type: "water" },
           ],
           gems: [
-            { x: 320, y: 562, type: "fire" },
-            { x: 608, y: 562, type: "fire" },
-            { x: 320, y: 402, type: "water" },
-            { x: 608, y: 402, type: "water" },
+            { x: 320, y: 562, type: "fire" }, { x: 608, y: 562, type: "fire" },
+            { x: 320, y: 402, type: "water" }, { x: 608, y: 402, type: "water" },
           ],
           buttons: [],
           levers: [
-            // Fireboy flips bottom lever -> opens Watergirl's upper gate
             { id: "l1", x: 456, y: 588, color: "#ff5b2e", flipped: false },
-            // Watergirl flips mid lever -> opens Fireboy's right gate
             { id: "l2", x: 456, y: 428, color: "#2cc8ff", flipped: false },
           ],
           platforms: [
-            // Gate blocking Watergirl at x=704
             { link: "l1", x1: 704, y1: 352, x2: 704, y2: 260, w: 24, h: 96, color: "#ff5b2e", speed: 140 },
-            // Gate blocking Fireboy at x=704 bottom
             { link: "l2", x1: 704, y1: 480, x2: 704, y2: 388, w: 24, h: 128, color: "#2cc8ff", speed: 140 },
           ],
-          crates: [],
+          crates: [], fans: [], crumblers: [],
         },
         {
-          id: "T3",
-          name: "Crate Bridge",
-          fireSpawn: { x: 68, y: 554 },
-          waterSpawn: { x: 112, y: 554 },
-          fireDoor: { x: 800, y: 128 },
-          waterDoor: { x: 864, y: 128 },
+          id: "T3", name: "Crate Bridge", parTime: 45,
+          fireSpawn: { x: 68, y: 554 }, waterSpawn: { x: 112, y: 554 },
+          fireDoor: { x: 800, y: 128 }, waterDoor: { x: 864, y: 128 },
           solids: [
-            { x: 0, y: 0, w: 960, h: 32 },
-            { x: 0, y: 608, w: 960, h: 32 },
-            { x: 0, y: 0, w: 32, h: 640 },
-            { x: 928, y: 0, w: 32, h: 640 },
-            // High ledge on right requiring crate step-stool (96px above floor -> 608 - 96 = 512)
-            { x: 736, y: 512, w: 192, h: 96 },
-            // Mid platform (y=416)
-            { x: 160, y: 416, w: 576, h: 32 },
-            // Upper-left platform (y=288)
-            { x: 32, y: 288, w: 512, h: 32 },
-            // Door platform (y=192)
-            { x: 672, y: 192, w: 256, h: 32 },
+            ...BORDER_WALLS,
+            { x: 736, y: 512, w: 192, h: 96 }, { x: 160, y: 416, w: 576, h: 32 },
+            { x: 32, y: 288, w: 512, h: 32 }, { x: 672, y: 192, w: 256, h: 32 },
           ],
           pools: [
             { x: 288, y: 598, w: 96, h: 14, type: "goo" },
@@ -524,54 +494,28 @@
             { x: 224, y: 278, w: 96, h: 14, type: "water" },
           ],
           gems: [
-            { x: 400, y: 372, type: "fire" },
-            { x: 272, y: 244, type: "water" },
-            { x: 544, y: 372, type: "water" },
-            { x: 128, y: 244, type: "fire" },
+            { x: 400, y: 372, type: "fire" }, { x: 272, y: 244, type: "water" },
+            { x: 544, y: 372, type: "water" }, { x: 128, y: 244, type: "fire" },
           ],
-          buttons: [
-            // Push crate onto this button on mid floor to keep bridge extended!
-            { id: "c1", x: 544, y: 408, w: 44, h: 8, color: "#a855f7" },
-          ],
-          levers: [
-            { id: "c2", x: 112, y: 268, color: "#f5b82e", flipped: false },
-          ],
+          buttons: [{ id: "c1", x: 544, y: 408, w: 44, h: 8, color: "#a855f7" }],
+          levers: [{ id: "c2", x: 112, y: 268, color: "#f5b82e", flipped: false }],
           platforms: [
-            // Elevator from Floor 2 (416) to Floor 3 (288) on left
             { link: "c1", x1: 40, y1: 288, x2: 40, y2: 416, w: 112, h: 20, color: "#a855f7", speed: 125 },
-            // Bridge from Floor 3 (288) to Door ledge (192)
             { link: "c2", x1: 560, y1: 288, x2: 560, y2: 208, w: 100, h: 20, color: "#f5b82e", speed: 125 },
           ],
-          crates: [
-            // Crate 1: push right to climb onto 512px ledge
-            { x: 560, y: 570 },
-            // Crate 2: push onto purple button at x=544 on mid floor
-            { x: 240, y: 380 },
-          ],
+          crates: [{ x: 560, y: 570 }, { x: 240, y: 380 }],
+          fans: [], crumblers: [],
         },
         {
-          id: "T4",
-          name: "Acid Crossing",
-          fireSpawn: { x: 64, y: 554 },
-          waterSpawn: { x: 872, y: 554 },
-          fireDoor: { x: 432, y: 128 },
-          waterDoor: { x: 496, y: 128 },
+          id: "T4", name: "Acid Crossing", parTime: 50,
+          fireSpawn: { x: 64, y: 554 }, waterSpawn: { x: 872, y: 554 },
+          fireDoor: { x: 432, y: 128 }, waterDoor: { x: 496, y: 128 },
           solids: [
-            { x: 0, y: 0, w: 960, h: 32 },
-            { x: 0, y: 608, w: 960, h: 32 },
-            { x: 0, y: 0, w: 32, h: 640 },
-            { x: 928, y: 0, w: 32, h: 640 },
-            // Center island on floor 1
+            ...BORDER_WALLS,
             { x: 416, y: 544, w: 128, h: 64 },
-            // Left & right mid ledges (y=448)
-            { x: 32, y: 448, w: 256, h: 32 },
-            { x: 672, y: 448, w: 256, h: 32 },
-            // Center mid bridge (y=384)
+            { x: 32, y: 448, w: 256, h: 32 }, { x: 672, y: 448, w: 256, h: 32 },
             { x: 352, y: 384, w: 256, h: 32 },
-            // Upper-left & upper-right ledges (y=288)
-            { x: 128, y: 288, w: 224, h: 32 },
-            { x: 608, y: 288, w: 224, h: 32 },
-            // Top Door Sanctum (y=192)
+            { x: 128, y: 288, w: 224, h: 32 }, { x: 608, y: 288, w: 224, h: 32 },
             { x: 384, y: 192, w: 192, h: 32 },
           ],
           pools: [
@@ -580,12 +524,9 @@
             { x: 416, y: 374, w: 128, h: 14, type: "goo" },
           ],
           gems: [
-            { x: 304, y: 562, type: "fire" },
-            { x: 656, y: 562, type: "water" },
-            { x: 192, y: 410, type: "fire" },
-            { x: 768, y: 410, type: "water" },
-            { x: 240, y: 250, type: "fire" },
-            { x: 720, y: 250, type: "water" },
+            { x: 304, y: 562, type: "fire" }, { x: 656, y: 562, type: "water" },
+            { x: 192, y: 410, type: "fire" }, { x: 768, y: 410, type: "water" },
+            { x: 240, y: 250, type: "fire" }, { x: 720, y: 250, type: "water" },
           ],
           buttons: [
             { id: "a1", x: 140, y: 440, w: 40, h: 8, color: "#a855f7" },
@@ -599,8 +540,156 @@
             { link: "a1", x1: 836, y1: 448, x2: 836, y2: 288, w: 84, h: 20, color: "#a855f7", speed: 130 },
             { link: "a2", x1: 40,  y1: 448, x2: 40,  y2: 288, w: 84, h: 20, color: "#22d3ee", speed: 130 },
           ],
-          crates: [
-            { x: 464, y: 510 },
+          crates: [{ x: 464, y: 510 }],
+          fans: [], crumblers: [],
+        },
+
+        // === DAY 2 TEMPLES (T5–T8) ===
+        {
+          id: "T5", name: "Wind Shafts", parTime: 42,
+          fireSpawn: { x: 64, y: 554 }, waterSpawn: { x: 112, y: 554 },
+          fireDoor: { x: 800, y: 128 }, waterDoor: { x: 864, y: 128 },
+          solids: [
+            ...BORDER_WALLS,
+            { x: 32, y: 416, w: 736, h: 32 },
+            { x: 192, y: 256, w: 544, h: 32 },
+            { x: 736, y: 192, w: 192, h: 32 },
+          ],
+          pools: [
+            { x: 320, y: 598, w: 112, h: 14, type: "lava" },
+            { x: 544, y: 598, w: 112, h: 14, type: "water" },
+            { x: 384, y: 406, w: 112, h: 14, type: "goo" },
+          ],
+          gems: [
+            { x: 376, y: 562, type: "fire" }, { x: 600, y: 562, type: "water" },
+            { x: 840, y: 460, type: "fire" }, { x: 112, y: 300, type: "water" },
+          ],
+          buttons: [{ id: "f1", x: 540, y: 408, w: 44, h: 8, color: "#38bdf8" }],
+          levers: [{ id: "f1", x: 260, y: 236, color: "#38bdf8", flipped: false }],
+          platforms: [],
+          crates: [],
+          fans: [
+            // Permanent updraft shaft on right (Floor 1 -> Floor 2)
+            { x: 792, y: 608, w: 112, h: 245, power: 1650, color: "#86efac" },
+            // Button/lever-toggled updraft shaft on left (Floor 2 -> Floor 3)
+            { x: 56, y: 416, w: 112, h: 220, power: 1650, link: "f1", color: "#38bdf8" },
+          ],
+          crumblers: [],
+        },
+        {
+          id: "T6", name: "Crumbling Steps", parTime: 45,
+          fireSpawn: { x: 64, y: 554 }, waterSpawn: { x: 112, y: 554 },
+          fireDoor: { x: 784, y: 128 }, waterDoor: { x: 848, y: 128 },
+          solids: [
+            ...BORDER_WALLS,
+            { x: 768, y: 544, w: 160, h: 64 },
+            { x: 704, y: 448, w: 224, h: 32 },
+            { x: 32, y: 416, w: 192, h: 32 },
+            { x: 32, y: 288, w: 160, h: 32 },
+            { x: 704, y: 192, w: 224, h: 32 },
+          ],
+          pools: [
+            { x: 224, y: 598, w: 480, h: 14, type: "goo" },
+          ],
+          gems: [
+            { x: 336, y: 530, type: "fire" }, { x: 560, y: 530, type: "water" },
+            { x: 448, y: 382, type: "water" }, { x: 448, y: 220, type: "fire" },
+          ],
+          buttons: [], levers: [], platforms: [], crates: [],
+          fans: [{ x: 48, y: 416, w: 96, h: 185, power: 1620, color: "#86efac" }],
+          crumblers: [
+            // Bottom bridge over Acid Goo
+            { x: 256, y: 560, w: 96, h: 18 },
+            { x: 400, y: 560, w: 96, h: 18 },
+            { x: 544, y: 560, w: 96, h: 18 },
+            // Mid crumbling run (right -> left)
+            { x: 544, y: 432, w: 96, h: 18 },
+            { x: 384, y: 424, w: 96, h: 18 },
+            { x: 248, y: 416, w: 88, h: 18 },
+            // Top crumbling run (left -> Doors)
+            { x: 240, y: 272, w: 96, h: 18 },
+            { x: 400, y: 248, w: 96, h: 18 },
+            { x: 560, y: 224, w: 96, h: 18 },
+          ],
+        },
+        {
+          id: "T7", name: "Twin Elevators", parTime: 52,
+          fireSpawn: { x: 64, y: 554 }, waterSpawn: { x: 872, y: 554 },
+          fireDoor: { x: 432, y: 128 }, waterDoor: { x: 496, y: 128 },
+          solids: [
+            ...BORDER_WALLS,
+            { x: 32, y: 448, w: 224, h: 32 }, { x: 704, y: 448, w: 224, h: 32 },
+            { x: 352, y: 448, w: 256, h: 32 },
+            { x: 160, y: 288, w: 224, h: 32 }, { x: 576, y: 288, w: 224, h: 32 },
+            { x: 384, y: 192, w: 192, h: 32 },
+          ],
+          pools: [
+            { x: 256, y: 598, w: 160, h: 14, type: "lava" },
+            { x: 544, y: 598, w: 160, h: 14, type: "water" },
+          ],
+          gems: [
+            { x: 336, y: 562, type: "fire" }, { x: 624, y: 562, type: "water" },
+            { x: 224, y: 250, type: "fire" }, { x: 736, y: 250, type: "water" },
+            { x: 480, y: 408, type: "fire" }, { x: 480, y: 372, type: "water" },
+          ],
+          buttons: [
+            { id: "e1", x: 420, y: 440, w: 40, h: 8, color: "#a855f7" },
+            { id: "e2", x: 500, y: 440, w: 40, h: 8, color: "#f5b82e" },
+          ],
+          levers: [
+            { id: "e1", x: 220, y: 268, color: "#a855f7", flipped: false },
+            { id: "e2", x: 740, y: 268, color: "#f5b82e", flipped: false },
+          ],
+          platforms: [
+            { link: "e1", x1: 264, y1: 448, x2: 264, y2: 288, w: 80, h: 20, color: "#a855f7", speed: 135 },
+            { link: "e2", x1: 616, y1: 448, x2: 616, y2: 288, w: 80, h: 20, color: "#f5b82e", speed: 135 },
+          ],
+          crates: [{ x: 465, y: 568 }],
+          fans: [
+            { x: 48, y: 608, w: 96, h: 215, power: 1650, color: "#86efac" },
+            { x: 816, y: 608, w: 96, h: 215, power: 1650, color: "#86efac" },
+          ],
+          crumblers: [{ x: 432, y: 288, w: 96, h: 18 }],
+        },
+        {
+          id: "T8", name: "Grand Sanctum", parTime: 60,
+          fireSpawn: { x: 64, y: 554 }, waterSpawn: { x: 112, y: 554 },
+          fireDoor: { x: 432, y: 128 }, waterDoor: { x: 496, y: 128 },
+          solids: [
+            ...BORDER_WALLS,
+            { x: 192, y: 464, w: 576, h: 32 },
+            { x: 32, y: 320, w: 288, h: 32 }, { x: 640, y: 320, w: 288, h: 32 },
+            { x: 352, y: 192, w: 256, h: 32 },
+          ],
+          pools: [
+            { x: 256, y: 598, w: 128, h: 14, type: "lava" },
+            { x: 512, y: 598, w: 128, h: 14, type: "water" },
+            { x: 416, y: 454, w: 128, h: 14, type: "goo" },
+          ],
+          gems: [
+            { x: 320, y: 562, type: "fire" }, { x: 576, y: 562, type: "water" },
+            { x: 160, y: 282, type: "fire" }, { x: 800, y: 282, type: "water" },
+            { x: 480, y: 282, type: "fire" }, { x: 480, y: 248, type: "water" },
+          ],
+          buttons: [
+            { id: "s1", x: 256, y: 456, w: 42, h: 8, color: "#38bdf8" },
+            { id: "s2", x: 660, y: 456, w: 42, h: 8, color: "#f5b82e" },
+          ],
+          levers: [
+            { id: "s1", x: 140, y: 300, color: "#38bdf8", flipped: false },
+            { id: "s2", x: 820, y: 300, color: "#f5b82e", flipped: false },
+          ],
+          platforms: [
+            { link: "s2", x1: 608, y1: 320, x2: 608, y2: 208, w: 80, h: 20, color: "#f5b82e", speed: 130 },
+          ],
+          crates: [{ x: 320, y: 428 }],
+          fans: [
+            { x: 800, y: 608, w: 104, h: 195, power: 1650, color: "#86efac" },
+            { x: 56, y: 464, w: 104, h: 205, power: 1650, link: "s1", color: "#38bdf8" },
+          ],
+          crumblers: [
+            { x: 352, y: 320, w: 96, h: 18 },
+            { x: 512, y: 320, w: 96, h: 18 },
           ],
         },
       ];
@@ -625,7 +714,9 @@
       const winMenuBtn = document.getElementById("winMenuBtn");
       const winEyebrow = document.getElementById("winEyebrow");
       const winTitle = document.getElementById("winTitle");
+      const winRank = document.getElementById("winRank");
       const winSub = document.getElementById("winSub");
+      const btnAssist = document.getElementById("btnAssist");
       const btnRestart = document.getElementById("btnRestart");
       const btnMenu = document.getElementById("btnMenu");
       const btnMute = document.getElementById("btnMute");
@@ -635,7 +726,6 @@
       const tJump = document.getElementById("tJump");
       const tSwitch = document.getElementById("tSwitch");
 
-      // Persistence
       let progress = { cleared: {}, lastTemple: 0 };
       try {
         const s = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
@@ -683,7 +773,8 @@
       const playJumpSound = (isFire) => playTone("sine", isFire ? 340 : 410, isFire ? 560 : 660, 0.09, 0.11);
       const playGemSound = (isFire) => playTone("triangle", isFire ? 660 : 784, isFire ? 990 : 1175, 0.16, 0.16);
       const playSwitchSound = () => playTone("square", 240, 380, 0.08, 0.1);
-      const playHazardSound = () => { playTone("sawtooth", 300, 90, 0.28, 0.14); };
+      const playCrumbleSound = () => playTone("sawtooth", 180, 80, 0.16, 0.12);
+      const playHazardSound = () => playTone("sawtooth", 300, 90, 0.28, 0.14);
       function playWinSound() {
         [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => playTone("triangle", f, f, 0.24, 0.16, i * 0.085));
       }
@@ -693,9 +784,11 @@
         else if (navigator.vibrate) { try { navigator.vibrate(ms); } catch (_) {} }
       }
 
-      // Game State
+      // State
       let currentIdx = Math.max(0, Math.min(progress.lastTemple || 0, TEMPLES.length - 1));
-      let mode = "menu"; // "menu" | "playing" | "paused" | "dead" | "won"
+      let mode = "menu";
+      let soloAssist = false;
+      let lastControlled = "fire";
       let simTime = 0;
       let stageTime = 0;
       let deadTimer = 0;
@@ -708,10 +801,11 @@
       let levers = [];
       let platforms = [];
       let crates = [];
+      let fans = [];
+      let crumblers = [];
       let particles = [];
       let doorProgress = 0;
 
-      // Controls
       const keys = {};
       const touchState = { left: false, right: false, jump: false, activeHero: "fire" };
 
@@ -725,9 +819,16 @@
 
       function formatTime(sec) {
         const s = Math.max(0, Math.floor(sec));
-        const m = Math.floor(s / 60);
-        return `${String(m).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+        return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
       }
+
+      function computeRank(sec, gotGems, totalGems, parTime) {
+        if (gotGems === totalGems && sec <= parTime) return "A";
+        if (gotGems === totalGems || sec <= parTime * 1.35) return "B";
+        return "C";
+      }
+
+      function rankOrder(r) { return r === "A" ? 3 : r === "B" ? 2 : r === "C" ? 1 : 0; }
 
       function loadTemple(idx, startPlaying = true) {
         currentIdx = (idx + TEMPLES.length) % TEMPLES.length;
@@ -742,16 +843,18 @@
         gems = t.gems.map((g, i) => ({ ...g, collected: false, phase: i * 1.1 }));
         buttons = t.buttons.map((b) => ({ ...b, pressed: false }));
         levers = t.levers.map((l) => ({ ...l, flipped: !!l.flipped }));
-        platforms = t.platforms.map((p) => ({
-          ...p, x: p.x1, y: p.y1, prevX: p.x1, prevY: p.y1,
-        }));
+        platforms = t.platforms.map((p) => ({ ...p, x: p.x1, y: p.y1, prevX: p.x1, prevY: p.y1 }));
         crates = t.crates.map((c) => ({ x: c.x, y: c.y, w: 30, h: 30, vx: 0, vy: 0 }));
+        fans = (t.fans || []).map((f) => ({ ...f, active: !f.link }));
+        crumblers = (t.crumblers || []).map((cr) => ({
+          ...cr, state: "solid", timer: 0, // "solid" | "shaking" | "gone"
+        }));
         particles = [];
         stageTime = 0;
         deadTimer = 0;
         doorProgress = 0;
 
-        hudStage.textContent = `Temple ${currentIdx + 1} · ${t.name}`;
+        hudStage.textContent = `T${currentIdx + 1} · ${t.name}`;
         updateGemHud();
 
         menuOverlay.classList.add("hidden");
@@ -779,9 +882,13 @@
           const rec = progress.cleared[t.id];
           const btn = document.createElement("button");
           btn.className = "temple-tile" + (idx === currentIdx ? " active" : "");
+          const rankHtml = rec && rec.rank ? `<span class="rank-pill rank-${rec.rank}">${rec.rank}</span>` : "";
           btn.innerHTML = `
-            <span class="temple-title">${idx + 1}. ${t.name}</span>
-            <span class="temple-meta">${rec ? `✓ ${formatTime(rec.bestTime)} · ♦ ${rec.bestGems}/${t.gems.length}` : "Not cleared yet"}</span>
+            <div class="temple-head">
+              <span class="temple-title">${idx + 1}. ${t.name}</span>
+              ${rankHtml}
+            </div>
+            <span class="temple-meta">${rec ? `${formatTime(rec.bestTime)} · ♦${rec.bestGems}/${t.gems.length}` : `Par ${formatTime(t.parTime)}`}</span>
           `;
           btn.addEventListener("click", () => loadTemple(idx, true));
           templeGrid.appendChild(btn);
@@ -794,8 +901,7 @@
           const ang = Math.random() * Math.PI * 2;
           const spd = 60 + Math.random() * 170;
           particles.push({
-            x, y,
-            vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 50,
+            x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 50,
             r: 3 + Math.random() * 4, color, life: 0.45 + Math.random() * 0.35, maxLife: 0.8,
           });
         }
@@ -809,6 +915,7 @@
         const list = [];
         for (const s of solids) list.push(s);
         for (const p of platforms) list.push(p);
+        for (const cr of crumblers) if (cr.state !== "gone") list.push(cr);
         for (const c of crates) if (c !== excludeCrate) list.push(c);
         return list;
       }
@@ -816,22 +923,16 @@
       function moveBodyWithCollisions(body, dt, isHero = false) {
         const colliders = getAllColliders(isHero ? null : body);
 
-        // Horizontal movement
         body.x += body.vx * dt;
         for (const c of colliders) {
           if (aabbOverlap(body, c)) {
-            // If hero hits a crate horizontally, push the crate!
-            if (isHero && crates.includes(c)) {
-              const pushDir = body.vx > 0 ? 1 : -1;
-              c.vx = pushDir * 125;
-            }
+            if (isHero && crates.includes(c)) c.vx = (body.vx > 0 ? 1 : -1) * 125;
             if (body.vx > 0) body.x = c.x - body.w;
             else if (body.vx < 0) body.x = c.x + c.w;
             body.vx = 0;
           }
         }
 
-        // Vertical movement
         body.y += body.vy * dt;
         if (isHero) body.onGround = false;
         for (const c of colliders) {
@@ -842,11 +943,8 @@
               if (isHero) {
                 body.onGround = true;
                 body.coyote = 0.09;
-                // Carry hero with moving platform
-                if (c.prevX !== undefined) {
-                  body.x += (c.x - c.prevX);
-                  body.y += (c.y - c.prevY);
-                }
+                if (c.prevX !== undefined) { body.x += (c.x - c.prevX); body.y += (c.y - c.prevY); }
+                if (c.state === "solid") { c.state = "shaking"; c.timer = 0.65; }
               }
             } else if (body.vy < 0) {
               body.y = c.y + c.h;
@@ -866,14 +964,22 @@
         vibrate(45);
       }
 
+      function isHazardAhead(hero, dir) {
+        const probe = { x: hero.x + dir * 24, y: hero.y + hero.h - 2, w: hero.w, h: 16 };
+        for (const p of pools) {
+          const deadly = p.type === "goo" || (hero.type === "fire" && p.type === "water") || (hero.type === "water" && p.type === "lava");
+          if (deadly && aabbOverlap(probe, p)) return true;
+        }
+        return false;
+      }
+
       function stepPhysics(dt) {
         simTime += dt;
 
         for (let i = particles.length - 1; i >= 0; i--) {
           const p = particles[i];
           p.vy += 380 * dt;
-          p.x += p.vx * dt;
-          p.y += p.vy * dt;
+          p.x += p.vx * dt; p.y += p.vy * dt;
           p.life -= dt;
           if (p.life <= 0) particles.splice(i, 1);
         }
@@ -889,7 +995,7 @@
         stageTime += dt;
         hudTimer.textContent = formatTime(stageTime);
 
-        // 1. Evaluate Buttons & Levers -> link active map
+        // 1. Evaluate Buttons & Levers
         const activeLinks = {};
         for (const b of buttons) {
           const box = { x: b.x, y: b.y - 4, w: b.w, h: b.h + 6 };
@@ -911,31 +1017,84 @@
           if (l.flipped) activeLinks[l.id] = true;
         }
 
-        // 2. Move linked Platforms & Gates
+        // 2. Update Platforms, Fans & Crumblers
         for (const p of platforms) {
-          p.prevX = p.x;
-          p.prevY = p.y;
+          p.prevX = p.x; p.prevY = p.y;
           const active = !!activeLinks[p.link];
           const tx = active ? p.x2 : p.x1;
           const ty = active ? p.y2 : p.y1;
-          const dx = tx - p.x;
-          const dy = ty - p.y;
-          const dist = Math.hypot(dx, dy);
+          const dist = Math.hypot(tx - p.x, ty - p.y);
           if (dist > 0.5) {
             const step = Math.min(dist, (p.speed || 120) * dt);
-            p.x += (dx / dist) * step;
-            p.y += (dy / dist) * step;
+            p.x += ((tx - p.x) / dist) * step;
+            p.y += ((ty - p.y) / dist) * step;
           }
         }
 
-        // 3. Update Crates
+        for (const f of fans) {
+          f.active = f.link ? !!activeLinks[f.link] : true;
+        }
+
+        for (const cr of crumblers) {
+          if (cr.state === "shaking") {
+            cr.timer -= dt;
+            if (cr.timer <= 0) {
+              cr.state = "gone";
+              cr.timer = 2.4;
+              spawnParticles(cr.x + cr.w * 0.5, cr.y + 8, "#8c7a5e", 12);
+              playCrumbleSound();
+            }
+          } else if (cr.state === "gone") {
+            cr.timer -= dt;
+            if (cr.timer <= 0) cr.state = "solid";
+          }
+        }
+
+        // 3. Update Crates + Wind Fan Lift
         for (const c of crates) {
           c.vy = Math.min(620, c.vy + GRAVITY * dt);
+          for (const f of fans) {
+            if (f.active && aabbOverlap(c, { x: f.x, y: f.y - f.h, w: f.w, h: f.h })) {
+              c.vy = Math.max(-210, c.vy - f.power * 0.85 * dt);
+            }
+          }
           moveBodyWithCollisions(c, dt, false);
           c.vx *= 0.72;
         }
 
-        // 4. Update Fireboy & Watergirl inputs + physics
+        // 4. Update Heroes + Solo Assist + Wind Fans
+        let fireLeft = keys.ArrowLeft || (touchState.activeHero === "fire" && touchState.left);
+        let fireRight = keys.ArrowRight || (touchState.activeHero === "fire" && touchState.right);
+        let fireJump = keys.ArrowUp || (touchState.activeHero === "fire" && touchState.jump);
+
+        let waterLeft = keys.KeyA || (touchState.activeHero === "water" && touchState.left);
+        let waterRight = keys.KeyD || (touchState.activeHero === "water" && touchState.right);
+        let waterJump = keys.KeyW || (touchState.activeHero === "water" && touchState.jump);
+
+        if (fireLeft || fireRight || fireJump) lastControlled = "fire";
+        if (waterLeft || waterRight || waterJump) lastControlled = "water";
+
+        if (soloAssist) {
+          const leader = lastControlled === "fire" ? fireboy : watergirl;
+          const follower = lastControlled === "fire" ? watergirl : fireboy;
+          const followerManual = lastControlled === "fire" ? (waterLeft || waterRight || waterJump) : (fireLeft || fireRight || fireJump);
+          if (!followerManual) {
+            const dx = leader.x - follower.x;
+            const dy = leader.y - follower.y;
+            if (Math.abs(dx) > 42) {
+              const dir = dx > 0 ? 1 : -1;
+              if (!isHazardAhead(follower, dir)) {
+                if (follower.type === "water") { waterLeft = dir < 0; waterRight = dir > 0; }
+                else { fireLeft = dir < 0; fireRight = dir > 0; }
+              }
+            }
+            if (dy < -42 && Math.abs(dx) < 120 && follower.onGround) {
+              if (follower.type === "water") waterJump = true;
+              else fireJump = true;
+            }
+          }
+        }
+
         const updateHero = (hero, left, right, jump) => {
           if (hero.leverCooldown > 0) hero.leverCooldown -= dt;
           if (hero.coyote > 0) hero.coyote -= dt;
@@ -952,57 +1111,41 @@
           }
 
           hero.vy = Math.min(650, hero.vy + GRAVITY * dt);
+
+          // Updraft Wind Fan Buoyancy
+          for (const f of fans) {
+            if (f.active && aabbOverlap(hero, { x: f.x, y: f.y - f.h, w: f.w, h: f.h })) {
+              hero.vy = Math.max(-255, hero.vy - f.power * dt);
+            }
+          }
+
           moveBodyWithCollisions(hero, dt, true);
         };
-
-        const fireLeft = keys.ArrowLeft || (touchState.activeHero === "fire" && touchState.left);
-        const fireRight = keys.ArrowRight || (touchState.activeHero === "fire" && touchState.right);
-        const fireJump = keys.ArrowUp || (touchState.activeHero === "fire" && touchState.jump);
-
-        const waterLeft = keys.KeyA || (touchState.activeHero === "water" && touchState.left);
-        const waterRight = keys.KeyD || (touchState.activeHero === "water" && touchState.right);
-        const waterJump = keys.KeyW || (touchState.activeHero === "water" && touchState.jump);
 
         updateHero(fireboy, fireLeft, fireRight, fireJump);
         updateHero(watergirl, waterLeft, waterRight, waterJump);
 
         // 5. Elemental Pool Hazard Checks
         for (const pool of pools) {
-          if (aabbOverlap(fireboy, pool) && (pool.type === "water" || pool.type === "goo")) {
-            killHero(fireboy);
-            return;
-          }
-          if (aabbOverlap(watergirl, pool) && (pool.type === "lava" || pool.type === "goo")) {
-            killHero(watergirl);
-            return;
-          }
+          if (aabbOverlap(fireboy, pool) && (pool.type === "water" || pool.type === "goo")) { killHero(fireboy); return; }
+          if (aabbOverlap(watergirl, pool) && (pool.type === "lava" || pool.type === "goo")) { killHero(watergirl); return; }
         }
 
-        // 6. Elemental Gem Collection
+        // 6. Gems
         for (const g of gems) {
           if (g.collected) continue;
           const gbox = { x: g.x - 14, y: g.y - 14, w: 28, h: 28 };
           if (g.type === "fire" && aabbOverlap(fireboy, gbox)) {
-            g.collected = true;
-            updateGemHud();
-            spawnParticles(g.x, g.y, "#ff5b2e", 14);
-            playGemSound(true);
-            vibrate(14);
+            g.collected = true; updateGemHud(); spawnParticles(g.x, g.y, "#ff5b2e", 14); playGemSound(true); vibrate(14);
           } else if (g.type === "water" && aabbOverlap(watergirl, gbox)) {
-            g.collected = true;
-            updateGemHud();
-            spawnParticles(g.x, g.y, "#2cc8ff", 14);
-            playGemSound(false);
-            vibrate(14);
+            g.collected = true; updateGemHud(); spawnParticles(g.x, g.y, "#2cc8ff", 14); playGemSound(false); vibrate(14);
           }
         }
 
-        // 7. Twin Exit Doors Check
+        // 7. Twin Exit Doors
         const t = TEMPLES[currentIdx];
-        const fDoor = { x: t.fireDoor.x, y: t.fireDoor.y, w: 46, h: 64 };
-        const wDoor = { x: t.waterDoor.x, y: t.waterDoor.y, w: 46, h: 64 };
-        fireboy.atDoor = aabbOverlap(fireboy, fDoor);
-        watergirl.atDoor = aabbOverlap(watergirl, wDoor);
+        fireboy.atDoor = aabbOverlap(fireboy, { x: t.fireDoor.x, y: t.fireDoor.y, w: 46, h: 64 });
+        watergirl.atDoor = aabbOverlap(watergirl, { x: t.waterDoor.x, y: t.waterDoor.y, w: 46, h: 64 });
 
         if (fireboy.atDoor && watergirl.atDoor) {
           doorProgress = Math.min(1, doorProgress + dt * 2.5);
@@ -1012,18 +1155,20 @@
             vibrate(35);
 
             const gotGems = gems.filter((g) => g.collected).length;
+            const rank = computeRank(stageTime, gotGems, gems.length, t.parTime);
             const prev = progress.cleared[t.id];
-            if (!prev || stageTime < prev.bestTime || gotGems > prev.bestGems) {
-              progress.cleared[t.id] = {
-                bestTime: prev ? Math.min(prev.bestTime, stageTime) : stageTime,
-                bestGems: prev ? Math.max(prev.bestGems, gotGems) : gotGems,
-              };
-              saveProgress();
-            }
+            progress.cleared[t.id] = {
+              bestTime: prev ? Math.min(prev.bestTime, stageTime) : stageTime,
+              bestGems: prev ? Math.max(prev.bestGems, gotGems) : gotGems,
+              rank: prev && rankOrder(prev.rank) > rankOrder(rank) ? prev.rank : rank,
+            };
+            saveProgress();
 
-            winEyebrow.textContent = `Temple ${currentIdx + 1} Cleared!`;
-            winTitle.textContent = gotGems === gems.length ? "All Gems Collected!" : "Elemental Harmony!";
-            winSub.textContent = `Time: ${formatTime(stageTime)} · Gems: ${gotGems} / ${gems.length}`;
+            winEyebrow.textContent = `Temple ${currentIdx + 1} · ${t.name} Cleared!`;
+            winTitle.textContent = rank === "A" ? "Master of Elements!" : rank === "B" ? "Swift Harmony!" : "Temple Cleared!";
+            winRank.textContent = rank;
+            winRank.className = `rank-big rank-${rank}`;
+            winSub.textContent = `Time: ${formatTime(stageTime)} (Par ${formatTime(t.parTime)}) · Gems: ${gotGems}/${gems.length}`;
             nextBtn.textContent = currentIdx === TEMPLES.length - 1 ? "Play Again ↻" : "Next Temple →";
             winOverlay.classList.remove("hidden");
           }
@@ -1040,14 +1185,42 @@
         ctx.fillStyle = g;
         ctx.fillRect(0, 0, WORLD_W, WORLD_H);
 
-        // Ancient carved stone brick grid
         ctx.strokeStyle = "rgba(80, 64, 44, 0.25)";
         ctx.lineWidth = 2;
-        for (let y = 0; y < WORLD_H; y += 48) {
-          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(WORLD_W, y); ctx.stroke();
-        }
-        for (let x = 0; x < WORLD_W; x += 80) {
-          ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, WORLD_H); ctx.stroke();
+        for (let y = 0; y < WORLD_H; y += 48) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(WORLD_W, y); ctx.stroke(); }
+        for (let x = 0; x < WORLD_W; x += 80) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, WORLD_H); ctx.stroke(); }
+      }
+
+      function drawFans() {
+        for (const f of fans) {
+          // Rising wind shaft column when active
+          if (f.active) {
+            const wg = ctx.createLinearGradient(0, f.y, 0, f.y - f.h);
+            wg.addColorStop(0, "rgba(180, 245, 255, 0.24)");
+            wg.addColorStop(1, "rgba(180, 245, 255, 0.02)");
+            ctx.fillStyle = wg;
+            ctx.fillRect(f.x, f.y - f.h, f.w, f.h);
+
+            // Animated rising wind streaks
+            ctx.strokeStyle = "rgba(220, 250, 255, 0.55)";
+            ctx.lineWidth = 2.5;
+            ctx.lineCap = "round";
+            for (let i = 0; i < 4; i++) {
+              const sx = f.x + 16 + ((f.w - 32) * i) / 3;
+              const phase = (simTime * 190 + i * 55) % f.h;
+              const sy = f.y - phase;
+              ctx.beginPath();
+              ctx.moveTo(sx, sy);
+              ctx.lineTo(sx, Math.max(f.y - f.h, sy - 24));
+              ctx.stroke();
+            }
+          }
+          // Stone vent grate base
+          ctx.fillStyle = f.active ? (f.color || "#86efac") : "#4a4337";
+          ctx.strokeStyle = "#1c160e";
+          ctx.lineWidth = 2.5;
+          ctx.fillRect(f.x + 4, f.y - 10, f.w - 8, 10);
+          ctx.strokeRect(f.x + 4, f.y - 10, f.w - 8, 10);
         }
       }
 
@@ -1061,12 +1234,38 @@
           ctx.strokeStyle = "#2b2419";
           ctx.lineWidth = 2;
           ctx.strokeRect(s.x, s.y, s.w, s.h);
-
-          // Mossy top trim on walkable ledges
           if (s.y > 0 && s.w >= 64) {
             ctx.fillStyle = "#5c8834";
             ctx.fillRect(s.x + 1, s.y, s.w - 2, 5);
           }
+        }
+      }
+
+      function drawCrumblers() {
+        for (const cr of crumblers) {
+          if (cr.state === "gone") {
+            ctx.save();
+            ctx.strokeStyle = "rgba(232, 188, 92, 0.25)";
+            ctx.setLineDash([6, 6]);
+            ctx.lineWidth = 2;
+            ctx.strokeRect(cr.x, cr.y, cr.w, cr.h);
+            ctx.restore();
+            continue;
+          }
+          const ox = cr.state === "shaking" ? (Math.random() - 0.5) * 5 : 0;
+          ctx.fillStyle = cr.state === "shaking" ? "#a67c52" : "#806e52";
+          ctx.strokeStyle = "#2b2216";
+          ctx.lineWidth = 2;
+          ctx.fillRect(cr.x + ox, cr.y, cr.w, cr.h);
+          ctx.strokeRect(cr.x + ox, cr.y, cr.w, cr.h);
+          // Cracks
+          ctx.beginPath();
+          ctx.moveTo(cr.x + ox + cr.w * 0.3, cr.y);
+          ctx.lineTo(cr.x + ox + cr.w * 0.4, cr.y + cr.h * 0.6);
+          ctx.moveTo(cr.x + ox + cr.w * 0.7, cr.y + cr.h);
+          ctx.lineTo(cr.x + ox + cr.w * 0.62, cr.y + cr.h * 0.35);
+          ctx.strokeStyle = "#2b2216";
+          ctx.stroke();
         }
       }
 
@@ -1076,12 +1275,9 @@
           const top = p.type === "lava" ? "#ffb638" : p.type === "water" ? "#8ce9ff" : "#adff66";
           ctx.fillStyle = base;
           ctx.fillRect(p.x, p.y, p.w, p.h);
-
-          // Animated surface wave
           ctx.fillStyle = top;
           for (let x = p.x + 6; x < p.x + p.w - 6; x += 18) {
-            const wy = p.y + Math.sin(simTime * 5 + x * 0.1) * 2;
-            ctx.fillRect(x, wy, 10, 4);
+            ctx.fillRect(x, p.y + Math.sin(simTime * 5 + x * 0.1) * 2, 10, 4);
           }
         }
       }
@@ -1097,23 +1293,15 @@
           ctx.roundRect(d.x, d.y, 46, 64, [20, 20, 2, 2]);
           ctx.fill();
           ctx.stroke();
-
-          // Glowing inner doorway when hero stands at it
-          const active = isFire ? fireboy.atDoor : watergirl.atDoor;
-          if (active) {
+          if (isFire ? fireboy.atDoor : watergirl.atDoor) {
             ctx.fillStyle = isFire ? "rgba(255, 110, 48, 0.38)" : "rgba(56, 207, 255, 0.38)";
             ctx.fill();
           }
-
-          // Elemental emblem
           ctx.fillStyle = isFire ? "#ff7a33" : "#40d4ff";
           ctx.beginPath();
-          ctx.moveTo(d.x + 23, d.y + 18);
-          ctx.lineTo(d.x + 31, d.y + 34);
-          ctx.lineTo(d.x + 23, d.y + 44);
-          ctx.lineTo(d.x + 15, d.y + 34);
-          ctx.closePath();
-          ctx.fill();
+          ctx.moveTo(d.x + 23, d.y + 18); ctx.lineTo(d.x + 31, d.y + 34);
+          ctx.lineTo(d.x + 23, d.y + 44); ctx.lineTo(d.x + 15, d.y + 34);
+          ctx.closePath(); ctx.fill();
           ctx.restore();
         };
         drawDoor(t.fireDoor, true);
@@ -1121,18 +1309,12 @@
       }
 
       function drawMechanisms() {
-        // Platforms & Gates
         for (const p of platforms) {
           ctx.fillStyle = p.color;
           ctx.strokeStyle = "#1a140d";
           ctx.lineWidth = 2.5;
-          ctx.beginPath();
-          ctx.roundRect(p.x, p.y, p.w, p.h, 5);
-          ctx.fill();
-          ctx.stroke();
+          ctx.beginPath(); ctx.roundRect(p.x, p.y, p.w, p.h, 5); ctx.fill(); ctx.stroke();
         }
-
-        // Floor Pressure Plates
         for (const b of buttons) {
           const h = b.pressed ? 4 : b.h;
           ctx.fillStyle = b.color;
@@ -1141,8 +1323,6 @@
           ctx.lineWidth = 2;
           ctx.strokeRect(b.x, b.y + (b.h - h), b.w, h);
         }
-
-        // Levers
         for (const l of levers) {
           ctx.save();
           ctx.translate(l.x, l.y + 16);
@@ -1156,8 +1336,6 @@
           ctx.beginPath(); ctx.arc(0, -24, 7, 0, Math.PI * 2); ctx.fill();
           ctx.restore();
         }
-
-        // Pushable Crates
         for (const c of crates) {
           ctx.fillStyle = "#8c7451";
           ctx.strokeStyle = "#362a1a";
@@ -1193,54 +1371,34 @@
       function drawHero(h) {
         if (!h.alive) return;
         const isFire = h.type === "fire";
-        const cx = h.x + h.w * 0.5;
-        const cy = h.y + h.h * 0.5;
-
         ctx.save();
-        ctx.translate(cx, cy);
+        ctx.translate(h.x + h.w * 0.5, h.y + h.h * 0.5);
 
-        // Ambient elemental glow
         const glow = ctx.createRadialGradient(0, -4, 4, 0, -4, 30);
         glow.addColorStop(0, isFire ? "rgba(255, 110, 40, 0.35)" : "rgba(56, 207, 255, 0.35)");
         glow.addColorStop(1, "rgba(0,0,0,0)");
         ctx.fillStyle = glow;
         ctx.beginPath(); ctx.arc(0, -4, 30, 0, Math.PI * 2); ctx.fill();
 
-        // Flame hair / Water ponytail
         if (isFire) {
           const flick = Math.sin(simTime * 16) * 2.5;
           ctx.fillStyle = "#ff8524";
-          ctx.beginPath();
-          ctx.moveTo(-9, -12); ctx.quadraticCurveTo(0, -30 + flick, 9, -12);
-          ctx.closePath(); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(-9, -12); ctx.quadraticCurveTo(0, -30 + flick, 9, -12); ctx.closePath(); ctx.fill();
           ctx.fillStyle = "#ffe570";
-          ctx.beginPath();
-          ctx.moveTo(-4, -12); ctx.quadraticCurveTo(0, -22 - flick * 0.5, 4, -12);
-          ctx.closePath(); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(-4, -12); ctx.quadraticCurveTo(0, -22 - flick * 0.5, 4, -12); ctx.closePath(); ctx.fill();
         } else {
           ctx.fillStyle = "#59ddff";
-          ctx.beginPath();
-          ctx.ellipse(-h.facing * 9, -12, 7, 4, -0.4 * h.facing, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.beginPath(); ctx.ellipse(-h.facing * 9, -12, 7, 4, -0.4 * h.facing, 0, Math.PI * 2); ctx.fill();
         }
 
-        // Body
         ctx.fillStyle = isFire ? "#e63b1c" : "#1894f2";
         ctx.strokeStyle = isFire ? "#731305" : "#073b6b";
         ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.roundRect(-8, -2, 16, 17, 6);
-        ctx.fill();
-        ctx.stroke();
+        ctx.beginPath(); ctx.roundRect(-8, -2, 16, 17, 6); ctx.fill(); ctx.stroke();
 
-        // Head
         ctx.fillStyle = isFire ? "#ff5b2e" : "#33c4ff";
-        ctx.beginPath();
-        ctx.arc(0, -9, 10, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
+        ctx.beginPath(); ctx.arc(0, -9, 10, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
 
-        // Expressive eyes facing movement direction
         const ex = h.facing * 2;
         ctx.fillStyle = "#fff8dc";
         ctx.beginPath(); ctx.arc(-3 + ex, -9, 2.6, 0, Math.PI * 2); ctx.fill();
@@ -1260,8 +1418,10 @@
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
         drawTempleBackground();
+        drawFans();
         drawDoors();
         drawSolids();
+        drawCrumblers();
         drawPools();
         drawMechanisms();
         drawGems();
@@ -1277,23 +1437,24 @@
         }
       }
 
-      // Keyboard & Touch Controls
+      function toggleAssist() {
+        soloAssist = !soloAssist;
+        btnAssist.textContent = soloAssist ? "Solo: ON" : "Solo: OFF";
+        btnAssist.classList.toggle("assist-on", soloAssist);
+      }
+
       window.addEventListener("keydown", (e) => {
-        if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space"].includes(e.code)) e.preventDefault();
+        if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space", "Tab"].includes(e.code)) e.preventDefault();
         keys[e.code] = true;
-        if (e.code === "KeyR" && (mode === "playing" || mode === "paused" || mode === "dead")) {
-          loadTemple(currentIdx, true);
-          return;
-        }
+        if (e.code === "Tab") { toggleAssist(); return; }
+        if (e.code === "KeyR" && (mode === "playing" || mode === "paused" || mode === "dead")) { loadTemple(currentIdx, true); return; }
         if (e.code === "KeyP" || e.code === "Escape") {
           if (mode === "playing") { mode = "paused"; pauseOverlay.classList.remove("hidden"); }
           else if (mode === "paused") { mode = "playing"; pauseOverlay.classList.add("hidden"); }
           return;
         }
         if (e.code === "KeyM") { toggleMute(); return; }
-        if ((e.code === "Space" || e.code === "Enter") && mode === "won") {
-          loadTemple((currentIdx + 1) % TEMPLES.length, true);
-        }
+        if ((e.code === "Space" || e.code === "Enter") && mode === "won") loadTemple((currentIdx + 1) % TEMPLES.length, true);
       });
 
       window.addEventListener("keyup", (e) => { keys[e.code] = false; });
@@ -1323,13 +1484,11 @@
         btnMute.textContent = muted ? "🔇" : "🔊";
       }
 
+      btnAssist.addEventListener("click", toggleAssist);
       btnRestart.addEventListener("click", () => loadTemple(currentIdx, true));
       btnMenu.addEventListener("click", () => {
-        mode = "menu";
-        pauseOverlay.classList.add("hidden");
-        winOverlay.classList.add("hidden");
-        renderTempleMenu();
-        menuOverlay.classList.remove("hidden");
+        mode = "menu"; pauseOverlay.classList.add("hidden"); winOverlay.classList.add("hidden");
+        renderTempleMenu(); menuOverlay.classList.remove("hidden");
       });
       btnMute.addEventListener("click", toggleMute);
       btnPause.addEventListener("click", () => {

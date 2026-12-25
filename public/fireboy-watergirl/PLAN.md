@@ -11,8 +11,8 @@ High-fidelity HTML5 Canvas recreation of **Fireboy and Watergirl (The Forest Tem
 - [x] Original 640×420 illustrated SVG cover (`public/assets/covers/fireboy-watergirl.svg`) and catalog registration in `public/assets/dgames-home.js`
 
 ## Day 2 — Temples 5–8, Updraft Wind Fans, Crumbling Bridges, A/B/C Rank Grading & Polish
-- [ ] **Updraft Wind Fans**: Vertical air vents toggled by levers/buttons that lift Fireboy & Watergirl smoothly up tall temple shafts with animated wind particles
-- [ ] **Crumbling Temple Bridges**: Mossy stone slabs that shake and collapse briefly after being stepped on, then reform
-- [ ] **4 New Temples (Stages 5–8)**: *5: Wind Shafts*, *6: Crumbling Steps*, *7: Twin Elevators*, *8: Grand Forest Sanctum* (8 total stages)
-- [ ] **Rank Grading System (`A` / `B` / `C`)** based on completion speed + collecting all elemental gems, displayed in Temple Select & Victory card
-- [ ] **Solo Assist Toggle** (optional auto-follow partner mode for effortless 1-hand play) + headless Node smoke test across Day 2 temples
+- [x] **Updraft Wind Fans**: Vertical air vents (permanent or lever/button-toggled) that lift Fireboy & Watergirl smoothly up tall temple shafts with animated wind-streak particles
+- [x] **Crumbling Temple Bridges**: Cracked mossy stone slabs that shake and collapse briefly after being stepped on, then reform
+- [x] **4 New Temples (Stages 5–8)**: *5: Wind Shafts*, *6: Crumbling Steps*, *7: Twin Elevators*, *8: Grand Forest Sanctum* (8 total stages)
+- [x] **Rank Grading System (`A` / `B` / `C`)** based on par speed + collecting all elemental gems, persisted in `localStorage` and shown in Temple Select & Victory card
+- [x] **Solo Assist Toggle** (`Tab` or HUD button) for effortless 1-hand play + headless Node smoke test across Day 2 temples
