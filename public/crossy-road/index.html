@@ -1,0 +1,1054 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Crossy Road — D'Games</title>
+  <link rel="stylesheet" href="/assets/dgames-ui.css" />
+  <style>
+    :root {
+      --cr-dark: #152236;
+      --cr-panel: rgba(21, 34, 54, 0.84);
+      --cr-gold: #ffd447;
+      --cr-green: #7ce04b;
+      --cr-text: #ffffff;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #87dcff;
+      color: var(--cr-text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    .game-wrap {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      touch-action: none;
+    }
+
+    canvas#gameCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: pointer;
+    }
+
+    .hud-top {
+      position: absolute;
+      top: 12px;
+      left: 14px;
+      right: 14px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .score-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .score-big {
+      font-size: 46px;
+      font-weight: 900;
+      line-height: 1;
+      color: #ffffff;
+      text-shadow: 0 4px 0 rgba(16, 30, 48, 0.65), 0 8px 18px rgba(0, 0, 0, 0.35);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .score-best {
+      font-size: 13px;
+      font-weight: 800;
+      color: #fff6cf;
+      text-shadow: 0 2px 0 rgba(16, 30, 48, 0.7);
+    }
+
+    .hud-right {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      pointer-events: auto;
+    }
+
+    .coin-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: var(--cr-panel);
+      border: 1.5px solid rgba(255, 212, 71, 0.5);
+      color: var(--cr-gold);
+      font-size: 14px;
+      font-weight: 900;
+      backdrop-filter: blur(6px);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hud-btn {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: var(--cr-panel);
+      color: #ffffff;
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      font-size: 15px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+    }
+
+    .hud-btn:hover { background: rgba(33, 52, 82, 0.94); }
+
+    .overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      background: rgba(15, 28, 46, 0.56);
+      backdrop-filter: blur(6px);
+      z-index: 20;
+    }
+
+    .overlay.hidden { display: none; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 380px;
+      background: linear-gradient(180deg, #1d314f 0%, #122036 100%);
+      border: 2px solid rgba(130, 224, 83, 0.45);
+      border-radius: 22px;
+      padding: 24px 20px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(124, 224, 75, 0.16);
+      border: 1px solid rgba(124, 224, 75, 0.5);
+      color: #a6f77b;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.9px;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .modal-card h1,
+    .modal-card h2 {
+      margin: 0 0 8px;
+      font-size: 30px;
+      font-weight: 900;
+      letter-spacing: -0.5px;
+    }
+
+    .modal-sub {
+      margin: 0 0 16px;
+      font-size: 13.5px;
+      line-height: 1.45;
+      color: rgba(235, 245, 255, 0.84);
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 12px 0 18px;
+    }
+
+    .stat-box {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 12px;
+      padding: 9px 6px;
+    }
+
+    .stat-val { font-size: 18px; font-weight: 900; color: var(--cr-gold); font-variant-numeric: tabular-nums; }
+    .stat-lbl { font-size: 10px; font-weight: 700; opacity: 0.72; text-transform: uppercase; margin-top: 2px; }
+
+    .primary-btn {
+      appearance: none;
+      border: none;
+      border-radius: 14px;
+      padding: 13px 26px;
+      font-size: 16px;
+      font-weight: 900;
+      color: #102a05;
+      background: linear-gradient(180deg, #9af263 0%, #5cc425 100%);
+      box-shadow: 0 5px 0 #347a0e, 0 12px 24px rgba(0, 0, 0, 0.35);
+      cursor: pointer;
+    }
+
+    .primary-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #347a0e; }
+
+    .controls-note {
+      margin-top: 13px;
+      font-size: 11.5px;
+      opacity: 0.75;
+    }
+  </style>
+</head>
+<body data-game="crossy-road">
+  <div class="game-wrap">
+    <canvas id="gameCanvas" aria-label="Crossy Road endless voxel hopper"></canvas>
+
+    <div class="hud-top">
+      <div class="score-stack">
+        <div class="score-big" id="hudScore">0</div>
+        <div class="score-best" id="hudBest">TOP 0</div>
+      </div>
+      <div class="hud-right">
+        <div class="coin-pill" id="hudCoins">🪙 0</div>
+        <button class="hud-btn" id="btnMute" title="Mute (M)" aria-label="Toggle sound">🔊</button>
+        <button class="hud-btn" id="btnPause" title="Pause (P)" aria-label="Pause">⏸</button>
+      </div>
+    </div>
+
+    <!-- Start Overlay -->
+    <div class="overlay" id="menuOverlay">
+      <div class="modal-card">
+        <div class="badge">2.5D Voxel Endless Hopper</div>
+        <h1>Crossy Road</h1>
+        <p class="modal-sub">Hop across busy highways, ride drifting river logs, dodge high-speed trains, and collect gold coins!</p>
+        <div class="stats-row">
+          <div class="stat-box"><div class="stat-val" id="menuBest">0</div><div class="stat-lbl">Best</div></div>
+          <div class="stat-box"><div class="stat-val" id="menuCoins">0</div><div class="stat-lbl">Coins</div></div>
+          <div class="stat-box"><div class="stat-val" id="menuRuns">0</div><div class="stat-lbl">Runs</div></div>
+        </div>
+        <button class="primary-btn" id="playBtn">Tap or Press Space</button>
+        <div class="controls-note">Arrows / WASD / Space to Hop · Mobile Tap forward &amp; Swipe to dodge</div>
+      </div>
+    </div>
+
+    <!-- Pause Overlay -->
+    <div class="overlay hidden" id="pauseOverlay">
+      <div class="modal-card">
+        <div class="badge">Paused</div>
+        <h2>Traffic Frozen</h2>
+        <p class="modal-sub">Catch your breath—cars, logs, and trains are paused.</p>
+        <button class="primary-btn" id="resumeBtn">Resume</button>
+      </div>
+    </div>
+
+    <!-- Game Over Overlay -->
+    <div class="overlay hidden" id="overOverlay">
+      <div class="modal-card">
+        <div class="badge" id="overBadge">Run Over</div>
+        <h2 id="overTitle">Squashed!</h2>
+        <p class="modal-sub" id="overSub">Watch both ways before crossing!</p>
+        <div class="stats-row">
+          <div class="stat-box"><div class="stat-val" id="overScore">0</div><div class="stat-lbl">Score</div></div>
+          <div class="stat-box"><div class="stat-val" id="overBest">0</div><div class="stat-lbl">Best</div></div>
+          <div class="stat-box"><div class="stat-val" id="overCoins">+0</div><div class="stat-lbl">Coins</div></div>
+        </div>
+        <button class="primary-btn" id="retryBtn">Hop Again</button>
+        <div class="controls-note">Press Space or Enter to restart instantly</div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/haptics.js" defer></script>
+  <script>
+    (() => {
+      "use strict";
+
+      const FIXED_DT = 1 / 60;
+      const MIN_COL = -4;
+      const MAX_COL = 4;
+      const WORLD_MIN_COL = -7;
+      const WORLD_MAX_COL = 7;
+      const HOP_DURATION = 0.115;
+      const STORAGE_KEY = "dgames_crossy_road_v1";
+
+      // DOM refs
+      const canvas = document.getElementById("gameCanvas");
+      const ctx = canvas.getContext("2d");
+      const hudScore = document.getElementById("hudScore");
+      const hudBest = document.getElementById("hudBest");
+      const hudCoins = document.getElementById("hudCoins");
+      const menuOverlay = document.getElementById("menuOverlay");
+      const pauseOverlay = document.getElementById("pauseOverlay");
+      const overOverlay = document.getElementById("overOverlay");
+      const menuBest = document.getElementById("menuBest");
+      const menuCoins = document.getElementById("menuCoins");
+      const menuRuns = document.getElementById("menuRuns");
+      const overBadge = document.getElementById("overBadge");
+      const overTitle = document.getElementById("overTitle");
+      const overSub = document.getElementById("overSub");
+      const overScore = document.getElementById("overScore");
+      const overBest = document.getElementById("overBest");
+      const overCoins = document.getElementById("overCoins");
+      const playBtn = document.getElementById("playBtn");
+      const resumeBtn = document.getElementById("resumeBtn");
+      const retryBtn = document.getElementById("retryBtn");
+      const btnMute = document.getElementById("btnMute");
+      const btnPause = document.getElementById("btnPause");
+
+      // Saved stats
+      let stats = { best: 0, coins: 0, runs: 0 };
+      try {
+        const s = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+        if (s && typeof s === "object") {
+          stats.best = Number(s.best) || 0;
+          stats.coins = Number(s.coins) || 0;
+          stats.runs = Number(s.runs) || 0;
+        }
+      } catch (_) {}
+
+      function saveStats() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(stats)); } catch (_) {}
+      }
+
+      // Procedural Web Audio
+      let audioCtx = null;
+      let muted = false;
+
+      function ensureAudio() {
+        if (muted) return null;
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+        return audioCtx;
+      }
+
+      function playTone(type, f1, f2, dur, vol = 0.14, delay = 0) {
+        const ac = ensureAudio();
+        if (!ac) return;
+        const now = ac.currentTime + delay;
+        const osc = ac.createOscillator();
+        const gain = ac.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(f1, now);
+        if (f2 !== f1) osc.frequency.exponentialRampToValueAtTime(Math.max(40, f2), now + dur);
+        gain.gain.setValueAtTime(vol, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        osc.connect(gain);
+        gain.connect(ac.destination);
+        osc.start(now);
+        osc.stop(now + dur + 0.02);
+      }
+
+      const playHopSound = () => playTone("triangle", 320, 560, 0.075, 0.13);
+      const playCoinSound = () => { playTone("sine", 880, 1175, 0.09, 0.15); playTone("sine", 1318, 1568, 0.12, 0.12, 0.05); };
+      const playSplashSound = () => playTone("sawtooth", 240, 90, 0.24, 0.14);
+      const playSquishSound = () => { playTone("square", 200, 65, 0.22, 0.16); playTone("sawtooth", 140, 50, 0.25, 0.12, 0.04); };
+      const playTrainBell = () => playTone("sine", 988, 988, 0.11, 0.11);
+      const playTrainPass = () => playTone("sawtooth", 140, 95, 0.35, 0.12);
+
+      function vibrate(ms) {
+        if (window.DGamesHaptics && typeof window.DGamesHaptics.tap === "function") window.DGamesHaptics.tap();
+        else if (navigator.vibrate) { try { navigator.vibrate(ms); } catch (_) {} }
+      }
+
+      // Game State
+      let mode = "menu"; // "menu" | "playing" | "paused" | "dead"
+      let lanes = new Map();
+      let maxGeneratedRow = -6;
+      let score = 0;
+      let runCoins = 0;
+      let camX = 0;
+      let camY = 0;
+      let simTime = 0;
+      let shakeTime = 0;
+      let particles = [];
+      let hopBuffer = null;
+
+      let player = {
+        x: 0, y: 0, z: 0,
+        startX: 0, startY: 0, targetX: 0, targetY: 0,
+        hopping: false, hopT: 0,
+        facing: 0, // 0=fwd, 1=right, 2=back, 3=left
+        squashed: false, splashed: false,
+      };
+
+      const CAR_COLORS = [
+        { top: "#ff5c6a", left: "#e63946", right: "#a81d29" },
+        { top: "#ffe159", left: "#f5b800", right: "#b88400" },
+        { top: "#63b3ff", left: "#2b82e6", right: "#1856a3" },
+        { top: "#c084fc", left: "#9333ea", right: "#6b21a8" },
+        { top: "#fb923c", left: "#ea580c", right: "#9a3412" },
+      ];
+
+      function createLane(row) {
+        let type = "grass";
+        if (row <= 1) {
+          type = "grass";
+        } else {
+          const prev = lanes.get(row - 1);
+          const r = Math.random();
+          if (r < 0.36) type = "road";
+          else if (r < 0.62) type = "river";
+          else if (r < 0.72) type = "rail";
+          else type = "grass";
+          // Avoid 4 consecutive rivers so gameplay stays snappy
+          if (type === "river" && prev && prev.type === "river" && lanes.get(row - 2)?.type === "river") {
+            type = "grass";
+          }
+        }
+
+        const lane = {
+          row, type,
+          dir: Math.random() < 0.5 ? 1 : -1,
+          speed: 0,
+          obstacles: new Set(), // solid trees/rocks on grass
+          lilies: new Set(),    // stationary lily pads on river
+          items: [],            // moving cars / logs
+          coin: null,           // optional { col, collected }
+          trainTimer: 2.2 + Math.random() * 3.5,
+          trainWarn: 0,
+          trainX: 99,
+          trainActive: false,
+        };
+
+        if (type === "grass") {
+          // Dense forest side borders
+          for (let c = WORLD_MIN_COL; c < MIN_COL; c++) lane.obstacles.add(c);
+          for (let c = MAX_COL + 1; c <= WORLD_MAX_COL; c++) lane.obstacles.add(c);
+          if (row > 0) {
+            let blocked = 0;
+            for (let c = MIN_COL; c <= MAX_COL; c++) {
+              if (row === 1 && Math.abs(c) <= 1) continue;
+              if (Math.random() < 0.24 && blocked < 5) {
+                lane.obstacles.add(c);
+                blocked++;
+              }
+            }
+          }
+        } else if (type === "road") {
+          const difficulty = Math.min(1.6, 1 + row * 0.008);
+          lane.speed = (1.6 + Math.random() * 1.9) * difficulty * lane.dir;
+          const isTruckLane = Math.random() < 0.28;
+          const len = isTruckLane ? 2.2 : 1.15;
+          const spacing = isTruckLane ? 5.8 : 4.2;
+          const colSpec = CAR_COLORS[Math.floor(Math.random() * CAR_COLORS.length)];
+          for (let x = -8; x < 9; x += spacing + Math.random() * 1.8) {
+            lane.items.push({ x, len, isTruck: isTruckLane, colors: colSpec });
+          }
+        } else if (type === "river") {
+          const prev = lanes.get(row - 1);
+          if (prev && prev.type === "river") lane.dir = -prev.dir;
+          const isLilyRow = Math.random() < 0.25 && (!prev || prev.type !== "river");
+          if (isLilyRow) {
+            // Stationary lily pads (guaranteed 3–4 pads)
+            const cols = [-3, -1, 0, 2, 4].filter(() => Math.random() < 0.72);
+            if (cols.length < 3) cols.push(-2, 0, 2);
+            cols.forEach((c) => lane.lilies.add(c));
+          } else {
+            const difficulty = Math.min(1.5, 1 + row * 0.006);
+            lane.speed = (1.25 + Math.random() * 1.15) * difficulty * lane.dir;
+            const len = 2.2 + Math.floor(Math.random() * 2) * 0.8;
+            const spacing = len + 2.4 + Math.random() * 1.4;
+            for (let x = -9; x < 9; x += spacing) {
+              lane.items.push({ x, len });
+            }
+          }
+        } else if (type === "rail") {
+          lane.speed = 24 * lane.dir;
+        }
+
+        // Occasional collectible gold coin on safe spots
+        if (row > 1 && Math.random() < 0.28) {
+          const c = MIN_COL + Math.floor(Math.random() * (MAX_COL - MIN_COL + 1));
+          if (!lane.obstacles.has(c) && (type !== "river" || lane.lilies.has(c))) {
+            lane.coin = { col: c, collected: false };
+          }
+        }
+
+        lanes.set(row, lane);
+      }
+
+      function ensureLanesAround(centerRow) {
+        while (maxGeneratedRow < centerRow + 18) {
+          maxGeneratedRow++;
+          createLane(maxGeneratedRow);
+        }
+        for (const r of lanes.keys()) {
+          if (r < centerRow - 10) lanes.delete(r);
+        }
+      }
+
+      function spawnParticles(wx, wy, wz, color, count = 14) {
+        for (let i = 0; i < count; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const spd = 1.5 + Math.random() * 3.5;
+          particles.push({
+            x: wx, y: wy, z: wz + 0.3,
+            vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, vz: 2.5 + Math.random() * 3.5,
+            size: 5 + Math.random() * 5, color, life: 0.5 + Math.random() * 0.35, maxLife: 0.85,
+          });
+        }
+      }
+
+      function updateHud() {
+        hudScore.textContent = String(score);
+        hudBest.textContent = `TOP ${Math.max(stats.best, score)}`;
+        hudCoins.textContent = `🪙 ${stats.coins}`;
+        menuBest.textContent = String(stats.best);
+        menuCoins.textContent = String(stats.coins);
+        menuRuns.textContent = String(stats.runs);
+      }
+
+      function resetWorld(startPlaying = true) {
+        lanes.clear();
+        maxGeneratedRow = -7;
+        for (let r = -6; r <= 18; r++) {
+          maxGeneratedRow = r;
+          createLane(r);
+        }
+
+        score = 0;
+        runCoins = 0;
+        camX = 0;
+        camY = 0;
+        shakeTime = 0;
+        particles = [];
+        hopBuffer = null;
+        player = {
+          x: 0, y: 0, z: 0,
+          startX: 0, startY: 0, targetX: 0, targetY: 0,
+          hopping: false, hopT: 0, facing: 0,
+          squashed: false, splashed: false,
+        };
+
+        updateHud();
+        menuOverlay.classList.add("hidden");
+        pauseOverlay.classList.add("hidden");
+        overOverlay.classList.add("hidden");
+        mode = startPlaying ? "playing" : "menu";
+        if (!startPlaying) menuOverlay.classList.remove("hidden");
+      }
+
+      function killPlayer(reason) {
+        if (mode !== "playing") return;
+        mode = "dead";
+        shakeTime = 0.32;
+
+        if (reason === "water") {
+          player.splashed = true;
+          spawnParticles(player.x, player.y, 0.1, "#7ce8ff", 20);
+          playSplashSound();
+        } else {
+          player.squashed = true;
+          spawnParticles(player.x, player.y, 0.2, "#ffffff", 16);
+          spawnParticles(player.x, player.y, 0.2, "#ff3b47", 8);
+          playSquishSound();
+        }
+        vibrate(45);
+
+        stats.runs++;
+        if (score > stats.best) stats.best = score;
+        saveStats();
+        updateHud();
+
+        overBadge.textContent = score >= stats.best && score > 0 ? "★ New High Score!" : "Run Over";
+        overTitle.textContent =
+          reason === "water" ? "Splash!" :
+          reason === "train" ? "Express Train!" :
+          reason === "eagle" ? "Caught by Eagle!" : "Squashed!";
+        overSub.textContent =
+          reason === "water" ? "Stay on drifting logs and lily pads when crossing rivers." :
+          reason === "train" ? "Watch for the flashing red rail signal before hopping!" :
+          reason === "eagle" ? "Keep hopping forward—don't linger too far behind!" :
+          "Time your hops cleanly between highway traffic.";
+        overScore.textContent = String(score);
+        overBest.textContent = String(stats.best);
+        overCoins.textContent = `+${runCoins}`;
+
+        setTimeout(() => {
+          if (mode === "dead") overOverlay.classList.remove("hidden");
+        }, 420);
+      }
+
+      function requestHop(dx, dy) {
+        if (mode !== "playing") return;
+        if (player.hopping) {
+          hopBuffer = { dx, dy };
+          return;
+        }
+        const nx = Math.round(player.x) + dx;
+        const ny = Math.round(player.y) + dy;
+
+        if (dy > 0) player.facing = 0;
+        else if (dx > 0) player.facing = 1;
+        else if (dy < 0) player.facing = 2;
+        else if (dx < 0) player.facing = 3;
+
+        if (nx < MIN_COL || nx > MAX_COL || ny < camY - 3.5) return;
+
+        const targetLane = lanes.get(ny);
+        if (targetLane && targetLane.obstacles.has(nx)) return;
+
+        player.startX = player.x;
+        player.startY = player.y;
+        player.targetX = nx;
+        player.targetY = ny;
+        player.hopping = true;
+        player.hopT = 0;
+        playHopSound();
+        vibrate(8);
+      }
+
+      function stepPhysics(dt) {
+        simTime += dt;
+        if (shakeTime > 0) shakeTime = Math.max(0, shakeTime - dt);
+
+        // Update particles
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.vz -= 12 * dt;
+          p.x += p.vx * dt; p.y += p.vy * dt; p.z = Math.max(0, p.z + p.vz * dt);
+          p.life -= dt;
+          if (p.life <= 0) particles.splice(i, 1);
+        }
+
+        // Update all lanes (cars, logs, trains) even behind menu for lively world
+        for (const lane of lanes.values()) {
+          if (lane.type === "road" || (lane.type === "river" && lane.items.length > 0)) {
+            for (const it of lane.items) {
+              it.x += lane.speed * dt;
+              if (lane.speed > 0 && it.x > 11) it.x = -11 - it.len;
+              if (lane.speed < 0 && it.x + it.len < -11) it.x = 11;
+            }
+          } else if (lane.type === "rail") {
+            if (lane.trainActive) {
+              lane.trainX += lane.speed * dt;
+              if (Math.abs(lane.trainX) > 22) {
+                lane.trainActive = false;
+                lane.trainTimer = 3.0 + Math.random() * 3.5;
+              }
+            } else if (lane.trainWarn > 0) {
+              lane.trainWarn -= dt;
+              if (lane.trainWarn <= 0) {
+                lane.trainActive = true;
+                lane.trainX = lane.dir > 0 ? -16 : 16;
+                if (mode === "playing" && Math.abs(lane.row - player.y) < 7) playTrainPass();
+              }
+            } else {
+              lane.trainTimer -= dt;
+              if (lane.trainTimer <= 0) {
+                lane.trainWarn = 0.85;
+                if (mode === "playing" && Math.abs(lane.row - player.y) < 7) playTrainBell();
+              }
+            }
+          }
+        }
+
+        if (mode !== "playing") return;
+
+        // Player hop arc
+        if (player.hopping) {
+          player.hopT += dt / HOP_DURATION;
+          if (player.hopT >= 1) {
+            player.x = player.targetX;
+            player.y = player.targetY;
+            player.z = 0;
+            player.hopping = false;
+            player.hopT = 0;
+
+            if (player.y > score) {
+              score = Math.floor(player.y);
+              ensureLanesAround(score);
+              updateHud();
+            }
+
+            // Collect coin on landing
+            const curLane = lanes.get(Math.round(player.y));
+            if (curLane && curLane.coin && !curLane.coin.collected && Math.abs(player.x - curLane.coin.col) < 0.6) {
+              curLane.coin.collected = true;
+              runCoins++;
+              stats.coins++;
+              saveStats();
+              updateHud();
+              spawnParticles(player.x, player.y, 0.4, "#ffd447", 12);
+              playCoinSound();
+              vibrate(14);
+            }
+
+            if (hopBuffer) {
+              const next = hopBuffer;
+              hopBuffer = null;
+              requestHop(next.dx, next.dy);
+            }
+          } else {
+            const t = player.hopT;
+            player.x = player.startX + (player.targetX - player.startX) * t;
+            player.y = player.startY + (player.targetY - player.startY) * t;
+            player.z = Math.sin(t * Math.PI) * 0.72;
+          }
+        }
+
+        // Lane hazard checks when grounded
+        const row = Math.round(player.y);
+        const lane = lanes.get(row);
+        if (lane) {
+          if (lane.type === "road" && !player.hopping) {
+            for (const car of lane.items) {
+              if (player.x > car.x - 0.35 && player.x < car.x + car.len + 0.35) {
+                killPlayer("car");
+                return;
+              }
+            }
+          } else if (lane.type === "rail" && lane.trainActive) {
+            if (Math.abs(player.x - lane.trainX) < 4.5) {
+              killPlayer("train");
+              return;
+            }
+          } else if (lane.type === "river" && !player.hopping) {
+            if (lane.lilies.size > 0) {
+              if (!lane.lilies.has(Math.round(player.x))) {
+                killPlayer("water");
+                return;
+              }
+            } else {
+              let onLog = false;
+              for (const log of lane.items) {
+                if (player.x >= log.x - 0.35 && player.x <= log.x + log.len + 0.35) {
+                  onLog = true;
+                  player.x += lane.speed * dt;
+                  break;
+                }
+              }
+              if (!onLog || player.x < MIN_COL - 0.6 || player.x > MAX_COL + 0.6) {
+                killPlayer("water");
+                return;
+              }
+            }
+          }
+        }
+
+        // Camera smooth follow + gentle auto-scroll forward
+        const autoScroll = 0.55 + Math.min(0.65, score * 0.004);
+        camY = Math.max(camY + autoScroll * dt, player.y - 1.2);
+        camX += (player.x * 0.45 - camX) * 0.08;
+
+        // Back-edge Eagle catch
+        if (player.y < camY - 3.6) {
+          killPlayer("eagle");
+        }
+      }
+
+      // 2.5D Isometric Voxel Projection
+      let viewW = 800, viewH = 600, scaleUnit = 1;
+
+      function project(wx, wy, wz = 0) {
+        const dx = wx - camX;
+        const dy = wy - camY;
+        const sx = viewW * 0.5 + (dx * 54 + dy * 17) * scaleUnit;
+        const sy = viewH * 0.68 + (dx * 9 - dy * 42 - wz * 42) * scaleUnit;
+        return { x: sx, y: sy };
+      }
+
+      function drawPoly(pts, fill, stroke = null) {
+        ctx.beginPath();
+        ctx.moveTo(pts[0].x, pts[0].y);
+        for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+        ctx.closePath();
+        ctx.fillStyle = fill;
+        ctx.fill();
+        if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1; ctx.stroke(); }
+      }
+
+      function drawVoxelBox(wx, wy, wz, sx, sy, sz, topCol, leftCol, rightCol) {
+        const x0 = wx - sx * 0.5, x1 = wx + sx * 0.5;
+        const y0 = wy - sy * 0.5, y1 = wy + sy * 0.5;
+        const z0 = wz, z1 = wz + sz;
+
+        const p001 = project(x0, y0, z1);
+        const p101 = project(x1, y0, z1);
+        const p111 = project(x1, y1, z1);
+        const p011 = project(x0, y1, z1);
+        const p000 = project(x0, y0, z0);
+        const p100 = project(x1, y0, z0);
+        const p110 = project(x1, y1, z0);
+
+        // Front face (y = y0)
+        drawPoly([p001, p101, p100, p000], leftCol);
+        // Right face (x = x1)
+        drawPoly([p101, p111, p110, p100], rightCol);
+        // Top face (z = z1)
+        drawPoly([p001, p101, p111, p011], topCol);
+      }
+
+      function drawLaneStrip(lane) {
+        const r = lane.row;
+        const y0 = r - 0.5, y1 = r + 0.5;
+        const x0 = WORLD_MIN_COL - 3, x1 = WORLD_MAX_COL + 3;
+        const elev = lane.type === "river" ? -0.18 : 0;
+
+        let topCol = r % 2 === 0 ? "#82e053" : "#76d448";
+        if (lane.type === "road") topCol = r % 2 === 0 ? "#4a5464" : "#424c5c";
+        else if (lane.type === "river") topCol = "#2cc2f5";
+        else if (lane.type === "rail") topCol = "#5c534a";
+
+        drawPoly([project(x0, y0, elev), project(x1, y0, elev), project(x1, y1, elev), project(x0, y1, elev)], topCol);
+
+        // Road dashed markings
+        if (lane.type === "road") {
+          ctx.strokeStyle = "rgba(255,255,255,0.45)";
+          ctx.lineWidth = 2.5 * scaleUnit;
+          for (let c = MIN_COL - 1; c <= MAX_COL + 1; c += 1.4) {
+            const a = project(c, r, 0.01);
+            const b = project(c + 0.65, r, 0.01);
+            ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+          }
+        } else if (lane.type === "rail") {
+          // Iron rails + wooden ties
+          for (let c = WORLD_MIN_COL; c <= WORLD_MAX_COL; c += 0.7) {
+            drawVoxelBox(c, r, 0, 0.22, 0.86, 0.06, "#78512f", "#593a1f", "#452c16");
+          }
+          const r1a = project(x0, r - 0.25, 0.07), r1b = project(x1, r - 0.25, 0.07);
+          const r2a = project(x0, r + 0.25, 0.07), r2b = project(x1, r + 0.25, 0.07);
+          ctx.strokeStyle = "#cbd5e1";
+          ctx.lineWidth = 3 * scaleUnit;
+          ctx.beginPath(); ctx.moveTo(r1a.x, r1a.y); ctx.lineTo(r1b.x, r1b.y); ctx.moveTo(r2a.x, r2a.y); ctx.lineTo(r2b.x, r2b.y); ctx.stroke();
+
+          // Flashing red warning beacon
+          const beaconOn = lane.trainWarn > 0 && Math.floor(simTime * 14) % 2 === 0;
+          drawVoxelBox(MIN_COL - 0.7, r, 0, 0.25, 0.25, 0.9, "#334155", "#1e293b", "#0f172a");
+          drawVoxelBox(MIN_COL - 0.7, r, 0.9, 0.36, 0.36, 0.32,
+            beaconOn ? "#ff4d5a" : "#475569", beaconOn ? "#e11d48" : "#334155", beaconOn ? "#9f1239" : "#1e293b");
+        }
+      }
+
+      function drawTree(col, row) {
+        drawVoxelBox(col, row, 0, 0.36, 0.36, 0.45, "#8c572b", "#6e421e", "#523015");
+        const h = (Math.abs(col * 7 + row * 13) % 2 === 0) ? 0.95 : 1.3;
+        drawVoxelBox(col, row, 0.45, 0.82, 0.82, h, "#63db3d", "#3ea825", "#2b7a18");
+      }
+
+      function drawCar(car, row) {
+        const cx = car.x + car.len * 0.5;
+        const c = car.colors;
+        drawVoxelBox(cx, row, 0.14, car.len, 0.72, 0.42, c.top, c.left, c.right);
+        if (car.isTruck) {
+          drawVoxelBox(cx - car.len * 0.16, row, 0.56, car.len * 0.62, 0.68, 0.58, "#f8fafc", "#cbd5e1", "#94a3b8");
+        } else {
+          drawVoxelBox(cx, row, 0.56, car.len * 0.56, 0.62, 0.34, "#ffffff", "#e2e8f0", "#cbd5e1");
+        }
+      }
+
+      function drawTrain(trainX, row) {
+        drawVoxelBox(trainX, row, 0.12, 8.6, 0.84, 1.05, "#ff5c6a", "#dc2626", "#991b1b");
+        drawVoxelBox(trainX, row, 1.17, 8.4, 0.76, 0.18, "#f8fafc", "#cbd5e1", "#94a3b8");
+      }
+
+      function drawChicken() {
+        if (player.splashed) return;
+        const x = player.x, y = player.y, z = player.z;
+        // Shadow
+        const sh = project(x, y, 0.02);
+        ctx.fillStyle = "rgba(16, 30, 48, 0.28)";
+        ctx.beginPath();
+        ctx.ellipse(sh.x, sh.y, 18 * scaleUnit, 8 * scaleUnit, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        const squashZ = player.squashed ? 0.12 : (player.hopping ? 1.12 : 1.0);
+        const bodyH = 0.56 * squashZ;
+        // Legs
+        if (!player.squashed) {
+          drawVoxelBox(x - 0.14, y, z, 0.12, 0.12, 0.18, "#ff9500", "#e67300", "#b85a00");
+          drawVoxelBox(x + 0.14, y, z, 0.12, 0.12, 0.18, "#ff9500", "#e67300", "#b85a00");
+        }
+        // Body
+        drawVoxelBox(x, y, z + (player.squashed ? 0 : 0.18), 0.58, 0.56, bodyH, "#ffffff", "#eaf0f7", "#cbd7e6");
+        if (!player.squashed) {
+          // Red Comb
+          drawVoxelBox(x, y, z + 0.18 + bodyH, 0.18, 0.28, 0.22, "#ff4d5a", "#e11d48", "#9f1239");
+          // Orange Beak facing direction
+          const bx = player.facing === 1 ? 0.34 : player.facing === 3 ? -0.34 : 0;
+          const by = player.facing === 0 ? 0.32 : player.facing === 2 ? -0.32 : 0;
+          drawVoxelBox(x + bx, y + by, z + 0.44, 0.2, 0.2, 0.14, "#ffb703", "#f59e0b", "#b45309");
+        }
+      }
+
+      function render() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        viewW = canvas.clientWidth || window.innerWidth;
+        viewH = canvas.clientHeight || window.innerHeight;
+        scaleUnit = Math.max(0.62, Math.min(1.15, viewW / 680));
+        const tw = Math.round(viewW * dpr), th = Math.round(viewH * dpr);
+        if (canvas.width !== tw || canvas.height !== th) { canvas.width = tw; canvas.height = th; }
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        ctx.fillStyle = "#87dcff";
+        ctx.fillRect(0, 0, viewW, viewH);
+
+        ctx.save();
+        if (shakeTime > 0) {
+          ctx.translate((Math.random() - 0.5) * shakeTime * 26, (Math.random() - 0.5) * shakeTime * 26);
+        }
+
+        const minRow = Math.floor(camY) - 6;
+        const maxRow = Math.floor(camY) + 15;
+        const playerRow = Math.round(player.y);
+
+        // Pass 1: Draw all lane ground strips far-to-near
+        for (let r = maxRow; r >= minRow; r--) {
+          const lane = lanes.get(r);
+          if (lane) drawLaneStrip(lane);
+        }
+
+        // Pass 2: Draw 3D voxel objects far-to-near (painter's order)
+        for (let r = maxRow; r >= minRow; r--) {
+          const lane = lanes.get(r);
+          if (!lane) continue;
+
+          if (lane.type === "river") {
+            for (const c of lane.lilies) {
+              drawVoxelBox(c, r, -0.14, 0.8, 0.78, 0.14, "#6be046", "#3da328", "#2b7a18");
+            }
+            for (const log of lane.items) {
+              drawVoxelBox(log.x + log.len * 0.5, r, -0.14, log.len, 0.74, 0.24, "#c28044", "#9c6230", "#73461f");
+            }
+          }
+
+          if (lane.coin && !lane.coin.collected) {
+            const bob = 0.25 + Math.sin(simTime * 5 + r) * 0.1;
+            drawVoxelBox(lane.coin.col, r, bob, 0.34, 0.18, 0.38, "#fff29c", "#ffd447", "#cc8e00");
+          }
+
+          if (lane.type === "grass") {
+            for (let c = WORLD_MIN_COL; c <= WORLD_MAX_COL; c++) {
+              if (lane.obstacles.has(c)) drawTree(c, r);
+            }
+          }
+
+          if (lane.type === "road") {
+            const sorted = [...lane.items].sort((a, b) => a.x - b.x);
+            for (const car of sorted) drawCar(car, r);
+          }
+
+          if (lane.type === "rail" && lane.trainActive) {
+            drawTrain(lane.trainX, r);
+          }
+
+          if (r === playerRow) drawChicken();
+        }
+
+        // Particles
+        for (const p of particles) {
+          const pt = project(p.x, p.y, p.z);
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(pt.x - p.size * 0.5, pt.y - p.size * 0.5, p.size, p.size);
+          ctx.restore();
+        }
+
+        ctx.restore();
+      }
+
+      // Keyboard & Touch Input
+      window.addEventListener("keydown", (e) => {
+        if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space"].includes(e.code)) e.preventDefault();
+        if (e.code === "KeyP" || e.code === "Escape") {
+          if (mode === "playing") { mode = "paused"; pauseOverlay.classList.remove("hidden"); }
+          else if (mode === "paused") { mode = "playing"; pauseOverlay.classList.add("hidden"); }
+          return;
+        }
+        if (e.code === "KeyM") { toggleMute(); return; }
+        if ((e.code === "Space" || e.code === "Enter") && (mode === "menu" || mode === "dead")) {
+          ensureAudio(); resetWorld(true); return;
+        }
+        if (mode !== "playing") return;
+        ensureAudio();
+        if (e.code === "ArrowUp" || e.code === "KeyW" || e.code === "Space") requestHop(0, 1);
+        else if (e.code === "ArrowDown" || e.code === "KeyS") requestHop(0, -1);
+        else if (e.code === "ArrowLeft" || e.code === "KeyA") requestHop(-1, 0);
+        else if (e.code === "ArrowRight" || e.code === "KeyD") requestHop(1, 0);
+      });
+
+      let touchStart = null;
+      canvas.addEventListener("pointerdown", (e) => {
+        ensureAudio();
+        if (mode === "menu") { resetWorld(true); return; }
+        if (mode !== "playing") return;
+        touchStart = { x: e.clientX, y: e.clientY };
+      });
+      canvas.addEventListener("pointerup", (e) => {
+        if (!touchStart || mode !== "playing") return;
+        const dx = e.clientX - touchStart.x;
+        const dy = e.clientY - touchStart.y;
+        touchStart = null;
+        if (Math.hypot(dx, dy) < 26) {
+          requestHop(0, 1); // Tap = hop forward
+        } else if (Math.abs(dx) > Math.abs(dy)) {
+          requestHop(dx > 0 ? 1 : -1, 0);
+        } else {
+          requestHop(0, dy < 0 ? 1 : -1);
+        }
+      });
+
+      function toggleMute() {
+        muted = !muted;
+        btnMute.textContent = muted ? "🔇" : "🔊";
+      }
+
+      playBtn.addEventListener("click", () => { ensureAudio(); resetWorld(true); });
+      retryBtn.addEventListener("click", () => { ensureAudio(); resetWorld(true); });
+      resumeBtn.addEventListener("click", () => { mode = "playing"; pauseOverlay.classList.add("hidden"); });
+      btnMute.addEventListener("click", toggleMute);
+      btnPause.addEventListener("click", () => {
+        if (mode === "playing") { mode = "paused"; pauseOverlay.classList.remove("hidden"); }
+        else if (mode === "paused") { mode = "playing"; pauseOverlay.classList.add("hidden"); }
+      });
+
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden && mode === "playing") {
+          mode = "paused";
+          pauseOverlay.classList.remove("hidden");
+        }
+      });
+
+      let lastTime = performance.now();
+      let accumulator = 0;
+
+      function loop(now) {
+        const rawDt = Math.min((now - lastTime) / 1000, 0.05);
+        lastTime = now;
+        if (mode !== "paused") {
+          accumulator += rawDt;
+          while (accumulator >= FIXED_DT) {
+            stepPhysics(FIXED_DT);
+            accumulator -= FIXED_DT;
+          }
+        }
+        render();
+        requestAnimationFrame(loop);
+      }
+
+      resetWorld(false);
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>

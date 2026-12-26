@@ -213,6 +213,17 @@
       time: "2–6 min",
     },
     {
+      id: "crossy-road",
+      title: "Crossy Road",
+      category: "arcade",
+      genre: "Hopper",
+      tag: "Endless",
+      description: "Hop endlessly across busy voxel highways, drifting river logs, and speeding bullet trains.",
+      img: "/assets/covers/crossy-road.svg",
+      url: "/crossy-road/",
+      time: "1–5 min"
+    },
+    {
       id: "circuit-stitch",
       title: "Circuit Stitch",
       category: "puzzle",

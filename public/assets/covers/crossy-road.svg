@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" width="640" height="420">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#87dcff"/>
+      <stop offset="100%" stop-color="#ccefff"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="6" stdDeviation="5" flood-color="#102030" flood-opacity="0.28"/>
+    </filter>
+  </defs>
+
+  <rect width="640" height="420" fill="url(#sky)"/>
+
+  <!-- Tilted Isometric Lane Strips -->
+  <g transform="skewX(-18) translate(60,0)">
+    <!-- Far Grass -->
+    <rect x="-80" y="20" width="760" height="72" fill="#78d64b"/>
+    <rect x="-80" y="92" width="760" height="10" fill="#55a832"/>
+    <!-- River -->
+    <rect x="-80" y="102" width="760" height="68" fill="#2cc2f5"/>
+    <rect x="-80" y="170" width="760" height="10" fill="#1895c7"/>
+    <!-- Wooden Log on River -->
+    <g filter="url(#shadow)">
+      <rect x="190" y="116" width="150" height="36" rx="6" fill="#9c6230"/>
+      <rect x="190" y="116" width="150" height="16" rx="4" fill="#c28044"/>
+    </g>
+    <!-- Highway Road -->
+    <rect x="-80" y="180" width="760" height="118" fill="#475161"/>
+    <line x1="-80" y1="238" x2="680" y2="238" stroke="#dbe5f2" stroke-width="5" stroke-dasharray="26 22"/>
+    <!-- Near Grass -->
+    <rect x="-80" y="298" width="760" height="130" fill="#82e053"/>
+  </g>
+
+  <!-- Voxel Tree (top-left) -->
+  <g transform="translate(115,62)" filter="url(#shadow)">
+    <rect x="-12" y="22" width="24" height="30" fill="#7c4d25"/>
+    <rect x="-32" y="-26" width="64" height="52" rx="4" fill="#3da328"/>
+    <polygon points="-32,-26 32,-26 42,-36 -22,-36" fill="#6be046"/>
+    <polygon points="32,-26 42,-36 42,16 32,26" fill="#29751a"/>
+  </g>
+
+  <!-- Voxel Red Sports Car on Highway -->
+  <g transform="translate(445,212)" filter="url(#shadow)">
+    <!-- Body -->
+    <rect x="-56" y="-12" width="112" height="36" rx="4" fill="#e63946"/>
+    <polygon points="-56,-12 56,-12 68,-24 -44,-24" fill="#ff5c6a"/>
+    <polygon points="56,-12 68,-24 68,12 56,24" fill="#a81d29"/>
+    <!-- Cabin -->
+    <rect x="-26" y="-34" width="52" height="22" rx="3" fill="#ffd6dc"/>
+    <polygon points="-26,-34 26,-34 36,-44 -16,-44" fill="#ffffff"/>
+    <!-- Wheels -->
+    <rect x="-42" y="18" width="20" height="14" rx="3" fill="#1e242e"/>
+    <rect x="22" y="18" width="20" height="14" rx="3" fill="#1e242e"/>
+  </g>
+
+  <!-- Voxel Yellow Taxi on Highway -->
+  <g transform="translate(175,260)" filter="url(#shadow)">
+    <rect x="-48" y="-10" width="96" height="32" rx="4" fill="#f5b800"/>
+    <polygon points="-48,-10 48,-10 58,-20 -38,-20" fill="#ffe159"/>
+    <rect x="-20" y="-28" width="42" height="18" rx="3" fill="#fff5cc"/>
+    <rect x="-36" y="16" width="18" height="12" rx="3" fill="#1e242e"/>
+    <rect x="18" y="16" width="18" height="12" rx="3" fill="#1e242e"/>
+  </g>
+
+  <!-- Iconic Voxel Chicken (center-foreground, mid-hop!) -->
+  <g transform="translate(310,322)" filter="url(#shadow)">
+    <!-- Ground shadow -->
+    <ellipse cx="4" cy="40" rx="26" ry="10" fill="#1e3d10" opacity="0.32"/>
+    <!-- Orange Legs -->
+    <rect x="-12" y="14" width="8" height="18" fill="#ff8c1a"/>
+    <rect x="6" y="14" width="8" height="18" fill="#ff8c1a"/>
+    <!-- White Voxel Body -->
+    <rect x="-22" y="-24" width="44" height="40" rx="4" fill="#f2f6fa"/>
+    <polygon points="-22,-24 22,-24 32,-34 -12,-34" fill="#ffffff"/>
+    <polygon points="22,-24 32,-34 32,6 22,16" fill="#cdd9e5"/>
+    <!-- Red Comb on top -->
+    <rect x="-6" y="-44" width="14" height="14" rx="2" fill="#ff3b47"/>
+    <!-- Orange Beak -->
+    <rect x="14" y="-14" width="14" height="10" rx="2" fill="#ff9500"/>
+    <!-- Red Wattle -->
+    <rect x="14" y="-4" width="8" height="8" rx="2" fill="#ff3b47"/>
+    <!-- Eye -->
+    <rect x="6" y="-18" width="6" height="6" fill="#18202c"/>
+  </g>
+
+  <!-- Spinning Gold Coin -->
+  <g transform="translate(398,136)" filter="url(#shadow)">
+    <rect x="-12" y="-16" width="24" height="32" rx="6" fill="#ffd447" stroke="#b57600" stroke-width="3"/>
+    <text x="0" y="6" text-anchor="middle" font-family="system-ui, sans-serif" font-size="16" font-weight="900" fill="#995f00">C</text>
+  </g>
+
+  <!-- Title Pill -->
+  <g transform="translate(22,22)">
+    <rect width="176" height="38" rx="19" fill="#152236" fill-opacity="0.88" stroke="#82e053" stroke-width="2"/>
+    <text x="88" y="24" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="15" font-weight="900" letter-spacing="0.7" fill="#ffffff">CROSSY ROAD</text>
+  </g>
+</svg>
