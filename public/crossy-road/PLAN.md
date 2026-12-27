@@ -10,7 +10,7 @@ High-fidelity HTML5 Canvas 2.5D voxel recreation of **Crossy Road** for D'Games 
 - [x] Original 640×420 illustrated SVG cover (`public/assets/covers/crossy-road.svg`) and catalog registration in `public/assets/dgames-home.js`
 
 ## Day 2 — 8 Unlockable Voxel Characters, Prize Machine Gacha & Biome Shifts
-- [ ] **8 Unlockable Voxel Characters**: Classic Chicken, Mallard Duck, Shiba Dog, Frog, Penguin, Robot, Wizard, and Golden Dragon (distinct voxel silhouettes, colors & hop voices)
-- [ ] **Prize Machine (100-Coin Gacha Unlock)** + Score milestone unlocks persisted in `localStorage`
-- [ ] **Dynamic Biome Shifts** every 35 rows (Sunny Meadow → Sunset Desert → Winter Snow → Midnight Neon) with smooth palette transitions
-- [ ] Character Select drawer UI + headless Node smoke test covering character switching, biomes & coin gacha
+- [x] **8 Unlockable Voxel Characters**: Classic Chicken, Mallard Duck, Shiba Dog, Frog, Penguin, Robot, Wizard, and Golden Dragon (distinct voxel silhouettes, colors & hop voices)
+- [x] **Prize Machine (100-Coin Gacha Unlock)** + Score milestone unlocks persisted in `localStorage`
+- [x] **Dynamic Biome Shifts** every 35 rows (Sunny Meadow → Sunset Desert → Winter Snow → Midnight Neon) with smooth palette transitions and ambient weather particles
+- [x] Character Select drawer UI + headless Node smoke test covering character switching, biomes & coin gacha

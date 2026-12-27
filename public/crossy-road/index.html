@@ -8,7 +8,7 @@
   <style>
     :root {
       --cr-dark: #152236;
-      --cr-panel: rgba(21, 34, 54, 0.84);
+      --cr-panel: rgba(21, 34, 54, 0.86);
       --cr-gold: #ffd447;
       --cr-green: #7ce04b;
       --cr-text: #ffffff;
@@ -62,7 +62,7 @@
     .score-stack {
       display: flex;
       flex-direction: column;
-      gap: 2px;
+      gap: 3px;
     }
 
     .score-big {
@@ -79,6 +79,23 @@
       font-weight: 800;
       color: #fff6cf;
       text-shadow: 0 2px 0 rgba(16, 30, 48, 0.7);
+    }
+
+    .biome-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      width: fit-content;
+      margin-top: 2px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(16, 30, 48, 0.62);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      color: #e8f5ff;
+      backdrop-filter: blur(4px);
     }
 
     .hud-right {
@@ -122,14 +139,40 @@
 
     .hud-btn:hover { background: rgba(33, 52, 82, 0.94); }
 
+    .toast-banner {
+      position: absolute;
+      top: 66px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: rgba(18, 32, 54, 0.92);
+      border: 1.5px solid rgba(255, 212, 71, 0.72);
+      color: #ffe885;
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: 0.2px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.4);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      z-index: 15;
+      white-space: nowrap;
+    }
+
+    .toast-banner.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
     .overlay {
       position: absolute;
       inset: 0;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 18px;
-      background: rgba(15, 28, 46, 0.56);
+      padding: 16px;
+      background: rgba(15, 28, 46, 0.58);
       backdrop-filter: blur(6px);
       z-index: 20;
     }
@@ -138,13 +181,19 @@
 
     .modal-card {
       width: 100%;
-      max-width: 380px;
+      max-width: 400px;
+      max-height: 92vh;
+      overflow-y: auto;
       background: linear-gradient(180deg, #1d314f 0%, #122036 100%);
       border: 2px solid rgba(130, 224, 83, 0.45);
       border-radius: 22px;
-      padding: 24px 20px;
+      padding: 22px 18px;
       text-align: center;
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    .modal-card.wide {
+      max-width: 460px;
     }
 
     .badge {
@@ -164,13 +213,13 @@
     .modal-card h1,
     .modal-card h2 {
       margin: 0 0 8px;
-      font-size: 30px;
+      font-size: 28px;
       font-weight: 900;
       letter-spacing: -0.5px;
     }
 
     .modal-sub {
-      margin: 0 0 16px;
+      margin: 0 0 14px;
       font-size: 13.5px;
       line-height: 1.45;
       color: rgba(235, 245, 255, 0.84);
@@ -180,7 +229,7 @@
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 8px;
-      margin: 12px 0 18px;
+      margin: 12px 0 16px;
     }
 
     .stat-box {
@@ -193,12 +242,20 @@
     .stat-val { font-size: 18px; font-weight: 900; color: var(--cr-gold); font-variant-numeric: tabular-nums; }
     .stat-lbl { font-size: 10px; font-weight: 700; opacity: 0.72; text-transform: uppercase; margin-top: 2px; }
 
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      align-items: center;
+    }
+
     .primary-btn {
       appearance: none;
       border: none;
       border-radius: 14px;
-      padding: 13px 26px;
-      font-size: 16px;
+      padding: 13px 24px;
+      font-size: 15.5px;
       font-weight: 900;
       color: #102a05;
       background: linear-gradient(180deg, #9af263 0%, #5cc425 100%);
@@ -208,8 +265,113 @@
 
     .primary-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #347a0e; }
 
+    .secondary-btn {
+      appearance: none;
+      border: 1.5px solid rgba(255, 212, 71, 0.55);
+      border-radius: 14px;
+      padding: 12px 18px;
+      font-size: 14px;
+      font-weight: 800;
+      color: #ffe885;
+      background: rgba(255, 212, 71, 0.12);
+      cursor: pointer;
+    }
+
+    .secondary-btn:hover { background: rgba(255, 212, 71, 0.22); }
+    .secondary-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .gacha-btn {
+      appearance: none;
+      border: none;
+      border-radius: 14px;
+      padding: 12px 20px;
+      font-size: 14.5px;
+      font-weight: 900;
+      color: #362000;
+      background: linear-gradient(180deg, #ffe26a 0%, #f5b400 100%);
+      box-shadow: 0 4px 0 #9e6d00, 0 10px 20px rgba(0, 0, 0, 0.32);
+      cursor: pointer;
+      width: 100%;
+    }
+
+    .gacha-btn:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 2px 0 #9e6d00; }
+    .gacha-btn:disabled { opacity: 0.48; cursor: not-allowed; box-shadow: none; }
+
+    .char-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin: 12px 0 16px;
+    }
+
+    @media (max-width: 440px) {
+      .char-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .char-tile {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 10px 6px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1.5px solid rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+    }
+
+    .char-tile:hover:not(.locked) {
+      transform: translateY(-2px);
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .char-tile.selected {
+      border-color: #82e053;
+      background: rgba(130, 224, 83, 0.18);
+      box-shadow: 0 0 0 2px rgba(130, 224, 83, 0.25);
+    }
+
+    .char-tile.locked {
+      opacity: 0.52;
+      cursor: default;
+    }
+
+    .char-swatch {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 19px;
+      box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.25);
+    }
+
+    .char-name {
+      font-size: 11.5px;
+      font-weight: 800;
+      line-height: 1.15;
+    }
+
+    .char-hint {
+      font-size: 9.5px;
+      font-weight: 700;
+      opacity: 0.72;
+    }
+
+    .gacha-result {
+      min-height: 22px;
+      margin: 8px 0 12px;
+      font-size: 13px;
+      font-weight: 800;
+      color: #a6f77b;
+    }
+
     .controls-note {
-      margin-top: 13px;
+      margin-top: 12px;
       font-size: 11.5px;
       opacity: 0.75;
     }
@@ -223,27 +385,34 @@
       <div class="score-stack">
         <div class="score-big" id="hudScore">0</div>
         <div class="score-best" id="hudBest">TOP 0</div>
+        <div class="biome-pill" id="hudBiome">🌿 Sunny Meadow</div>
       </div>
       <div class="hud-right">
         <div class="coin-pill" id="hudCoins">🪙 0</div>
+        <button class="hud-btn" id="btnChars" title="Characters &amp; Prize Machine (C)" aria-label="Characters">🐥</button>
         <button class="hud-btn" id="btnMute" title="Mute (M)" aria-label="Toggle sound">🔊</button>
         <button class="hud-btn" id="btnPause" title="Pause (P)" aria-label="Pause">⏸</button>
       </div>
     </div>
+
+    <div class="toast-banner" id="toastBanner" aria-live="polite"></div>
 
     <!-- Start Overlay -->
     <div class="overlay" id="menuOverlay">
       <div class="modal-card">
         <div class="badge">2.5D Voxel Endless Hopper</div>
         <h1>Crossy Road</h1>
-        <p class="modal-sub">Hop across busy highways, ride drifting river logs, dodge high-speed trains, and collect gold coins!</p>
+        <p class="modal-sub">Hop across highways, river logs &amp; bullet trains across 4 shifting biomes. Unlock 8 voxel characters via high scores or the 100-coin Prize Machine!</p>
         <div class="stats-row">
           <div class="stat-box"><div class="stat-val" id="menuBest">0</div><div class="stat-lbl">Best</div></div>
           <div class="stat-box"><div class="stat-val" id="menuCoins">0</div><div class="stat-lbl">Coins</div></div>
-          <div class="stat-box"><div class="stat-val" id="menuRuns">0</div><div class="stat-lbl">Runs</div></div>
+          <div class="stat-box"><div class="stat-val" id="menuChars">1/8</div><div class="stat-lbl">Roster</div></div>
         </div>
-        <button class="primary-btn" id="playBtn">Tap or Press Space</button>
-        <div class="controls-note">Arrows / WASD / Space to Hop · Mobile Tap forward &amp; Swipe to dodge</div>
+        <div class="btn-row">
+          <button class="primary-btn" id="playBtn">Tap or Press Space</button>
+          <button class="secondary-btn" id="menuCharsBtn">🐥 Characters</button>
+        </div>
+        <div class="controls-note">Arrows / WASD / Space to Hop · C for Characters · Mobile Tap &amp; Swipe</div>
       </div>
     </div>
 
@@ -253,7 +422,10 @@
         <div class="badge">Paused</div>
         <h2>Traffic Frozen</h2>
         <p class="modal-sub">Catch your breath—cars, logs, and trains are paused.</p>
-        <button class="primary-btn" id="resumeBtn">Resume</button>
+        <div class="btn-row">
+          <button class="primary-btn" id="resumeBtn">Resume</button>
+          <button class="secondary-btn" id="pauseCharsBtn">🐥 Characters</button>
+        </div>
       </div>
     </div>
 
@@ -268,8 +440,26 @@
           <div class="stat-box"><div class="stat-val" id="overBest">0</div><div class="stat-lbl">Best</div></div>
           <div class="stat-box"><div class="stat-val" id="overCoins">+0</div><div class="stat-lbl">Coins</div></div>
         </div>
-        <button class="primary-btn" id="retryBtn">Hop Again</button>
+        <div class="btn-row">
+          <button class="primary-btn" id="retryBtn">Hop Again</button>
+          <button class="secondary-btn" id="overCharsBtn">🐥 Roster / Prize</button>
+        </div>
         <div class="controls-note">Press Space or Enter to restart instantly</div>
+      </div>
+    </div>
+
+    <!-- Character Select & Prize Machine Overlay -->
+    <div class="overlay hidden" id="charOverlay">
+      <div class="modal-card wide">
+        <div class="badge" id="charProgressBadge">Voxel Roster · 1 / 8 Unlocked</div>
+        <h2>Characters &amp; Prize Machine</h2>
+        <p class="modal-sub">Pick an unlocked hopper or spin the Prize Machine for 100 coins to win a new character!</p>
+        <div class="char-grid" id="charGrid"></div>
+        <div class="gacha-result" id="gachaResult"></div>
+        <div class="btn-row" style="flex-direction: column; gap: 10px;">
+          <button class="gacha-btn" id="prizeBtn">🎰 Spin Prize Machine (100 🪙)</button>
+          <button class="primary-btn" id="closeCharBtn" style="width: 100%;">Back to Road</button>
+        </div>
       </div>
     </div>
   </div>
@@ -285,7 +475,90 @@
       const WORLD_MIN_COL = -7;
       const WORLD_MAX_COL = 7;
       const HOP_DURATION = 0.115;
+      const PRIZE_COST = 100;
+      const BIOME_ROWS = 35;
       const STORAGE_KEY = "dgames_crossy_road_v1";
+
+      // 8 Distinct Unlockable Voxel Characters
+      const CHARACTERS = [
+        {
+          id: "chicken", name: "Chicken", emoji: "🐥", unlockScore: 0, swatch: "#ffffff",
+          voice: { type: "triangle", f1: 320, f2: 560, dur: 0.075 },
+          palette: { body: ["#ffffff", "#eaf0f7", "#cbd7e6"], legs: ["#ff9500", "#e67300", "#b85a00"], crest: ["#ff4d5a", "#e11d48", "#9f1239"], beak: ["#ffb703", "#f59e0b", "#b45309"] },
+        },
+        {
+          id: "mallard", name: "Mallard", emoji: "🦆", unlockScore: 15, swatch: "#10b981",
+          voice: { type: "sine", f1: 260, f2: 410, dur: 0.085 },
+          palette: { body: ["#8b5a2b", "#6e441f", "#523215"], head: ["#10b981", "#059669", "#047857"], legs: ["#f97316", "#ea580c", "#c2410c"], beak: ["#facc15", "#eab308", "#a16207"] },
+        },
+        {
+          id: "shiba", name: "Shiba", emoji: "🐕", unlockScore: 35, swatch: "#f59e0b",
+          voice: { type: "triangle", f1: 360, f2: 640, dur: 0.07 },
+          palette: { body: ["#f5a623", "#d9820b", "#a85f00"], belly: ["#fff7e6", "#f3e3c3", "#d9c49c"], ears: ["#d97706", "#b45309", "#78350f"], nose: ["#1e293b", "#0f172a", "#020617"] },
+        },
+        {
+          id: "frog", name: "Frog", emoji: "🐸", unlockScore: 55, swatch: "#65d936",
+          voice: { type: "sawtooth", f1: 180, f2: 340, dur: 0.09 },
+          palette: { body: ["#74e843", "#4bc423", "#318f12"], belly: ["#d9f99d", "#bef264", "#84cc16"], eye: ["#ffffff", "#e2e8f0", "#cbd5e1"], pupil: ["#0f172a", "#020617", "#000000"] },
+        },
+        {
+          id: "penguin", name: "Penguin", emoji: "🐧", unlockScore: 75, swatch: "#334155",
+          voice: { type: "sine", f1: 440, f2: 760, dur: 0.07 },
+          palette: { body: ["#334155", "#1e293b", "#0f172a"], belly: ["#ffffff", "#e2e8f0", "#cbd5e1"], beak: ["#fb923c", "#ea580c", "#9a3412"] },
+        },
+        {
+          id: "robot", name: "Robot", emoji: "🤖", unlockScore: 100, swatch: "#94a3b8",
+          voice: { type: "square", f1: 480, f2: 880, dur: 0.065 },
+          palette: { body: ["#cbd5e1", "#94a3b8", "#64748b"], visor: ["#38bdf8", "#0ea5e9", "#0369a1"], tip: ["#ff4d5a", "#e11d48", "#9f1239"] },
+        },
+        {
+          id: "wizard", name: "Wizard", emoji: "🧙", unlockScore: 130, swatch: "#6366f1",
+          voice: { type: "sine", f1: 520, f2: 1040, dur: 0.095 },
+          palette: { body: ["#6366f1", "#4f46e5", "#3730a3"], beard: ["#f8fafc", "#e2e8f0", "#cbd5e1"], hat: ["#4338ca", "#312e81", "#1e1b4b"], band: ["#ffd447", "#eab308", "#a16207"] },
+        },
+        {
+          id: "dragon", name: "Gold Dragon", emoji: "🐉", unlockScore: 175, swatch: "#ffd447",
+          voice: { type: "triangle", f1: 240, f2: 520, dur: 0.09 },
+          palette: { body: ["#ffe066", "#f5b800", "#b88400"], wing: ["#ff5c6a", "#e11d48", "#9f1239"], horn: ["#fffbeb", "#fef3c7", "#d97706"] },
+        },
+      ];
+
+      // 4 Dynamic Biomes cycling every 35 rows
+      const BIOMES = [
+        {
+          id: "meadow", label: "🌿 Sunny Meadow", sky: "#87dcff",
+          grass: ["#82e053", "#76d448"], road: ["#4a5464", "#424c5c"], river: "#2cc2f5", rail: "#5c534a",
+          trunk: ["#8c572b", "#6e421e", "#523015"], foliage: ["#63db3d", "#3ea825", "#2b7a18"],
+          lily: ["#6be046", "#3da328", "#2b7a18"], log: ["#c28044", "#9c6230", "#73461f"],
+          roadStripe: "rgba(255,255,255,0.45)", treeStyle: "oak", weather: "none",
+        },
+        {
+          id: "desert", label: "🌵 Sunset Desert", sky: "#ffb07c",
+          grass: ["#f2c97d", "#e6ba6c"], road: ["#6b5344", "#5c4639"], river: "#26c6da", rail: "#785842",
+          trunk: ["#52b788", "#40916c", "#2d6a4f"], foliage: ["#74c69d", "#52b788", "#2d6a4f"],
+          lily: ["#52b788", "#2d6a4f", "#1b4332"], log: ["#b07d4f", "#8c5f38", "#664324"],
+          roadStripe: "rgba(255,235,175,0.5)", treeStyle: "cactus", weather: "dust",
+        },
+        {
+          id: "winter", label: "❄️ Winter Snow", sky: "#bfe4ff",
+          grass: ["#eef7ff", "#dfeeff"], road: ["#526075", "#465366"], river: "#38bdf8", rail: "#64748b",
+          trunk: ["#7c5230", "#5e3d23", "#422a17"], foliage: ["#e0f2fe", "#7dd3fc", "#38bdf8"],
+          lily: ["#bae6fd", "#7dd3fc", "#38bdf8"], log: ["#9a6b43", "#7a5232", "#593b23"],
+          roadStripe: "rgba(224,242,254,0.55)", treeStyle: "pine", weather: "snow",
+        },
+        {
+          id: "neon", label: "✨ Midnight Neon", sky: "#121836",
+          grass: ["#222f5e", "#1a254d"], road: ["#1e1b2e", "#171424"], river: "#0284c7", rail: "#2e294e",
+          trunk: ["#4c1d95", "#3b0764", "#2e1065"], foliage: ["#22d3ee", "#06b6d4", "#a855f7"],
+          lily: ["#34d399", "#10b981", "#059669"], log: ["#c084fc", "#9333ea", "#6b21a8"],
+          roadStripe: "rgba(56,189,248,0.65)", treeStyle: "crystal", weather: "firefly",
+        },
+      ];
+
+      function getBiomeForRow(row) {
+        const idx = Math.floor(Math.max(0, row) / BIOME_ROWS) % BIOMES.length;
+        return BIOMES[idx];
+      }
 
       // DOM refs
       const canvas = document.getElementById("gameCanvas");
@@ -293,12 +566,15 @@
       const hudScore = document.getElementById("hudScore");
       const hudBest = document.getElementById("hudBest");
       const hudCoins = document.getElementById("hudCoins");
+      const hudBiome = document.getElementById("hudBiome");
+      const toastBanner = document.getElementById("toastBanner");
       const menuOverlay = document.getElementById("menuOverlay");
       const pauseOverlay = document.getElementById("pauseOverlay");
       const overOverlay = document.getElementById("overOverlay");
+      const charOverlay = document.getElementById("charOverlay");
       const menuBest = document.getElementById("menuBest");
       const menuCoins = document.getElementById("menuCoins");
-      const menuRuns = document.getElementById("menuRuns");
+      const menuChars = document.getElementById("menuChars");
       const overBadge = document.getElementById("overBadge");
       const overTitle = document.getElementById("overTitle");
       const overSub = document.getElementById("overSub");
@@ -310,20 +586,49 @@
       const retryBtn = document.getElementById("retryBtn");
       const btnMute = document.getElementById("btnMute");
       const btnPause = document.getElementById("btnPause");
+      const btnChars = document.getElementById("btnChars");
+      const menuCharsBtn = document.getElementById("menuCharsBtn");
+      const pauseCharsBtn = document.getElementById("pauseCharsBtn");
+      const overCharsBtn = document.getElementById("overCharsBtn");
+      const charGrid = document.getElementById("charGrid");
+      const charProgressBadge = document.getElementById("charProgressBadge");
+      const gachaResult = document.getElementById("gachaResult");
+      const prizeBtn = document.getElementById("prizeBtn");
+      const closeCharBtn = document.getElementById("closeCharBtn");
 
-      // Saved stats
-      let stats = { best: 0, coins: 0, runs: 0 };
+      // Saved stats & roster persistence
+      let stats = { best: 0, coins: 0, runs: 0, unlocked: ["chicken"], selectedChar: "chicken" };
       try {
         const s = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
         if (s && typeof s === "object") {
           stats.best = Number(s.best) || 0;
           stats.coins = Number(s.coins) || 0;
           stats.runs = Number(s.runs) || 0;
+          if (Array.isArray(s.unlocked) && s.unlocked.length > 0) {
+            const validIds = new Set(CHARACTERS.map((c) => c.id));
+            stats.unlocked = Array.from(new Set(["chicken", ...s.unlocked.filter((id) => validIds.has(id))]));
+          }
+          if (typeof s.selectedChar === "string" && stats.unlocked.includes(s.selectedChar)) {
+            stats.selectedChar = s.selectedChar;
+          }
         }
       } catch (_) {}
 
       function saveStats() {
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(stats)); } catch (_) {}
+      }
+
+      function getActiveChar() {
+        return CHARACTERS.find((c) => c.id === stats.selectedChar) || CHARACTERS[0];
+      }
+
+      // Toast notification
+      let toastTimer = null;
+      function showToast(msg) {
+        toastBanner.textContent = msg;
+        toastBanner.classList.add("show");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => { toastBanner.classList.remove("show"); }, 2200);
       }
 
       // Procedural Web Audio
@@ -357,8 +662,16 @@
         osc.stop(now + dur + 0.02);
       }
 
-      const playHopSound = () => playTone("triangle", 320, 560, 0.075, 0.13);
+      const playHopSound = () => {
+        const v = getActiveChar().voice;
+        playTone(v.type, v.f1, v.f2, v.dur, 0.13);
+      };
       const playCoinSound = () => { playTone("sine", 880, 1175, 0.09, 0.15); playTone("sine", 1318, 1568, 0.12, 0.12, 0.05); };
+      const playUnlockSound = () => {
+        playTone("triangle", 523, 659, 0.11, 0.16, 0);
+        playTone("triangle", 659, 784, 0.11, 0.16, 0.09);
+        playTone("sine", 784, 1046, 0.22, 0.18, 0.18);
+      };
       const playSplashSound = () => playTone("sawtooth", 240, 90, 0.24, 0.14);
       const playSquishSound = () => { playTone("square", 200, 65, 0.22, 0.16); playTone("sawtooth", 140, 50, 0.25, 0.12, 0.04); };
       const playTrainBell = () => playTone("sine", 988, 988, 0.11, 0.11);
@@ -371,15 +684,18 @@
 
       // Game State
       let mode = "menu"; // "menu" | "playing" | "paused" | "dead"
+      let charReturnMode = "menu";
       let lanes = new Map();
       let maxGeneratedRow = -6;
       let score = 0;
       let runCoins = 0;
+      let currentBiomeId = "meadow";
       let camX = 0;
       let camY = 0;
       let simTime = 0;
       let shakeTime = 0;
       let particles = [];
+      let weatherMotes = [];
       let hopBuffer = null;
 
       let player = {
@@ -398,6 +714,20 @@
         { top: "#fb923c", left: "#ea580c", right: "#9a3412" },
       ];
 
+      function initWeatherMotes() {
+        weatherMotes = [];
+        for (let i = 0; i < 36; i++) {
+          weatherMotes.push({
+            rx: Math.random(), ry: Math.random(),
+            spdX: (Math.random() - 0.5) * 0.06,
+            spdY: 0.08 + Math.random() * 0.12,
+            size: 2 + Math.random() * 3.5,
+            phase: Math.random() * Math.PI * 2,
+          });
+        }
+      }
+      initWeatherMotes();
+
       function createLane(row) {
         let type = "grass";
         if (row <= 1) {
@@ -409,7 +739,6 @@
           else if (r < 0.62) type = "river";
           else if (r < 0.72) type = "rail";
           else type = "grass";
-          // Avoid 4 consecutive rivers so gameplay stays snappy
           if (type === "river" && prev && prev.type === "river" && lanes.get(row - 2)?.type === "river") {
             type = "grass";
           }
@@ -417,12 +746,13 @@
 
         const lane = {
           row, type,
+          biome: getBiomeForRow(row),
           dir: Math.random() < 0.5 ? 1 : -1,
           speed: 0,
-          obstacles: new Set(), // solid trees/rocks on grass
-          lilies: new Set(),    // stationary lily pads on river
-          items: [],            // moving cars / logs
-          coin: null,           // optional { col, collected }
+          obstacles: new Set(),
+          lilies: new Set(),
+          items: [],
+          coin: null,
           trainTimer: 2.2 + Math.random() * 3.5,
           trainWarn: 0,
           trainX: 99,
@@ -430,7 +760,6 @@
         };
 
         if (type === "grass") {
-          // Dense forest side borders
           for (let c = WORLD_MIN_COL; c < MIN_COL; c++) lane.obstacles.add(c);
           for (let c = MAX_COL + 1; c <= WORLD_MAX_COL; c++) lane.obstacles.add(c);
           if (row > 0) {
@@ -458,7 +787,6 @@
           if (prev && prev.type === "river") lane.dir = -prev.dir;
           const isLilyRow = Math.random() < 0.25 && (!prev || prev.type !== "river");
           if (isLilyRow) {
-            // Stationary lily pads (guaranteed 3–4 pads)
             const cols = [-3, -1, 0, 2, 4].filter(() => Math.random() < 0.72);
             if (cols.length < 3) cols.push(-2, 0, 2);
             cols.forEach((c) => lane.lilies.add(c));
@@ -475,8 +803,7 @@
           lane.speed = 24 * lane.dir;
         }
 
-        // Occasional collectible gold coin on safe spots
-        if (row > 1 && Math.random() < 0.28) {
+        if (row > 1 && Math.random() < 0.30) {
           const c = MIN_COL + Math.floor(Math.random() * (MAX_COL - MIN_COL + 1));
           if (!lane.obstacles.has(c) && (type !== "river" || lane.lilies.has(c))) {
             lane.coin = { col: c, collected: false };
@@ -508,13 +835,134 @@
         }
       }
 
+      function checkMilestoneUnlocks(curScore) {
+        let newlyUnlocked = null;
+        for (const ch of CHARACTERS) {
+          if (ch.unlockScore > 0 && curScore >= ch.unlockScore && !stats.unlocked.includes(ch.id)) {
+            stats.unlocked.push(ch.id);
+            newlyUnlocked = ch;
+          }
+        }
+        if (newlyUnlocked) {
+          saveStats();
+          updateHud();
+          playUnlockSound();
+          showToast(`★ Unlocked ${newlyUnlocked.emoji} ${newlyUnlocked.name}!`);
+        }
+      }
+
+      function renderCharGrid() {
+        charGrid.innerHTML = "";
+        const unlockedSet = new Set(stats.unlocked);
+        charProgressBadge.textContent = `Voxel Roster · ${stats.unlocked.length} / ${CHARACTERS.length} Unlocked`;
+
+        for (const ch of CHARACTERS) {
+          const isUnlocked = unlockedSet.has(ch.id);
+          const isSelected = stats.selectedChar === ch.id;
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "char-tile" + (isSelected ? " selected" : "") + (!isUnlocked ? " locked" : "");
+          btn.dataset.charId = ch.id;
+
+          const sw = document.createElement("div");
+          sw.className = "char-swatch";
+          sw.style.background = isUnlocked ? ch.swatch : "#24344d";
+          sw.textContent = isUnlocked ? ch.emoji : "🔒";
+
+          const nm = document.createElement("div");
+          nm.className = "char-name";
+          nm.textContent = ch.name;
+
+          const ht = document.createElement("div");
+          ht.className = "char-hint";
+          ht.textContent = isSelected ? "Active" : (isUnlocked ? "Tap to pick" : `Score ${ch.unlockScore} / 🎰`);
+
+          btn.appendChild(sw);
+          btn.appendChild(nm);
+          btn.appendChild(ht);
+
+          if (isUnlocked) {
+            btn.addEventListener("click", () => {
+              ensureAudio();
+              stats.selectedChar = ch.id;
+              saveStats();
+              updateHud();
+              renderCharGrid();
+              playHopSound();
+              gachaResult.textContent = `Selected ${ch.emoji} ${ch.name}!`;
+            });
+          }
+          charGrid.appendChild(btn);
+        }
+
+        const remaining = CHARACTERS.filter((c) => !unlockedSet.has(c.id));
+        if (remaining.length === 0) {
+          prizeBtn.textContent = "🏆 All 8 Characters Unlocked!";
+          prizeBtn.disabled = true;
+        } else {
+          prizeBtn.textContent = `🎰 Spin Prize Machine (${PRIZE_COST} 🪙)`;
+          prizeBtn.disabled = stats.coins < PRIZE_COST;
+        }
+      }
+
+      function spinPrizeMachine() {
+        ensureAudio();
+        const unlockedSet = new Set(stats.unlocked);
+        const locked = CHARACTERS.filter((c) => !unlockedSet.has(c.id));
+        if (locked.length === 0 || stats.coins < PRIZE_COST) return;
+
+        stats.coins -= PRIZE_COST;
+        const won = locked[Math.floor(Math.random() * locked.length)];
+        stats.unlocked.push(won.id);
+        stats.selectedChar = won.id;
+        saveStats();
+        updateHud();
+        renderCharGrid();
+        playUnlockSound();
+        spawnParticles(player.x, player.y, 0.5, "#ffd447", 24);
+        vibrate(30);
+        gachaResult.textContent = `🎉 Prize Machine won ${won.emoji} ${won.name}!`;
+        showToast(`🎰 Won ${won.emoji} ${won.name}!`);
+      }
+
+      function openCharDrawer() {
+        charReturnMode = mode;
+        if (mode === "playing") mode = "paused";
+        menuOverlay.classList.add("hidden");
+        pauseOverlay.classList.add("hidden");
+        overOverlay.classList.add("hidden");
+        gachaResult.textContent = "";
+        renderCharGrid();
+        charOverlay.classList.remove("hidden");
+      }
+
+      function closeCharDrawer() {
+        charOverlay.classList.add("hidden");
+        if (charReturnMode === "menu") {
+          mode = "menu";
+          menuOverlay.classList.remove("hidden");
+        } else if (charReturnMode === "dead") {
+          mode = "dead";
+          overOverlay.classList.remove("hidden");
+        } else if (charReturnMode === "paused") {
+          mode = "paused";
+          pauseOverlay.classList.remove("hidden");
+        } else {
+          mode = "playing";
+        }
+      }
+
       function updateHud() {
+        const activeChar = getActiveChar();
+        const activeBiome = getBiomeForRow(score);
         hudScore.textContent = String(score);
         hudBest.textContent = `TOP ${Math.max(stats.best, score)}`;
         hudCoins.textContent = `🪙 ${stats.coins}`;
+        hudBiome.textContent = activeBiome.label;
+        btnChars.textContent = activeChar.emoji;
         menuBest.textContent = String(stats.best);
         menuCoins.textContent = String(stats.coins);
-        menuRuns.textContent = String(stats.runs);
+        menuChars.textContent = `${stats.unlocked.length}/${CHARACTERS.length}`;
       }
 
       function resetWorld(startPlaying = true) {
@@ -527,6 +975,7 @@
 
         score = 0;
         runCoins = 0;
+        currentBiomeId = BIOMES[0].id;
         camX = 0;
         camY = 0;
         shakeTime = 0;
@@ -543,6 +992,7 @@
         menuOverlay.classList.add("hidden");
         pauseOverlay.classList.add("hidden");
         overOverlay.classList.add("hidden");
+        charOverlay.classList.add("hidden");
         mode = startPlaying ? "playing" : "menu";
         if (!startPlaying) menuOverlay.classList.remove("hidden");
       }
@@ -558,7 +1008,8 @@
           playSplashSound();
         } else {
           player.squashed = true;
-          spawnParticles(player.x, player.y, 0.2, "#ffffff", 16);
+          const ch = getActiveChar();
+          spawnParticles(player.x, player.y, 0.2, ch.swatch, 16);
           spawnParticles(player.x, player.y, 0.2, "#ff3b47", 8);
           playSquishSound();
         }
@@ -582,6 +1033,9 @@
         overScore.textContent = String(score);
         overBest.textContent = String(stats.best);
         overCoins.textContent = `+${runCoins}`;
+
+        const canPrize = stats.coins >= PRIZE_COST && stats.unlocked.length < CHARACTERS.length;
+        overCharsBtn.textContent = canPrize ? "🎰 Prize Ready! (100 🪙)" : "🐥 Roster / Prize";
 
         setTimeout(() => {
           if (mode === "dead") overOverlay.classList.remove("hidden");
@@ -621,6 +1075,12 @@
         simTime += dt;
         if (shakeTime > 0) shakeTime = Math.max(0, shakeTime - dt);
 
+        // Ambient weather motes
+        for (const m of weatherMotes) {
+          m.rx = (m.rx + m.spdX * dt + 1) % 1;
+          m.ry = (m.ry + m.spdY * dt) % 1;
+        }
+
         // Update particles
         for (let i = particles.length - 1; i >= 0; i--) {
           const p = particles[i];
@@ -630,7 +1090,7 @@
           if (p.life <= 0) particles.splice(i, 1);
         }
 
-        // Update all lanes (cars, logs, trains) even behind menu for lively world
+        // Update all lanes
         for (const lane of lanes.values()) {
           if (lane.type === "road" || (lane.type === "river" && lane.items.length > 0)) {
             for (const it of lane.items) {
@@ -677,6 +1137,12 @@
             if (player.y > score) {
               score = Math.floor(player.y);
               ensureLanesAround(score);
+              const nextBiome = getBiomeForRow(score);
+              if (nextBiome.id !== currentBiomeId) {
+                currentBiomeId = nextBiome.id;
+                showToast(`Entering ${nextBiome.label}!`);
+              }
+              checkMilestoneUnlocks(score);
               updateHud();
             }
 
@@ -790,38 +1256,34 @@
         const p100 = project(x1, y0, z0);
         const p110 = project(x1, y1, z0);
 
-        // Front face (y = y0)
         drawPoly([p001, p101, p100, p000], leftCol);
-        // Right face (x = x1)
         drawPoly([p101, p111, p110, p100], rightCol);
-        // Top face (z = z1)
         drawPoly([p001, p101, p111, p011], topCol);
       }
 
       function drawLaneStrip(lane) {
         const r = lane.row;
+        const b = lane.biome || BIOMES[0];
         const y0 = r - 0.5, y1 = r + 0.5;
         const x0 = WORLD_MIN_COL - 3, x1 = WORLD_MAX_COL + 3;
         const elev = lane.type === "river" ? -0.18 : 0;
 
-        let topCol = r % 2 === 0 ? "#82e053" : "#76d448";
-        if (lane.type === "road") topCol = r % 2 === 0 ? "#4a5464" : "#424c5c";
-        else if (lane.type === "river") topCol = "#2cc2f5";
-        else if (lane.type === "rail") topCol = "#5c534a";
+        let topCol = r % 2 === 0 ? b.grass[0] : b.grass[1];
+        if (lane.type === "road") topCol = r % 2 === 0 ? b.road[0] : b.road[1];
+        else if (lane.type === "river") topCol = b.river;
+        else if (lane.type === "rail") topCol = b.rail;
 
         drawPoly([project(x0, y0, elev), project(x1, y0, elev), project(x1, y1, elev), project(x0, y1, elev)], topCol);
 
-        // Road dashed markings
         if (lane.type === "road") {
-          ctx.strokeStyle = "rgba(255,255,255,0.45)";
+          ctx.strokeStyle = b.roadStripe;
           ctx.lineWidth = 2.5 * scaleUnit;
           for (let c = MIN_COL - 1; c <= MAX_COL + 1; c += 1.4) {
             const a = project(c, r, 0.01);
-            const b = project(c + 0.65, r, 0.01);
-            ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+            const bPt = project(c + 0.65, r, 0.01);
+            ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(bPt.x, bPt.y); ctx.stroke();
           }
         } else if (lane.type === "rail") {
-          // Iron rails + wooden ties
           for (let c = WORLD_MIN_COL; c <= WORLD_MAX_COL; c += 0.7) {
             drawVoxelBox(c, r, 0, 0.22, 0.86, 0.06, "#78512f", "#593a1f", "#452c16");
           }
@@ -831,7 +1293,6 @@
           ctx.lineWidth = 3 * scaleUnit;
           ctx.beginPath(); ctx.moveTo(r1a.x, r1a.y); ctx.lineTo(r1b.x, r1b.y); ctx.moveTo(r2a.x, r2a.y); ctx.lineTo(r2b.x, r2b.y); ctx.stroke();
 
-          // Flashing red warning beacon
           const beaconOn = lane.trainWarn > 0 && Math.floor(simTime * 14) % 2 === 0;
           drawVoxelBox(MIN_COL - 0.7, r, 0, 0.25, 0.25, 0.9, "#334155", "#1e293b", "#0f172a");
           drawVoxelBox(MIN_COL - 0.7, r, 0.9, 0.36, 0.36, 0.32,
@@ -839,10 +1300,25 @@
         }
       }
 
-      function drawTree(col, row) {
-        drawVoxelBox(col, row, 0, 0.36, 0.36, 0.45, "#8c572b", "#6e421e", "#523015");
-        const h = (Math.abs(col * 7 + row * 13) % 2 === 0) ? 0.95 : 1.3;
-        drawVoxelBox(col, row, 0.45, 0.82, 0.82, h, "#63db3d", "#3ea825", "#2b7a18");
+      function drawObstacle(col, row, biome) {
+        const b = biome || BIOMES[0];
+        const variant = Math.abs(col * 7 + row * 13) % 2;
+        if (b.treeStyle === "cactus") {
+          drawVoxelBox(col, row, 0, 0.36, 0.36, 1.15, b.trunk[0], b.trunk[1], b.trunk[2]);
+          drawVoxelBox(col - 0.26, row, 0.45, 0.2, 0.22, 0.45, b.foliage[0], b.foliage[1], b.foliage[2]);
+          if (variant === 0) drawVoxelBox(col + 0.26, row, 0.58, 0.2, 0.22, 0.38, b.foliage[0], b.foliage[1], b.foliage[2]);
+        } else if (b.treeStyle === "pine") {
+          drawVoxelBox(col, row, 0, 0.3, 0.3, 0.38, b.trunk[0], b.trunk[1], b.trunk[2]);
+          drawVoxelBox(col, row, 0.38, 0.84, 0.84, 0.48, "#ffffff", "#cbd5e1", "#94a3b8");
+          drawVoxelBox(col, row, 0.86, 0.56, 0.56, 0.44, b.foliage[0], b.foliage[1], b.foliage[2]);
+        } else if (b.treeStyle === "crystal") {
+          drawVoxelBox(col, row, 0, 0.44, 0.44, 0.5, b.trunk[0], b.trunk[1], b.trunk[2]);
+          drawVoxelBox(col, row, 0.5, 0.66, 0.66, variant === 0 ? 0.82 : 1.15, b.foliage[0], b.foliage[1], b.foliage[2]);
+        } else {
+          drawVoxelBox(col, row, 0, 0.36, 0.36, 0.45, b.trunk[0], b.trunk[1], b.trunk[2]);
+          const h = variant === 0 ? 0.95 : 1.3;
+          drawVoxelBox(col, row, 0.45, 0.82, 0.82, h, b.foliage[0], b.foliage[1], b.foliage[2]);
+        }
       }
 
       function drawCar(car, row) {
@@ -861,10 +1337,13 @@
         drawVoxelBox(trainX, row, 1.17, 8.4, 0.76, 0.18, "#f8fafc", "#cbd5e1", "#94a3b8");
       }
 
-      function drawChicken() {
+      function drawPlayerCharacter() {
         if (player.splashed) return;
         const x = player.x, y = player.y, z = player.z;
-        // Shadow
+        const ch = getActiveChar();
+        const p = ch.palette;
+
+        // Ground shadow
         const sh = project(x, y, 0.02);
         ctx.fillStyle = "rgba(16, 30, 48, 0.28)";
         ctx.beginPath();
@@ -872,22 +1351,109 @@
         ctx.fill();
 
         const squashZ = player.squashed ? 0.12 : (player.hopping ? 1.12 : 1.0);
-        const bodyH = 0.56 * squashZ;
-        // Legs
-        if (!player.squashed) {
-          drawVoxelBox(x - 0.14, y, z, 0.12, 0.12, 0.18, "#ff9500", "#e67300", "#b85a00");
-          drawVoxelBox(x + 0.14, y, z, 0.12, 0.12, 0.18, "#ff9500", "#e67300", "#b85a00");
+        const bx = player.facing === 1 ? 0.32 : player.facing === 3 ? -0.32 : 0;
+        const by = player.facing === 0 ? 0.32 : player.facing === 2 ? -0.32 : 0;
+
+        if (ch.id === "chicken") {
+          const bodyH = 0.56 * squashZ;
+          if (!player.squashed) {
+            drawVoxelBox(x - 0.14, y, z, 0.12, 0.12, 0.18, ...p.legs);
+            drawVoxelBox(x + 0.14, y, z, 0.12, 0.12, 0.18, ...p.legs);
+          }
+          drawVoxelBox(x, y, z + (player.squashed ? 0 : 0.18), 0.58, 0.56, bodyH, ...p.body);
+          if (!player.squashed) {
+            drawVoxelBox(x, y, z + 0.18 + bodyH, 0.18, 0.28, 0.22, ...p.crest);
+            drawVoxelBox(x + bx, y + by, z + 0.44, 0.2, 0.2, 0.14, ...p.beak);
+          }
+        } else if (ch.id === "mallard") {
+          const bodyH = 0.36 * squashZ;
+          if (!player.squashed) {
+            drawVoxelBox(x - 0.14, y, z, 0.12, 0.12, 0.14, ...p.legs);
+            drawVoxelBox(x + 0.14, y, z, 0.12, 0.12, 0.14, ...p.legs);
+          }
+          drawVoxelBox(x, y, z + (player.squashed ? 0 : 0.14), 0.62, 0.58, bodyH, ...p.body);
+          if (!player.squashed) {
+            drawVoxelBox(x, y, z + 0.14 + bodyH, 0.44, 0.44, 0.34, ...p.head);
+            drawVoxelBox(x + bx, y + by, z + 0.56, 0.26, 0.22, 0.12, ...p.beak);
+          }
+        } else if (ch.id === "shiba") {
+          const bodyH = 0.48 * squashZ;
+          drawVoxelBox(x, y, z + (player.squashed ? 0 : 0.14), 0.6, 0.62, bodyH, ...p.body);
+          if (!player.squashed) {
+            drawVoxelBox(x, y, z + 0.14, 0.42, 0.42, 0.2, ...p.belly);
+            drawVoxelBox(x - 0.2, y, z + 0.14 + bodyH, 0.16, 0.14, 0.2, ...p.ears);
+            drawVoxelBox(x + 0.2, y, z + 0.14 + bodyH, 0.16, 0.14, 0.2, ...p.ears);
+            drawVoxelBox(x + bx, y + by, z + 0.38, 0.18, 0.18, 0.14, ...p.nose);
+          }
+        } else if (ch.id === "frog") {
+          const bodyH = 0.42 * squashZ;
+          drawVoxelBox(x, y, z + (player.squashed ? 0 : 0.06), 0.72, 0.66, bodyH, ...p.body);
+          if (!player.squashed) {
+            drawVoxelBox(x - 0.22, y + by * 0.35, z + 0.06 + bodyH, 0.2, 0.2, 0.2, ...p.eye);
+            drawVoxelBox(x + 0.22, y + by * 0.35, z + 0.06 + bodyH, 0.2, 0.2, 0.2, ...p.eye);
+            drawVoxelBox(x - 0.22, y + by * 0.55, z + 0.12 + bodyH, 0.09, 0.09, 0.09, ...p.pupil);
+            drawVoxelBox(x + 0.22, y + by * 0.55, z + 0.12 + bodyH, 0.09, 0.09, 0.09, ...p.pupil);
+          }
+        } else if (ch.id === "penguin") {
+          const bodyH = 0.64 * squashZ;
+          drawVoxelBox(x, y, z + (player.squashed ? 0 : 0.1), 0.56, 0.54, bodyH, ...p.body);
+          if (!player.squashed) {
+            drawVoxelBox(x + bx * 0.45, y + by * 0.45, z + 0.16, 0.38, 0.34, 0.44, ...p.belly);
+            drawVoxelBox(x + bx, y + by, z + 0.54, 0.2, 0.2, 0.12, ...p.beak);
+          }
+        } else if (ch.id === "robot") {
+          const bodyH = 0.62 * squashZ;
+          drawVoxelBox(x, y, z + (player.squashed ? 0 : 0.14), 0.6, 0.56, bodyH, ...p.body);
+          if (!player.squashed) {
+            drawVoxelBox(x + bx * 0.55, y + by * 0.55, z + 0.48, 0.44, 0.24, 0.18, ...p.visor);
+            drawVoxelBox(x, y, z + 0.14 + bodyH, 0.1, 0.1, 0.24, ...p.body);
+            drawVoxelBox(x, y, z + 0.38 + bodyH, 0.18, 0.18, 0.16, ...p.tip);
+          }
+        } else if (ch.id === "wizard") {
+          const bodyH = 0.54 * squashZ;
+          drawVoxelBox(x, y, z + (player.squashed ? 0 : 0.08), 0.6, 0.58, bodyH, ...p.body);
+          if (!player.squashed) {
+            drawVoxelBox(x + bx * 0.5, y + by * 0.5, z + 0.24, 0.36, 0.24, 0.28, ...p.beard);
+            drawVoxelBox(x, y, z + 0.08 + bodyH, 0.72, 0.72, 0.12, ...p.hat);
+            drawVoxelBox(x, y, z + 0.2 + bodyH, 0.44, 0.44, 0.12, ...p.band);
+            drawVoxelBox(x, y, z + 0.32 + bodyH, 0.34, 0.34, 0.34, ...p.hat);
+          }
+        } else {
+          // Golden Dragon
+          const bodyH = 0.58 * squashZ;
+          drawVoxelBox(x, y, z + (player.squashed ? 0 : 0.14), 0.62, 0.6, bodyH, ...p.body);
+          if (!player.squashed) {
+            drawVoxelBox(x - 0.36, y, z + 0.34, 0.2, 0.42, 0.26, ...p.wing);
+            drawVoxelBox(x + 0.36, y, z + 0.34, 0.2, 0.42, 0.26, ...p.wing);
+            drawVoxelBox(x - 0.18, y, z + 0.14 + bodyH, 0.12, 0.12, 0.24, ...p.horn);
+            drawVoxelBox(x + 0.18, y, z + 0.14 + bodyH, 0.12, 0.12, 0.24, ...p.horn);
+          }
         }
-        // Body
-        drawVoxelBox(x, y, z + (player.squashed ? 0 : 0.18), 0.58, 0.56, bodyH, "#ffffff", "#eaf0f7", "#cbd7e6");
-        if (!player.squashed) {
-          // Red Comb
-          drawVoxelBox(x, y, z + 0.18 + bodyH, 0.18, 0.28, 0.22, "#ff4d5a", "#e11d48", "#9f1239");
-          // Orange Beak facing direction
-          const bx = player.facing === 1 ? 0.34 : player.facing === 3 ? -0.34 : 0;
-          const by = player.facing === 0 ? 0.32 : player.facing === 2 ? -0.32 : 0;
-          drawVoxelBox(x + bx, y + by, z + 0.44, 0.2, 0.2, 0.14, "#ffb703", "#f59e0b", "#b45309");
+      }
+
+      function renderWeather(biome) {
+        if (!biome || biome.weather === "none") return;
+        ctx.save();
+        for (const m of weatherMotes) {
+          const px = m.rx * viewW;
+          const py = m.ry * viewH;
+          if (biome.weather === "snow") {
+            ctx.fillStyle = "rgba(255, 255, 255, 0.85)";
+            ctx.beginPath();
+            ctx.arc(px + Math.sin(simTime * 2 + m.phase) * 8, py, m.size * 0.75, 0, Math.PI * 2);
+            ctx.fill();
+          } else if (biome.weather === "firefly") {
+            const pulse = 0.35 + 0.65 * Math.abs(Math.sin(simTime * 3 + m.phase));
+            ctx.fillStyle = `rgba(56, 239, 255, ${pulse.toFixed(2)})`;
+            ctx.beginPath();
+            ctx.arc(px, py, m.size * 0.7, 0, Math.PI * 2);
+            ctx.fill();
+          } else if (biome.weather === "dust") {
+            ctx.fillStyle = "rgba(255, 236, 179, 0.4)";
+            ctx.fillRect(px, py, m.size * 1.4, m.size * 0.6);
+          }
         }
+        ctx.restore();
       }
 
       function render() {
@@ -899,7 +1465,8 @@
         if (canvas.width !== tw || canvas.height !== th) { canvas.width = tw; canvas.height = th; }
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-        ctx.fillStyle = "#87dcff";
+        const activeBiome = getBiomeForRow(Math.floor(Math.max(0, camY)));
+        ctx.fillStyle = activeBiome.sky;
         ctx.fillRect(0, 0, viewW, viewH);
 
         ctx.save();
@@ -911,23 +1478,24 @@
         const maxRow = Math.floor(camY) + 15;
         const playerRow = Math.round(player.y);
 
-        // Pass 1: Draw all lane ground strips far-to-near
+        // Pass 1: Ground strips far-to-near
         for (let r = maxRow; r >= minRow; r--) {
           const lane = lanes.get(r);
           if (lane) drawLaneStrip(lane);
         }
 
-        // Pass 2: Draw 3D voxel objects far-to-near (painter's order)
+        // Pass 2: 3D voxel objects far-to-near
         for (let r = maxRow; r >= minRow; r--) {
           const lane = lanes.get(r);
           if (!lane) continue;
+          const b = lane.biome || BIOMES[0];
 
           if (lane.type === "river") {
             for (const c of lane.lilies) {
-              drawVoxelBox(c, r, -0.14, 0.8, 0.78, 0.14, "#6be046", "#3da328", "#2b7a18");
+              drawVoxelBox(c, r, -0.14, 0.8, 0.78, 0.14, b.lily[0], b.lily[1], b.lily[2]);
             }
             for (const log of lane.items) {
-              drawVoxelBox(log.x + log.len * 0.5, r, -0.14, log.len, 0.74, 0.24, "#c28044", "#9c6230", "#73461f");
+              drawVoxelBox(log.x + log.len * 0.5, r, -0.14, log.len, 0.74, 0.24, b.log[0], b.log[1], b.log[2]);
             }
           }
 
@@ -938,12 +1506,12 @@
 
           if (lane.type === "grass") {
             for (let c = WORLD_MIN_COL; c <= WORLD_MAX_COL; c++) {
-              if (lane.obstacles.has(c)) drawTree(c, r);
+              if (lane.obstacles.has(c)) drawObstacle(c, r, b);
             }
           }
 
           if (lane.type === "road") {
-            const sorted = [...lane.items].sort((a, b) => a.x - b.x);
+            const sorted = [...lane.items].sort((a, bIt) => a.x - bIt.x);
             for (const car of sorted) drawCar(car, r);
           }
 
@@ -951,7 +1519,7 @@
             drawTrain(lane.trainX, r);
           }
 
-          if (r === playerRow) drawChicken();
+          if (r === playerRow) drawPlayerCharacter();
         }
 
         // Particles
@@ -965,11 +1533,23 @@
         }
 
         ctx.restore();
+
+        // Ambient biome weather overlay
+        renderWeather(activeBiome);
       }
 
       // Keyboard & Touch Input
       window.addEventListener("keydown", (e) => {
         if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space"].includes(e.code)) e.preventDefault();
+        if (e.code === "KeyC") {
+          if (charOverlay.classList.contains("hidden")) openCharDrawer();
+          else closeCharDrawer();
+          return;
+        }
+        if (!charOverlay.classList.contains("hidden")) {
+          if (e.code === "Escape") closeCharDrawer();
+          return;
+        }
         if (e.code === "KeyP" || e.code === "Escape") {
           if (mode === "playing") { mode = "paused"; pauseOverlay.classList.remove("hidden"); }
           else if (mode === "paused") { mode = "playing"; pauseOverlay.classList.add("hidden"); }
@@ -990,6 +1570,7 @@
       let touchStart = null;
       canvas.addEventListener("pointerdown", (e) => {
         ensureAudio();
+        if (!charOverlay.classList.contains("hidden")) return;
         if (mode === "menu") { resetWorld(true); return; }
         if (mode !== "playing") return;
         touchStart = { x: e.clientX, y: e.clientY };
@@ -1000,7 +1581,7 @@
         const dy = e.clientY - touchStart.y;
         touchStart = null;
         if (Math.hypot(dx, dy) < 26) {
-          requestHop(0, 1); // Tap = hop forward
+          requestHop(0, 1);
         } else if (Math.abs(dx) > Math.abs(dy)) {
           requestHop(dx > 0 ? 1 : -1, 0);
         } else {
@@ -1018,9 +1599,17 @@
       resumeBtn.addEventListener("click", () => { mode = "playing"; pauseOverlay.classList.add("hidden"); });
       btnMute.addEventListener("click", toggleMute);
       btnPause.addEventListener("click", () => {
+        if (!charOverlay.classList.contains("hidden")) return;
         if (mode === "playing") { mode = "paused"; pauseOverlay.classList.remove("hidden"); }
         else if (mode === "paused") { mode = "playing"; pauseOverlay.classList.add("hidden"); }
       });
+
+      btnChars.addEventListener("click", openCharDrawer);
+      menuCharsBtn.addEventListener("click", openCharDrawer);
+      pauseCharsBtn.addEventListener("click", openCharDrawer);
+      overCharsBtn.addEventListener("click", openCharDrawer);
+      prizeBtn.addEventListener("click", spinPrizeMachine);
+      closeCharBtn.addEventListener("click", closeCharDrawer);
 
       document.addEventListener("visibilitychange", () => {
         if (document.hidden && mode === "playing") {
