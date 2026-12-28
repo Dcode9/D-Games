@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" width="640" height="420">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1976ff"/>
+      <stop offset="55%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#fde047"/>
+    </linearGradient>
+    <linearGradient id="trackBg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#334155"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+    <linearGradient id="trainRed" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ff6b6b"/>
+      <stop offset="100%" stop-color="#dc2626"/>
+    </linearGradient>
+    <linearGradient id="trainBlue" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#60a5fa"/>
+      <stop offset="100%" stop-color="#1d4ed8"/>
+    </linearGradient>
+    <linearGradient id="coinGold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fff099"/>
+      <stop offset="100%" stop-color="#f59e0b"/>
+    </linearGradient>
+    <linearGradient id="boardGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#22d3ee"/>
+      <stop offset="50%" stop-color="#a855f7"/>
+      <stop offset="100%" stop-color="#f43f5e"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Sky -->
+  <rect width="640" height="420" fill="url(#sky)"/>
+  <circle cx="520" cy="86" r="46" fill="#fef08a" opacity="0.85"/>
+
+  <!-- City Skyline -->
+  <g fill="#1e3a8a" opacity="0.55">
+    <rect x="0" y="96" width="68" height="120"/>
+    <rect x="58" y="64" width="54" height="152"/>
+    <rect x="118" y="112" width="46" height="104"/>
+    <rect x="476" y="106" width="54" height="110"/>
+    <rect x="524" y="68" width="56" height="148"/>
+    <rect x="574" y="92" width="66" height="124"/>
+  </g>
+  <g fill="#bae6fd" opacity="0.5">
+    <rect x="70" y="78" width="10" height="14"/><rect x="88" y="78" width="10" height="14"/>
+    <rect x="70" y="102" width="10" height="14"/><rect x="88" y="102" width="10" height="14"/>
+    <rect x="536" y="84" width="10" height="14"/><rect x="554" y="84" width="10" height="14"/>
+    <rect x="536" y="108" width="10" height="14"/><rect x="554" y="108" width="10" height="14"/>
+  </g>
+
+  <!-- Perspective Subway Ground -->
+  <polygon points="0,205 640,205 640,420 0,420" fill="url(#trackBg)"/>
+
+  <!-- 3 Perspective Railway Lanes -->
+  <g stroke="#94a3b8" stroke-width="4" opacity="0.85">
+    <!-- Left lane rails -->
+    <line x1="274" y1="205" x2="48" y2="420"/>
+    <line x1="296" y1="205" x2="188" y2="420"/>
+    <!-- Center lane rails -->
+    <line x1="308" y1="205" x2="242" y2="420"/>
+    <line x1="332" y1="205" x2="398" y2="420"/>
+    <!-- Right lane rails -->
+    <line x1="344" y1="205" x2="452" y2="420"/>
+    <line x1="366" y1="205" x2="592" y2="420"/>
+  </g>
+
+  <!-- Wooden Ties -->
+  <g stroke="#78350f" stroke-width="5" opacity="0.7">
+    <line x1="242" y1="238" x2="398" y2="238"/>
+    <line x1="206" y1="272" x2="434" y2="272"/>
+    <line x1="158" y1="316" x2="482" y2="316"/>
+    <line x1="94" y1="374" x2="546" y2="374"/>
+  </g>
+
+  <!-- Left Oncoming Red Subway Train -->
+  <g>
+    <polygon points="62,190 218,190 248,225 14,225" fill="#fca5a5"/>
+    <rect x="34" y="218" width="174" height="132" rx="14" fill="url(#trainRed)" stroke="#7f1d1d" stroke-width="4"/>
+    <rect x="50" y="238" width="142" height="52" rx="8" fill="#0f172a"/>
+    <rect x="56" y="244" width="60" height="40" rx="5" fill="#38bdf8" opacity="0.65"/>
+    <rect x="126" y="244" width="60" height="40" rx="5" fill="#38bdf8" opacity="0.65"/>
+    <circle cx="64" cy="322" r="11" fill="#fef08a"/>
+    <circle cx="178" cy="322" r="11" fill="#fef08a"/>
+    <rect x="86" y="316" width="70" height="12" rx="6" fill="#fef08a" opacity="0.85"/>
+  </g>
+
+  <!-- Right Distant Blue Subway Train -->
+  <g>
+    <polygon points="444,186 558,186 588,214 422,214" fill="#93c5fd"/>
+    <rect x="434" y="208" width="142" height="106" rx="12" fill="url(#trainBlue)" stroke="#1e3a8a" stroke-width="4"/>
+    <rect x="448" y="224" width="114" height="40" rx="6" fill="#0f172a"/>
+    <rect x="454" y="229" width="48" height="30" rx="4" fill="#7dd3fc" opacity="0.7"/>
+    <rect x="508" y="229" width="48" height="30" rx="4" fill="#7dd3fc" opacity="0.7"/>
+    <circle cx="460" cy="292" r="8" fill="#fef08a"/>
+    <circle cx="550" cy="292" r="8" fill="#fef08a"/>
+  </g>
+
+  <!-- Gold Coin Arc in Center Lane -->
+  <g stroke="#b45309" stroke-width="3">
+    <circle cx="320" cy="212" r="10" fill="url(#coinGold)"/>
+    <circle cx="320" cy="240" r="13" fill="url(#coinGold)"/>
+    <circle cx="320" cy="274" r="16" fill="url(#coinGold)"/>
+  </g>
+
+  <!-- Surfer on Glowing Hoverboard (Center Foreground) -->
+  <g transform="translate(320, 344)">
+    <!-- Shadow -->
+    <ellipse cx="0" cy="48" rx="44" ry="11" fill="#0f172a" opacity="0.55"/>
+    <!-- Hoverboard -->
+    <ellipse cx="0" cy="30" rx="46" ry="12" fill="url(#boardGrad)" stroke="#ffffff" stroke-width="3"/>
+    <!-- Legs -->
+    <rect x="-18" y="0" width="13" height="28" rx="5" fill="#1d4ed8"/>
+    <rect x="5" y="0" width="13" height="28" rx="5" fill="#1d4ed8"/>
+    <!-- Hoodie Torso -->
+    <rect x="-22" y="-36" width="44" height="40" rx="12" fill="#facc15" stroke="#854d0e" stroke-width="3"/>
+    <!-- Arms -->
+    <rect x="-36" y="-28" width="16" height="12" rx="6" fill="#facc15" transform="rotate(-18 -28 -22)"/>
+    <rect x="20" y="-28" width="16" height="12" rx="6" fill="#facc15" transform="rotate(18 28 -22)"/>
+    <!-- Head & Red Cap -->
+    <circle cx="0" cy="-52" r="18" fill="#fed7aa" stroke="#7c2d12" stroke-width="3"/>
+    <path d="M-19,-54 C-18,-74 18,-74 19,-54 Z" fill="#ef4444" stroke="#7f1d1d" stroke-width="3"/>
+    <rect x="-22" y="-56" width="24" height="7" rx="3" fill="#b91c1c"/>
+  </g>
+
+  <!-- Overhead Subway Sign -->
+  <g transform="translate(152, 22)">
+    <rect width="336" height="62" rx="16" fill="#0f172a" opacity="0.88" stroke="#38bdf8" stroke-width="3"/>
+    <text x="168" y="42" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-weight="900" font-size="30" fill="#fde047" letter-spacing="1.5">SUBWAY SURFERS</text>
+  </g>
+</svg>

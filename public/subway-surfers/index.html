@@ -1,0 +1,1359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Subway Surfers — D'Games</title>
+  <link rel="stylesheet" href="/assets/dgames-ui.css" />
+  <style>
+    :root {
+      --ss-panel: rgba(15, 23, 42, 0.84);
+      --ss-gold: #ffd447;
+      --ss-cyan: #38bdf8;
+      --ss-pink: #f43f5e;
+      --ss-text: #ffffff;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #1d4ed8;
+      color: var(--ss-text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    .game-wrap {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      touch-action: none;
+    }
+
+    canvas#gameCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: pointer;
+    }
+
+    .hud-top {
+      position: absolute;
+      top: 12px;
+      left: 14px;
+      right: 14px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .score-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .score-pill {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 14px;
+      background: var(--ss-panel);
+      border: 1.5px solid rgba(56, 189, 248, 0.45);
+      backdrop-filter: blur(6px);
+      width: fit-content;
+    }
+
+    .score-big {
+      font-size: 30px;
+      font-weight: 900;
+      line-height: 1;
+      color: #ffffff;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.5px;
+    }
+
+    .mult-tag {
+      font-size: 13px;
+      font-weight: 900;
+      color: #38bdf8;
+    }
+
+    .score-best {
+      font-size: 12px;
+      font-weight: 800;
+      color: #fef08a;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.7);
+      padding-left: 4px;
+    }
+
+    .hud-right {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      pointer-events: auto;
+    }
+
+    .coin-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: var(--ss-panel);
+      border: 1.5px solid rgba(255, 212, 71, 0.55);
+      color: var(--ss-gold);
+      font-size: 14px;
+      font-weight: 900;
+      backdrop-filter: blur(6px);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hud-btn {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      background: var(--ss-panel);
+      color: #ffffff;
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      font-size: 15px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+    }
+
+    .hud-btn:hover { background: rgba(30, 41, 59, 0.96); }
+
+    .board-bar-wrap {
+      position: absolute;
+      bottom: 16px;
+      left: 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      z-index: 10;
+      pointer-events: auto;
+    }
+
+    .board-btn {
+      appearance: none;
+      border: 1.5px solid rgba(168, 85, 247, 0.65);
+      background: rgba(15, 23, 42, 0.86);
+      color: #e9d5ff;
+      border-radius: 14px;
+      padding: 8px 13px;
+      font-size: 13px;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+    }
+
+    .board-btn.active {
+      border-color: #22d3ee;
+      background: rgba(14, 116, 144, 0.88);
+      color: #ffffff;
+      box-shadow: 0 0 18px rgba(34, 211, 238, 0.45);
+    }
+
+    .board-timer {
+      width: 96px;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      overflow: hidden;
+      display: none;
+    }
+
+    .board-timer.show { display: block; }
+
+    .board-timer-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #22d3ee, #a855f7, #f43f5e);
+    }
+
+    .toast-banner {
+      position: absolute;
+      top: 72px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      padding: 7px 16px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.92);
+      border: 1.5px solid rgba(56, 189, 248, 0.7);
+      color: #bae6fd;
+      font-size: 13px;
+      font-weight: 900;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      z-index: 15;
+      white-space: nowrap;
+    }
+
+    .toast-banner.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(10, 18, 36, 0.58);
+      backdrop-filter: blur(6px);
+      z-index: 20;
+    }
+
+    .overlay.hidden { display: none; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 390px;
+      background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+      border: 2px solid rgba(56, 189, 248, 0.5);
+      border-radius: 22px;
+      padding: 24px 20px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.5);
+      color: #7dd3fc;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.9px;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .modal-card h1,
+    .modal-card h2 {
+      margin: 0 0 8px;
+      font-size: 30px;
+      font-weight: 900;
+      letter-spacing: -0.4px;
+    }
+
+    .modal-sub {
+      margin: 0 0 16px;
+      font-size: 13.5px;
+      line-height: 1.45;
+      color: rgba(226, 232, 240, 0.86);
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 12px 0 18px;
+    }
+
+    .stat-box {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 12px;
+      padding: 9px 6px;
+    }
+
+    .stat-val { font-size: 18px; font-weight: 900; color: var(--ss-gold); font-variant-numeric: tabular-nums; }
+    .stat-lbl { font-size: 10px; font-weight: 700; opacity: 0.72; text-transform: uppercase; margin-top: 2px; }
+
+    .primary-btn {
+      appearance: none;
+      border: none;
+      border-radius: 14px;
+      padding: 13px 26px;
+      font-size: 16px;
+      font-weight: 900;
+      color: #102a05;
+      background: linear-gradient(180deg, #9af263 0%, #4cc21f 100%);
+      box-shadow: 0 5px 0 #2b750e, 0 12px 24px rgba(0, 0, 0, 0.35);
+      cursor: pointer;
+    }
+
+    .primary-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #2b750e; }
+
+    .controls-note {
+      margin-top: 13px;
+      font-size: 11.5px;
+      opacity: 0.75;
+      line-height: 1.4;
+    }
+  </style>
+</head>
+<body data-game="subway-surfers">
+  <div class="game-wrap">
+    <canvas id="gameCanvas" aria-label="Subway Surfers 3-lane endless runner"></canvas>
+
+    <div class="hud-top">
+      <div class="score-stack">
+        <div class="score-pill">
+          <span class="score-big" id="hudScore">000000</span>
+          <span class="mult-tag" id="hudMult">x1</span>
+        </div>
+        <div class="score-best" id="hudBest">TOP 000000</div>
+      </div>
+      <div class="hud-right">
+        <div class="coin-pill" id="hudCoins">🪙 0</div>
+        <button class="hud-btn" id="btnMute" title="Mute (M)" aria-label="Toggle sound">🔊</button>
+        <button class="hud-btn" id="btnPause" title="Pause (P)" aria-label="Pause">⏸</button>
+      </div>
+    </div>
+
+    <div class="board-bar-wrap">
+      <button class="board-btn" id="boardBtn" title="Activate Hoverboard (Space / Double-Tap)">🛹 Board <span id="boardCount">3</span></button>
+      <div class="board-timer" id="boardTimer"><div class="board-timer-fill" id="boardTimerFill"></div></div>
+    </div>
+
+    <div class="toast-banner" id="toastBanner" aria-live="polite"></div>
+
+    <!-- Start Overlay -->
+    <div class="overlay" id="menuOverlay">
+      <div class="modal-card">
+        <div class="badge">3D Endless Subway Runner</div>
+        <h1>Subway Surfers</h1>
+        <p class="modal-sub">Dash across 3 railway lanes, surf oncoming train roofs via ramps, duck under barriers, and trigger your Hoverboard shield!</p>
+        <div class="stats-row">
+          <div class="stat-box"><div class="stat-val" id="menuBest">0</div><div class="stat-lbl">Best</div></div>
+          <div class="stat-box"><div class="stat-val" id="menuCoins">0</div><div class="stat-lbl">Coins</div></div>
+          <div class="stat-box"><div class="stat-val" id="menuBoards">3</div><div class="stat-lbl">Boards</div></div>
+        </div>
+        <button class="primary-btn" id="playBtn">Tap to Run</button>
+        <div class="controls-note">←/→ or A/D Switch Lanes · ↑/W Jump · ↓/S Roll &amp; Fast-Drop · Space / Double-Tap Hoverboard</div>
+      </div>
+    </div>
+
+    <!-- Pause Overlay -->
+    <div class="overlay hidden" id="pauseOverlay">
+      <div class="modal-card">
+        <div class="badge">Paused</div>
+        <h2>Tracks Paused</h2>
+        <p class="modal-sub">The Inspector is waiting—ready to sprint?</p>
+        <button class="primary-btn" id="resumeBtn">Resume Run</button>
+      </div>
+    </div>
+
+    <!-- Game Over Overlay -->
+    <div class="overlay hidden" id="overOverlay">
+      <div class="modal-card">
+        <div class="badge" id="overBadge">Caught!</div>
+        <h2 id="overTitle">Busted!</h2>
+        <p class="modal-sub" id="overSub">Watch out for oncoming trains and barriers!</p>
+        <div class="stats-row">
+          <div class="stat-box"><div class="stat-val" id="overScore">0</div><div class="stat-lbl">Score</div></div>
+          <div class="stat-box"><div class="stat-val" id="overBest">0</div><div class="stat-lbl">Best</div></div>
+          <div class="stat-box"><div class="stat-val" id="overCoins">+0</div><div class="stat-lbl">Coins</div></div>
+        </div>
+        <button class="primary-btn" id="retryBtn">Run Again</button>
+        <div class="controls-note">Press Enter or Tap Run Again · Tip: Space activates your Hoverboard shield!</div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/haptics.js" defer></script>
+  <script>
+    (() => {
+      "use strict";
+
+      const FIXED_DT = 1 / 60;
+      const LANE_W = 2.6;
+      const GRAVITY = 56;
+      const JUMP_VEL = 18.6;
+      const ROLL_DUR = 0.62;
+      const BOARD_DUR = 20.0;
+      const TRAIN_H = 3.1;
+      const LOW_BARRIER_H = 1.4;
+      const HIGH_BARRIER_CLEAR = 1.15;
+      const STORAGE_KEY = "dgames_subway_surfers_v1";
+
+      // DOM refs
+      const canvas = document.getElementById("gameCanvas");
+      const ctx = canvas.getContext("2d");
+      const hudScore = document.getElementById("hudScore");
+      const hudMult = document.getElementById("hudMult");
+      const hudBest = document.getElementById("hudBest");
+      const hudCoins = document.getElementById("hudCoins");
+      const boardBtn = document.getElementById("boardBtn");
+      const boardCount = document.getElementById("boardCount");
+      const boardTimer = document.getElementById("boardTimer");
+      const boardTimerFill = document.getElementById("boardTimerFill");
+      const toastBanner = document.getElementById("toastBanner");
+      const menuOverlay = document.getElementById("menuOverlay");
+      const pauseOverlay = document.getElementById("pauseOverlay");
+      const overOverlay = document.getElementById("overOverlay");
+      const menuBest = document.getElementById("menuBest");
+      const menuCoins = document.getElementById("menuCoins");
+      const menuBoards = document.getElementById("menuBoards");
+      const overBadge = document.getElementById("overBadge");
+      const overTitle = document.getElementById("overTitle");
+      const overSub = document.getElementById("overSub");
+      const overScore = document.getElementById("overScore");
+      const overBest = document.getElementById("overBest");
+      const overCoins = document.getElementById("overCoins");
+      const playBtn = document.getElementById("playBtn");
+      const resumeBtn = document.getElementById("resumeBtn");
+      const retryBtn = document.getElementById("retryBtn");
+      const btnMute = document.getElementById("btnMute");
+      const btnPause = document.getElementById("btnPause");
+
+      // Persistent stats
+      let stats = { best: 0, coins: 0, boards: 5, runs: 0, mult: 1 };
+      try {
+        const s = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+        if (s && typeof s === "object") {
+          stats.best = Number(s.best) || 0;
+          stats.coins = Number(s.coins) || 0;
+          stats.boards = Math.max(0, Number(s.boards ?? 5));
+          stats.runs = Number(s.runs) || 0;
+          stats.mult = Math.max(1, Number(s.mult) || 1);
+        }
+      } catch (_) {}
+
+      function saveStats() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(stats)); } catch (_) {}
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        toastBanner.textContent = msg;
+        toastBanner.classList.add("show");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastBanner.classList.remove("show"), 1800);
+      }
+
+      // Web Audio Synth
+      let audioCtx = null;
+      let muted = false;
+
+      function ensureAudio() {
+        if (muted) return null;
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+        return audioCtx;
+      }
+
+      function playTone(type, f1, f2, dur, vol = 0.14, delay = 0) {
+        const ac = ensureAudio();
+        if (!ac) return;
+        const now = ac.currentTime + delay;
+        const osc = ac.createOscillator();
+        const gain = ac.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(f1, now);
+        if (f2 !== f1) osc.frequency.exponentialRampToValueAtTime(Math.max(40, f2), now + dur);
+        gain.gain.setValueAtTime(vol, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        osc.connect(gain);
+        gain.connect(ac.destination);
+        osc.start(now);
+        osc.stop(now + dur + 0.02);
+      }
+
+      const playSwipe = () => playTone("triangle", 260, 420, 0.06, 0.11);
+      const playJump = () => playTone("sine", 280, 620, 0.12, 0.14);
+      const playRoll = () => playTone("sawtooth", 220, 110, 0.11, 0.10);
+      const playCoin = () => { playTone("sine", 987, 1318, 0.08, 0.14); };
+      const playStumble = () => playTone("square", 180, 90, 0.16, 0.14);
+      const playCrash = () => { playTone("sawtooth", 170, 50, 0.28, 0.18); playTone("square", 110, 45, 0.3, 0.14, 0.04); };
+      const playBoardOn = () => { playTone("triangle", 330, 660, 0.14, 0.15); playTone("sine", 660, 990, 0.16, 0.14, 0.08); };
+      const playBoardBlast = () => { playTone("sawtooth", 520, 110, 0.32, 0.18); playTone("triangle", 880, 220, 0.25, 0.14, 0.05); };
+
+      function vibrate(ms) {
+        if (window.DGamesHaptics && typeof window.DGamesHaptics.tap === "function") window.DGamesHaptics.tap();
+        else if (navigator.vibrate) { try { navigator.vibrate(ms); } catch (_) {} }
+      }
+
+      // Game State
+      let mode = "menu"; // "menu" | "playing" | "paused" | "dead"
+      let simTime = 0;
+      let speed = 28;
+      let distance = 0;
+      let score = 0;
+      let runCoins = 0;
+      let nextSpawnZ = 34;
+      let shakeTime = 0;
+      let flashTime = 0;
+      let obstacles = [];
+      let coins = [];
+      let particles = [];
+      let buildings = [];
+
+      let player = {
+        lane: 0,       // -1, 0, 1
+        x: 0,          // world X
+        y: 0,          // height above ground
+        vy: 0,
+        rolling: false,
+        rollTimer: 0,
+        boardTimer: 0,
+        stumbleTimer: 0, // >0 means Inspector is right behind you!
+        invulnTimer: 0,
+        lean: 0,
+        runCycle: 0,
+        onTrain: false,
+      };
+
+      const TRAIN_THEMES = [
+        { body: "#ef4444", dark: "#b91c1c", roof: "#fca5a5", stripe: "#fef08a" },
+        { body: "#3b82f6", dark: "#1d4ed8", roof: "#93c5fd", stripe: "#38bdf8" },
+        { body: "#10b981", dark: "#047857", roof: "#6ee7b7", stripe: "#fef08a" },
+        { body: "#f97316", dark: "#c2410c", roof: "#fdba74", stripe: "#ffffff" },
+      ];
+
+      function initBuildings() {
+        buildings = [];
+        const cols = ["#1e3a8a", "#312e81", "#0f766e", "#7c2d12", "#4c1d95", "#334155"];
+        for (let z = 10; z < 160; z += 14) {
+          buildings.push({ side: -1, z, h: 7 + Math.random() * 11, w: 6 + Math.random() * 4, col: cols[Math.floor(Math.random() * cols.length)] });
+          buildings.push({ side: 1, z: z + 5, h: 7 + Math.random() * 11, w: 6 + Math.random() * 4, col: cols[Math.floor(Math.random() * cols.length)] });
+        }
+      }
+      initBuildings();
+
+      function spawnParticles(x, y, z, color, count = 14) {
+        for (let i = 0; i < count; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const spd = 2 + Math.random() * 5;
+          particles.push({
+            x, y, z,
+            vx: Math.cos(ang) * spd, vy: 2 + Math.random() * 5, vz: (Math.random() - 0.5) * 4,
+            color, size: 4 + Math.random() * 5, life: 0.45 + Math.random() * 0.3, maxLife: 0.75,
+          });
+        }
+      }
+
+      function addCoinLine(lane, startZ, count, spacing = 2.6, y = 0.85, arc = false) {
+        for (let i = 0; i < count; i++) {
+          const t = count > 1 ? i / (count - 1) : 0.5;
+          const cy = arc ? y + Math.sin(t * Math.PI) * 2.1 : y;
+          coins.push({ lane, x: lane * LANE_W, y: cy, z: startZ + i * spacing, collected: false });
+        }
+      }
+
+      function spawnChunk() {
+        const z = nextSpawnZ;
+        const pattern = Math.floor(Math.random() * 6);
+        const lanes = [-1, 0, 1];
+        // Pick 1 guaranteed safe/interactive lane
+        const freeLane = lanes[Math.floor(Math.random() * 3)];
+
+        if (pattern === 0) {
+          // Two stationary trains + one open coin lane (one train has a climbable ramp!)
+          const rampLane = lanes.find((l) => l !== freeLane);
+          for (const l of lanes) {
+            if (l === freeLane) {
+              addCoinLine(l, z, 6, 2.8, 0.85, false);
+            } else {
+              const hasRamp = l === rampLane;
+              const len = 18;
+              obstacles.push({
+                type: "train", lane: l, z: z + (hasRamp ? 5 : 0), len, h: TRAIN_H,
+                vx: 0, vz: 0, hasRamp, theme: TRAIN_THEMES[Math.floor(Math.random() * TRAIN_THEMES.length)],
+              });
+              if (hasRamp) addCoinLine(l, z + 6, 5, 2.8, TRAIN_H + 0.9, false);
+            }
+          }
+          nextSpawnZ += 30;
+        } else if (pattern === 1) {
+          // Oncoming express train in 1 lane + low/high barriers in others
+          const trainLane = freeLane;
+          obstacles.push({
+            type: "train", lane: trainLane, z: z + 26, len: 18, h: TRAIN_H,
+            vz: -16, hasRamp: false, theme: TRAIN_THEMES[Math.floor(Math.random() * TRAIN_THEMES.length)],
+          });
+          for (const l of lanes) {
+            if (l !== trainLane) {
+              const isHigh = Math.random() < 0.5;
+              obstacles.push({ type: isHigh ? "high_barrier" : "low_barrier", lane: l, z: z + 6, len: 1.2, h: isHigh ? 2.5 : LOW_BARRIER_H });
+              addCoinLine(l, z + 2, 5, 2.2, 0.85, !isHigh);
+            }
+          }
+          nextSpawnZ += 26;
+        } else if (pattern === 2) {
+          // Slalom low & high barriers across all 3 lanes (every lane is clearable by jump or roll!)
+          for (let i = 0; i < 3; i++) {
+            const l = lanes[i];
+            const isHigh = i % 2 === 1;
+            obstacles.push({ type: isHigh ? "high_barrier" : "low_barrier", lane: l, z: z + i * 7, len: 1.2, h: isHigh ? 2.5 : LOW_BARRIER_H });
+            if (l === freeLane) addCoinLine(l, z + i * 7 - 3, 5, 1.8, 0.85, !isHigh);
+          }
+          nextSpawnZ += 26;
+        } else if (pattern === 3) {
+          // Train-roof highway: 2 parallel trains with ramps + roof coins
+          for (const l of lanes) {
+            if (l === freeLane) {
+              obstacles.push({ type: "low_barrier", lane: l, z: z + 10, len: 1.2, h: LOW_BARRIER_H });
+            } else {
+              obstacles.push({
+                type: "train", lane: l, z: z + 5, len: 22, h: TRAIN_H,
+                vz: 0, hasRamp: true, theme: TRAIN_THEMES[Math.floor(Math.random() * TRAIN_THEMES.length)],
+              });
+              addCoinLine(l, z + 6, 7, 2.7, TRAIN_H + 0.9, false);
+            }
+          }
+          nextSpawnZ += 34;
+        } else if (pattern === 4) {
+          // Double full barriers forcing a clean lane switch
+          for (const l of lanes) {
+            if (l !== freeLane) {
+              obstacles.push({ type: "full_barrier", lane: l, z: z + 4, len: 1.4, h: 2.8 });
+            } else {
+              addCoinLine(l, z, 6, 2.4, 0.85, false);
+            }
+          }
+          nextSpawnZ += 20;
+        } else {
+          // High-speed oncoming train pair with a central escape lane
+          for (const l of lanes) {
+            if (l !== freeLane) {
+              obstacles.push({
+                type: "train", lane: l, z: z + 32, len: 16, h: TRAIN_H,
+                vz: -18, hasRamp: false, theme: TRAIN_THEMES[Math.floor(Math.random() * TRAIN_THEMES.length)],
+              });
+            } else {
+              addCoinLine(l, z + 2, 7, 2.5, 0.85, false);
+            }
+          }
+          nextSpawnZ += 28;
+        }
+      }
+
+      function formatScore(n) {
+        return String(Math.floor(n)).padStart(6, "0");
+      }
+
+      function updateHud() {
+        hudScore.textContent = formatScore(score);
+        hudMult.textContent = `x${stats.mult}`;
+        hudBest.textContent = `TOP ${formatScore(Math.max(stats.best, score))}`;
+        hudCoins.textContent = `🪙 ${stats.coins}`;
+        boardCount.textContent = String(stats.boards);
+        menuBest.textContent = String(stats.best);
+        menuCoins.textContent = String(stats.coins);
+        menuBoards.textContent = String(stats.boards);
+
+        if (player.boardTimer > 0) {
+          boardBtn.classList.add("active");
+          boardTimer.classList.add("show");
+          boardTimerFill.style.width = `${Math.max(0, (player.boardTimer / BOARD_DUR) * 100)}%`;
+        } else {
+          boardBtn.classList.remove("active");
+          boardTimer.classList.remove("show");
+        }
+      }
+
+      function resetRun(startPlaying = true) {
+        obstacles = [];
+        coins = [];
+        particles = [];
+        distance = 0;
+        score = 0;
+        runCoins = 0;
+        speed = 28;
+        nextSpawnZ = 34;
+        shakeTime = 0;
+        flashTime = 0;
+        player = {
+          lane: 0, x: 0, y: 0, vy: 0,
+          rolling: false, rollTimer: 0,
+          boardTimer: 0, stumbleTimer: 0, invulnTimer: 0,
+          lean: 0, runCycle: 0, onTrain: false,
+        };
+
+        // Ensure fresh runs always grant at least 1 starter board if depleted
+        if (stats.boards < 1) stats.boards = 3;
+
+        while (nextSpawnZ < 150) spawnChunk();
+        updateHud();
+
+        menuOverlay.classList.add("hidden");
+        pauseOverlay.classList.add("hidden");
+        overOverlay.classList.add("hidden");
+        mode = startPlaying ? "playing" : "menu";
+        if (!startPlaying) menuOverlay.classList.remove("hidden");
+      }
+
+      function activateHoverboard() {
+        if (mode !== "playing") return;
+        if (player.boardTimer > 0) return;
+        if (stats.boards <= 0) {
+          showToast("No Hoverboards left!");
+          return;
+        }
+        stats.boards--;
+        player.boardTimer = BOARD_DUR;
+        saveStats();
+        updateHud();
+        playBoardOn();
+        spawnParticles(player.x, player.y + 0.5, 0, "#22d3ee", 18);
+        showToast("🛹 Hoverboard Shield Active!");
+        vibrate(20);
+      }
+
+      function triggerCrash(reason) {
+        if (player.invulnTimer > 0) return;
+
+        // Hoverboard absorbs crash with shockwave!
+        if (player.boardTimer > 0) {
+          player.boardTimer = 0;
+          player.invulnTimer = 1.1;
+          shakeTime = 0.35;
+          flashTime = 0.25;
+          // Clear obstacles near player
+          obstacles = obstacles.filter((o) => o.z > 24 || o.z + o.len < -4);
+          spawnParticles(player.x, player.y + 1.0, 0, "#22d3ee", 26);
+          spawnParticles(player.x, player.y + 1.0, 0, "#f43f5e", 16);
+          playBoardBlast();
+          showToast("💥 Hoverboard Saved You!");
+          vibrate(45);
+          updateHud();
+          return;
+        }
+
+        mode = "dead";
+        shakeTime = 0.4;
+        playCrash();
+        spawnParticles(player.x, player.y + 1.0, 0, "#fde047", 20);
+        vibrate(55);
+
+        stats.runs++;
+        if (Math.floor(score) > stats.best) stats.best = Math.floor(score);
+        // Refill 1 free board every run if player ran out
+        if (stats.boards < 3) stats.boards++;
+        saveStats();
+        updateHud();
+
+        overBadge.textContent = Math.floor(score) >= stats.best && score > 0 ? "★ New High Score!" : "Caught by Inspector";
+        overTitle.textContent = reason === "train" ? "Train Collision!" : reason === "stumble" ? "Caught!" : "Barrier Crash!";
+        overSub.textContent = reason === "train"
+          ? "Use ramps to surf train roofs or switch lanes early!"
+          : reason === "stumble"
+            ? "Two stumbles in a row let the Inspector catch up!"
+            : "Jump low barriers (↑) and roll under high ones (↓).";
+        overScore.textContent = formatScore(score);
+        overBest.textContent = formatScore(stats.best);
+        overCoins.textContent = `+${runCoins}`;
+
+        setTimeout(() => {
+          if (mode === "dead") overOverlay.classList.remove("hidden");
+        }, 380);
+      }
+
+      function triggerStumble() {
+        if (player.invulnTimer > 0) return;
+        if (player.stumbleTimer > 0) {
+          triggerCrash("stumble");
+          return;
+        }
+        player.stumbleTimer = 4.5;
+        player.invulnTimer = 0.45;
+        shakeTime = 0.22;
+        playStumble();
+        showToast("⚠️ Stumbled! Inspector is right behind you!");
+        vibrate(25);
+      }
+
+      function switchLane(dir) {
+        if (mode !== "playing") return;
+        const target = Math.max(-1, Math.min(1, player.lane + dir));
+        if (target === player.lane) {
+          triggerStumble();
+          return;
+        }
+        // Check if slamming sideways into a train wall
+        const blockingTrain = obstacles.find((o) =>
+          o.type === "train" && o.lane === target && o.z < 1.8 && o.z + o.len > -1.0 && player.y < o.h - 0.5
+        );
+        if (blockingTrain) {
+          triggerStumble();
+          return;
+        }
+        player.lane = target;
+        player.lean = dir * 1.0;
+        playSwipe();
+        vibrate(8);
+      }
+
+      function doJump() {
+        if (mode !== "playing") return;
+        if (player.y <= 0.05 || player.onTrain) {
+          player.vy = JUMP_VEL;
+          player.rolling = false;
+          player.rollTimer = 0;
+          player.onTrain = false;
+          playJump();
+          vibrate(10);
+        }
+      }
+
+      function doRoll() {
+        if (mode !== "playing") return;
+        if (player.y > 0.15 && !player.onTrain) {
+          // Fast-drop slam!
+          player.vy = -34;
+        }
+        player.rolling = true;
+        player.rollTimer = ROLL_DUR;
+        playRoll();
+        vibrate(10);
+      }
+
+      function stepPhysics(dt) {
+        simTime += dt;
+        if (shakeTime > 0) shakeTime = Math.max(0, shakeTime - dt);
+        if (flashTime > 0) flashTime = Math.max(0, flashTime - dt);
+
+        // Update particles
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.vy -= 18 * dt;
+          p.x += p.vx * dt; p.y = Math.max(0, p.y + p.vy * dt); p.z += p.vz * dt;
+          p.life -= dt;
+          if (p.life <= 0) particles.splice(i, 1);
+        }
+
+        if (mode !== "playing") {
+          // Gentle background world scroll behind menu
+          const bgSpd = 12;
+          for (const b of buildings) {
+            b.z -= bgSpd * dt;
+            if (b.z < -10) b.z += 150;
+          }
+          return;
+        }
+
+        // Progressive speed ramp
+        speed = Math.min(54, 28 + distance * 0.0085);
+        const dz = speed * dt;
+        distance += dz;
+        score += dz * 0.55 * stats.mult;
+        player.runCycle += dt * (speed * 0.42);
+
+        if (player.boardTimer > 0) player.boardTimer = Math.max(0, player.boardTimer - dt);
+        if (player.stumbleTimer > 0) player.stumbleTimer = Math.max(0, player.stumbleTimer - dt);
+        if (player.invulnTimer > 0) player.invulnTimer = Math.max(0, player.invulnTimer - dt);
+        if (player.rolling) {
+          player.rollTimer -= dt;
+          if (player.rollTimer <= 0) player.rolling = false;
+        }
+
+        // Smooth lateral lane interpolation
+        const targetX = player.lane * LANE_W;
+        player.x += (targetX - player.x) * Math.min(1, dt * 18);
+        player.lean *= Math.pow(0.05, dt);
+
+        // Move world toward player
+        nextSpawnZ -= dz;
+        while (nextSpawnZ < 145) spawnChunk();
+
+        for (const b of buildings) {
+          b.z -= dz;
+          if (b.z < -12) b.z += 150;
+        }
+
+        // Support surface height (ground = 0, or train roof / ramp!)
+        let supportY = 0;
+        let standingOnTrain = false;
+
+        for (let i = obstacles.length - 1; i >= 0; i--) {
+          const o = obstacles[i];
+          o.z -= dz - (o.vz || 0) * dt;
+          if (o.z + o.len < -16) {
+            obstacles.splice(i, 1);
+            continue;
+          }
+
+          // Check lane overlap
+          if (Math.abs(player.x - o.lane * LANE_W) < 1.05) {
+            if (o.type === "train") {
+              // Climbable front ramp (5 units ahead of train)
+              if (o.hasRamp && o.z >= 0 && o.z <= 5.2) {
+                const rampFrac = 1 - o.z / 5.2;
+                const rampH = rampFrac * o.h;
+                if (rampH > supportY) {
+                  supportY = rampH;
+                  standingOnTrain = true;
+                }
+              }
+              // On train body z range
+              if (o.z <= 0.7 && o.z + o.len >= -0.6) {
+                if (player.y >= o.h - 0.65) {
+                  supportY = Math.max(supportY, o.h);
+                  standingOnTrain = true;
+                } else {
+                  triggerCrash("train");
+                  return;
+                }
+              }
+            } else if (o.z <= 0.65 && o.z + o.len >= -0.55) {
+              if (o.type === "low_barrier") {
+                if (player.y < o.h - 0.25) {
+                  triggerCrash("barrier");
+                  return;
+                }
+              } else if (o.type === "high_barrier") {
+                if (!player.rolling && player.y < 1.9) {
+                  triggerCrash("barrier");
+                  return;
+                }
+              } else if (o.type === "full_barrier") {
+                if (player.y < o.h - 0.25) {
+                  triggerCrash("barrier");
+                  return;
+                }
+              }
+            }
+          }
+        }
+
+        // Vertical physics
+        player.vy -= GRAVITY * dt;
+        player.y += player.vy * dt;
+        if (player.y <= supportY) {
+          player.y = supportY;
+          player.vy = 0;
+          player.onTrain = standingOnTrain;
+        } else {
+          player.onTrain = false;
+        }
+
+        // Coins update & pickup
+        for (let i = coins.length - 1; i >= 0; i--) {
+          const c = coins[i];
+          c.z -= dz;
+          if (c.z < -6) {
+            coins.splice(i, 1);
+            continue;
+          }
+          if (!c.collected && Math.abs(c.z) < 1.3 && Math.abs(c.x - player.x) < 1.15 && Math.abs(c.y - (player.y + 0.9)) < 1.35) {
+            c.collected = true;
+            runCoins++;
+            stats.coins++;
+            score += 10 * stats.mult;
+            playCoin();
+            spawnParticles(c.x, c.y, 0.2, "#ffd447", 6);
+            vibrate(6);
+          }
+        }
+
+        updateHud();
+      }
+
+      // 3D Perspective Projection
+      let viewW = 800, viewH = 600, focal = 460;
+
+      function project(wx, wy, wz) {
+        const camY = 4.6 + player.y * 0.55;
+        const camX = player.x * 0.55;
+        const camZ = -7.2;
+        const dz = Math.max(0.5, wz - camZ);
+        const scale = focal / dz;
+        const sx = viewW * 0.5 + (wx - camX) * scale;
+        const sy = viewH * 0.42 - (wy - camY) * scale;
+        return { x: sx, y: sy, s: scale };
+      }
+
+      function drawPoly(pts, fill, stroke = null, lw = 1) {
+        ctx.beginPath();
+        ctx.moveTo(pts[0].x, pts[0].y);
+        for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+        ctx.closePath();
+        ctx.fillStyle = fill;
+        ctx.fill();
+        if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
+      }
+
+      function drawBox3D(cx, y0, z0, w, h, len, frontCol, topCol, sideCol) {
+        const x0 = cx - w * 0.5, x1 = cx + w * 0.5;
+        const y1 = y0 + h;
+        const z1 = z0 + len;
+        if (z1 <= -6.2) return;
+        const cz0 = Math.max(-6.2, z0);
+
+        const fbl = project(x0, y0, cz0), fbr = project(x1, y0, cz0);
+        const ftl = project(x0, y1, cz0), ftr = project(x1, y1, cz0);
+        const btl = project(x0, y1, z1), btr = project(x1, y1, z1);
+        const bbl = project(x0, y0, z1), bbr = project(x1, y0, z1);
+
+        // Side faces visible from camera X
+        const camX = player.x * 0.55;
+        if (camX < x0) drawPoly([ftl, btl, bbl, fbl], sideCol);
+        else if (camX > x1) drawPoly([ftr, btr, bbr, fbr], sideCol);
+
+        // Top face
+        drawPoly([ftl, ftr, btr, btl], topCol);
+        // Front face
+        if (z0 > -6.2) drawPoly([ftl, ftr, fbr, fbl], frontCol);
+      }
+
+      function drawTrain(o) {
+        const cx = o.lane * LANE_W;
+        const th = o.theme;
+        // Climbable front ramp
+        if (o.hasRamp && o.z > -5) {
+          const rz0 = Math.max(-6, o.z - 5.2);
+          const rz1 = Math.max(-6, o.z);
+          if (rz1 > rz0) {
+            const p1 = project(cx - 1.05, 0, rz0), p2 = project(cx + 1.05, 0, rz0);
+            const p3 = project(cx + 1.05, o.h, rz1), p4 = project(cx - 1.05, o.h, rz1);
+            drawPoly([p1, p2, p3, p4], "#facc15", "#a16207", 2);
+          }
+        }
+        drawBox3D(cx, 0, o.z, 2.2, o.h, o.len, th.body, th.roof, th.dark);
+
+        // Windshield & headlights on front face
+        if (o.z > -5.5 && o.z < 110) {
+          const wl = project(cx - 0.85, o.h * 0.52, o.z - 0.02);
+          const wr = project(cx + 0.85, o.h * 0.52, o.z - 0.02);
+          const wt = project(cx + 0.85, o.h * 0.86, o.z - 0.02);
+          const wtl = project(cx - 0.85, o.h * 0.86, o.z - 0.02);
+          drawPoly([wtl, wt, wr, wl], "#0f172a");
+
+          const hl1 = project(cx - 0.68, o.h * 0.24, o.z - 0.03);
+          const hl2 = project(cx + 0.68, o.h * 0.24, o.z - 0.03);
+          const r = Math.max(2, hl1.s * 0.16);
+          ctx.fillStyle = o.vz < 0 ? "#fef08a" : "#e2e8f0";
+          ctx.beginPath(); ctx.arc(hl1.x, hl1.y, r, 0, Math.PI * 2); ctx.arc(hl2.x, hl2.y, r, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+
+      function drawBarrier(o) {
+        const cx = o.lane * LANE_W;
+        if (o.type === "low_barrier") {
+          drawBox3D(cx, 0, o.z, 2.15, o.h, 0.4, "#ef4444", "#ffffff", "#991b1b");
+          // Striped top accent
+          drawBox3D(cx, o.h - 0.35, o.z - 0.02, 2.15, 0.3, 0.05, "#fef08a", "#fef08a", "#eab308");
+        } else if (o.type === "high_barrier") {
+          // Two side posts + overhead sign board to duck/roll under
+          drawBox3D(cx - 0.95, 0, o.z, 0.22, 2.6, 0.25, "#64748b", "#94a3b8", "#475569");
+          drawBox3D(cx + 0.95, 0, o.z, 0.22, 2.6, 0.25, "#64748b", "#94a3b8", "#475569");
+          drawBox3D(cx, 1.35, o.z, 2.2, 1.25, 0.35, "#f97316", "#fdba74", "#c2410c");
+        } else {
+          drawBox3D(cx, 0, o.z, 2.2, o.h, 0.55, "#dc2626", "#fca5a5", "#7f1d1d");
+        }
+      }
+
+      function drawRunner() {
+        const px = player.x;
+        const py = player.y;
+        const isRolling = player.rolling;
+        const h = isRolling ? 0.95 : 1.95;
+
+        // Ground shadow
+        const sh = project(px, player.onTrain ? TRAIN_H : 0.02, 0);
+        ctx.fillStyle = "rgba(15, 23, 42, 0.42)";
+        ctx.beginPath();
+        ctx.ellipse(sh.x, sh.y, sh.s * 0.58, sh.s * 0.18, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Hoverboard under feet
+        if (player.boardTimer > 0) {
+          const bp = project(px, py + 0.14, 0);
+          ctx.save();
+          ctx.translate(bp.x, bp.y);
+          ctx.rotate(player.lean * 0.2);
+          ctx.fillStyle = "#22d3ee";
+          ctx.strokeStyle = "#ffffff";
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, bp.s * 0.72, bp.s * 0.2, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        const base = project(px, py + (player.boardTimer > 0 ? 0.22 : 0), 0);
+        const s = base.s;
+        ctx.save();
+        ctx.translate(base.x, base.y);
+        ctx.rotate(player.lean * 0.16);
+
+        const swing = Math.sin(player.runCycle) * 0.22 * s;
+        if (isRolling) {
+          // Tucked rolling ball
+          ctx.fillStyle = "#facc15";
+          ctx.strokeStyle = "#854d0e";
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.arc(0, -s * 0.48, s * 0.48, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        } else {
+          // Sneakers & Legs
+          ctx.fillStyle = "#1d4ed8";
+          ctx.fillRect(-s * 0.28, -s * 0.62 + swing * 0.35, s * 0.22, s * 0.62);
+          ctx.fillRect(s * 0.06, -s * 0.62 - swing * 0.35, s * 0.22, s * 0.62);
+          // Hoodie Torso
+          ctx.fillStyle = "#facc15";
+          ctx.strokeStyle = "#854d0e";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.roundRect ? ctx.roundRect(-s * 0.36, -s * 1.38, s * 0.72, s * 0.82, s * 0.16) : ctx.rect(-s * 0.36, -s * 1.38, s * 0.72, s * 0.82);
+          ctx.fill();
+          ctx.stroke();
+          // Backpack
+          ctx.fillStyle = "#38bdf8";
+          ctx.fillRect(-s * 0.24, -s * 1.24, s * 0.48, s * 0.52);
+          // Head & Red Cap
+          ctx.fillStyle = "#fed7aa";
+          ctx.beginPath();
+          ctx.arc(0, -s * 1.66, s * 0.28, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "#ef4444";
+          ctx.beginPath();
+          ctx.arc(0, -s * 1.72, s * 0.29, Math.PI, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+
+        // Inspector chasing closely when stumbled!
+        if (player.stumbleTimer > 0) {
+          const insp = project(px * 0.85, 0, -2.6);
+          const is = insp.s;
+          ctx.save();
+          ctx.translate(insp.x, insp.y);
+          ctx.fillStyle = "#1e3a8a";
+          ctx.fillRect(-is * 0.38, -is * 1.55, is * 0.76, is * 1.55);
+          ctx.fillStyle = "#fde047";
+          ctx.fillRect(-is * 0.26, -is * 1.72, is * 0.52, is * 0.18);
+          ctx.restore();
+        }
+      }
+
+      function render() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        viewW = canvas.clientWidth || window.innerWidth;
+        viewH = canvas.clientHeight || window.innerHeight;
+        focal = Math.min(viewW, viewH) * 0.72;
+        const tw = Math.round(viewW * dpr), th = Math.round(viewH * dpr);
+        if (canvas.width !== tw || canvas.height !== th) { canvas.width = tw; canvas.height = th; }
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        // Sky gradient
+        const sky = ctx.createLinearGradient(0, 0, 0, viewH * 0.52);
+        sky.addColorStop(0, "#1d4ed8");
+        sky.addColorStop(0.65, "#38bdf8");
+        sky.addColorStop(1, "#fef08a");
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, viewW, viewH);
+
+        ctx.save();
+        if (shakeTime > 0) {
+          ctx.translate((Math.random() - 0.5) * shakeTime * 28, (Math.random() - 0.5) * shakeTime * 28);
+        }
+
+        // Ground plane
+        const horizonY = project(0, 0, 140).y;
+        const ground = ctx.createLinearGradient(0, horizonY, 0, viewH);
+        ground.addColorStop(0, "#334155");
+        ground.addColorStop(1, "#1e293b");
+        ctx.fillStyle = ground;
+        ctx.fillRect(0, horizonY, viewW, viewH - horizonY);
+
+        // Side city buildings (far to near)
+        const sortedBld = [...buildings].sort((a, b) => b.z - a.z);
+        for (const b of sortedBld) {
+          const bx = b.side * (LANE_W * 2.5 + b.w * 0.5);
+          drawBox3D(bx, 0, b.z, b.w, b.h, 8, b.col, "#64748b", "#0f172a");
+        }
+
+        // 3 Railway Tracks & Scrolling Wooden Ties
+        const tieOffset = distance % 3.2;
+        ctx.strokeStyle = "#78350f";
+        for (let z = 120; z >= -4; z -= 3.2) {
+          const tz = z - tieOffset;
+          if (tz < -5) continue;
+          const pL = project(-LANE_W * 1.48, 0.02, tz);
+          const pR = project(LANE_W * 1.48, 0.02, tz);
+          ctx.lineWidth = Math.max(1, pL.s * 0.12);
+          ctx.beginPath(); ctx.moveTo(pL.x, pL.y); ctx.lineTo(pR.x, pR.y); ctx.stroke();
+        }
+
+        ctx.strokeStyle = "#cbd5e1";
+        for (const lane of [-1, 0, 1]) {
+          for (const off of [-0.72, 0.72]) {
+            const pNear = project(lane * LANE_W + off, 0.04, -5);
+            const pFar = project(lane * LANE_W + off, 0.04, 130);
+            ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.moveTo(pNear.x, pNear.y); ctx.lineTo(pFar.x, pFar.y); ctx.stroke();
+          }
+        }
+
+        // Depth-sorted obstacles & coins (far to near)
+        const renderables = [];
+        for (const o of obstacles) renderables.push({ kind: "obs", z: o.z + o.len * 0.5, obj: o });
+        for (const c of coins) if (!c.collected) renderables.push({ kind: "coin", z: c.z, obj: c });
+        renderables.push({ kind: "player", z: 0 });
+        renderables.sort((a, b) => b.z - a.z);
+
+        for (const item of renderables) {
+          if (item.kind === "obs") {
+            if (item.obj.type === "train") drawTrain(item.obj);
+            else drawBarrier(item.obj);
+          } else if (item.kind === "coin") {
+            const c = item.obj;
+            const pt = project(c.x, c.y + Math.sin(simTime * 6 + c.z) * 0.14, c.z);
+            const r = Math.max(2, pt.s * 0.34);
+            const spinW = Math.max(0.25, Math.abs(Math.cos(simTime * 5 + c.z * 0.4)));
+            ctx.fillStyle = "#ffd447";
+            ctx.strokeStyle = "#b45309";
+            ctx.lineWidth = Math.max(1, r * 0.2);
+            ctx.beginPath();
+            ctx.ellipse(pt.x, pt.y, r * spinW, r, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          } else {
+            drawRunner();
+          }
+        }
+
+        // Particles
+        for (const p of particles) {
+          const pt = project(p.x, p.y, p.z);
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(pt.x - p.size * 0.5, pt.y - p.size * 0.5, p.size, p.size);
+          ctx.restore();
+        }
+
+        ctx.restore();
+
+        // Hoverboard shockwave flash
+        if (flashTime > 0) {
+          ctx.fillStyle = `rgba(34, 211, 238, ${(flashTime * 1.4).toFixed(2)})`;
+          ctx.fillRect(0, 0, viewW, viewH);
+        }
+      }
+
+      // Keyboard Controls
+      window.addEventListener("keydown", (e) => {
+        if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space"].includes(e.code)) e.preventDefault();
+        if (e.code === "KeyP" || e.code === "Escape") {
+          if (mode === "playing") { mode = "paused"; pauseOverlay.classList.remove("hidden"); }
+          else if (mode === "paused") { mode = "playing"; pauseOverlay.classList.add("hidden"); }
+          return;
+        }
+        if (e.code === "KeyM") { toggleMute(); return; }
+        if ((e.code === "Enter" || e.code === "Space") && (mode === "menu" || mode === "dead")) {
+          ensureAudio(); resetRun(true); return;
+        }
+        if (mode !== "playing") return;
+        ensureAudio();
+        if (e.code === "ArrowLeft" || e.code === "KeyA") switchLane(-1);
+        else if (e.code === "ArrowRight" || e.code === "KeyD") switchLane(1);
+        else if (e.code === "ArrowUp" || e.code === "KeyW") doJump();
+        else if (e.code === "ArrowDown" || e.code === "KeyS") doRoll();
+        else if (e.code === "Space") activateHoverboard();
+      });
+
+      // Mobile Swipe & Double-Tap Controls
+      let touchStart = null;
+      let lastTapTime = 0;
+
+      canvas.addEventListener("pointerdown", (e) => {
+        ensureAudio();
+        if (mode === "menu") { resetRun(true); return; }
+        if (mode !== "playing") return;
+        touchStart = { x: e.clientX, y: e.clientY };
+      });
+
+      canvas.addEventListener("pointerup", (e) => {
+        if (!touchStart || mode !== "playing") return;
+        const dx = e.clientX - touchStart.x;
+        const dy = e.clientY - touchStart.y;
+        touchStart = null;
+        if (Math.hypot(dx, dy) < 28) {
+          const now = performance.now();
+          if (now - lastTapTime < 320) {
+            activateHoverboard();
+            lastTapTime = 0;
+          } else {
+            lastTapTime = now;
+          }
+        } else if (Math.abs(dx) > Math.abs(dy)) {
+          switchLane(dx > 0 ? 1 : -1);
+        } else {
+          if (dy < 0) doJump();
+          else doRoll();
+        }
+      });
+
+      function toggleMute() {
+        muted = !muted;
+        btnMute.textContent = muted ? "🔇" : "🔊";
+      }
+
+      playBtn.addEventListener("click", () => { ensureAudio(); resetRun(true); });
+      retryBtn.addEventListener("click", () => { ensureAudio(); resetRun(true); });
+      resumeBtn.addEventListener("click", () => { mode = "playing"; pauseOverlay.classList.add("hidden"); });
+      boardBtn.addEventListener("click", () => { ensureAudio(); activateHoverboard(); });
+      btnMute.addEventListener("click", toggleMute);
+      btnPause.addEventListener("click", () => {
+        if (mode === "playing") { mode = "paused"; pauseOverlay.classList.remove("hidden"); }
+        else if (mode === "paused") { mode = "playing"; pauseOverlay.classList.add("hidden"); }
+      });
+
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden && mode === "playing") {
+          mode = "paused";
+          pauseOverlay.classList.remove("hidden");
+        }
+      });
+
+      let lastTime = performance.now();
+      let accumulator = 0;
+
+      function loop(now) {
+        const rawDt = Math.min((now - lastTime) / 1000, 0.05);
+        lastTime = now;
+        if (mode !== "paused") {
+          accumulator += rawDt;
+          while (accumulator >= FIXED_DT) {
+            stepPhysics(FIXED_DT);
+            accumulator -= FIXED_DT;
+          }
+        }
+        render();
+        requestAnimationFrame(loop);
+      }
+
+      resetRun(false);
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>

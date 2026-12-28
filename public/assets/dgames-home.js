@@ -213,6 +213,17 @@
       time: "2–6 min",
     },
     {
+      id: "subway-surfers",
+      title: "Subway Surfers",
+      category: "arcade",
+      genre: "Runner",
+      tag: "Endless",
+      description: "Dash across 3 railway lanes, surf oncoming train roofs via ramps, dodge barriers, and trigger your Hoverboard shield.",
+      img: "/assets/covers/subway-surfers.svg",
+      url: "/subway-surfers/",
+      time: "2–6 min"
+    },
+    {
       id: "circuit-stitch",
       title: "Circuit Stitch",
       category: "puzzle",
