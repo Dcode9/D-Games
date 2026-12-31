@@ -213,6 +213,17 @@
       time: "2–6 min",
     },
     {
+      id: "hill-climb-racing",
+      title: "Hill Climb Racing",
+      category: "arcade",
+      genre: "Driving",
+      tag: "Physics",
+      description: "Conquer steep hills with 2D spring-damper suspension physics, grab fuel cans, and pull mid-air flips for bonus coins.",
+      img: "/assets/covers/hill-climb-racing.svg",
+      url: "/hill-climb-racing/",
+      time: "2–5 min"
+    },
+    {
       id: "circuit-stitch",
       title: "Circuit Stitch",
       category: "puzzle",
