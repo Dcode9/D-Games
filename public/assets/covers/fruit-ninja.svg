@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" width="640" height="420">
+  <defs>
+    <linearGradient id="woodWall" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#6b3e1f"/>
+      <stop offset="50%" stop-color="#542f16"/>
+      <stop offset="100%" stop-color="#3b1f0d"/>
+    </linearGradient>
+    <linearGradient id="slashGrad" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.1"/>
+      <stop offset="55%" stop-color="#e0f2fe" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#ffffff"/>
+    </linearGradient>
+    <radialGradient id="bombGrad" cx="35%" cy="30%" r="65%">
+      <stop offset="0%" stop-color="#475569"/>
+      <stop offset="60%" stop-color="#1e293b"/>
+      <stop offset="100%" stop-color="#020617"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Wooden Dojo Wall -->
+  <rect width="640" height="420" fill="url(#woodWall)"/>
+  <g stroke="#2a1508" stroke-width="3" opacity="0.55">
+    <line x1="0" y1="70" x2="640" y2="70"/>
+    <line x1="0" y1="140" x2="640" y2="140"/>
+    <line x1="0" y1="210" x2="640" y2="210"/>
+    <line x1="0" y1="280" x2="640" y2="280"/>
+    <line x1="0" y1="350" x2="640" y2="350"/>
+  </g>
+
+  <!-- Wall Juice Splatters -->
+  <g opacity="0.5">
+    <circle cx="290" cy="230" r="56" fill="#ef4444"/>
+    <circle cx="242" cy="186" r="18" fill="#ef4444"/>
+    <circle cx="348" cy="264" r="14" fill="#ef4444"/>
+    <circle cx="468" cy="168" r="36" fill="#fb923c"/>
+    <circle cx="512" cy="144" r="12" fill="#fb923c"/>
+  </g>
+
+  <!-- Sliced Watermelon (2 Flying Halves) -->
+  <g transform="translate(275, 225) rotate(-26)">
+    <!-- Upper Half -->
+    <g transform="translate(-10, -18)">
+      <path d="M-74,0 A74,74 0 0,1 74,0 Z" fill="#16a34a" stroke="#14532d" stroke-width="4"/>
+      <path d="M-64,0 A64,64 0 0,1 64,0 Z" fill="#dcfce7"/>
+      <path d="M-57,0 A57,57 0 0,1 57,0 Z" fill="#f43f5e"/>
+      <g fill="#1e293b">
+        <ellipse cx="-26" cy="-22" rx="4" ry="7" transform="rotate(-20 -26 -22)"/>
+        <ellipse cx="0" cy="-32" rx="4" ry="7"/>
+        <ellipse cx="26" cy="-22" rx="4" ry="7" transform="rotate(20 26 -22)"/>
+      </g>
+    </g>
+    <!-- Lower Half -->
+    <g transform="translate(12, 22) rotate(10)">
+      <path d="M-74,0 A74,74 0 0,0 74,0 Z" fill="#16a34a" stroke="#14532d" stroke-width="4"/>
+      <path d="M-64,0 A64,64 0 0,0 64,0 Z" fill="#dcfce7"/>
+      <path d="M-57,0 A57,57 0 0,0 57,0 Z" fill="#f43f5e"/>
+      <g fill="#1e293b">
+        <ellipse cx="-24" cy="22" rx="4" ry="7" transform="rotate(20 -24 22)"/>
+        <ellipse cx="6" cy="30" rx="4" ry="7"/>
+        <ellipse cx="28" cy="20" rx="4" ry="7" transform="rotate(-20 28 20)"/>
+      </g>
+    </g>
+  </g>
+
+  <!-- Sliced Orange (Top Right) -->
+  <g transform="translate(465, 168) rotate(-26)">
+    <g transform="translate(-6, -12)">
+      <path d="M-42,0 A42,42 0 0,1 42,0 Z" fill="#f97316" stroke="#c2410c" stroke-width="3"/>
+      <path d="M-35,0 A35,35 0 0,1 35,0 Z" fill="#fed7aa"/>
+      <path d="M-30,0 A30,30 0 0,1 30,0 Z" fill="#fb923c"/>
+    </g>
+    <g transform="translate(8, 14) rotate(8)">
+      <path d="M-42,0 A42,42 0 0,0 42,0 Z" fill="#f97316" stroke="#c2410c" stroke-width="3"/>
+      <path d="M-35,0 A35,35 0 0,0 35,0 Z" fill="#fed7aa"/>
+      <path d="M-30,0 A30,30 0 0,0 30,0 Z" fill="#fb923c"/>
+    </g>
+  </g>
+
+  <!-- Kiwi (Bottom Left) -->
+  <g transform="translate(132, 304)">
+    <circle r="34" fill="#92400e" stroke="#451a03" stroke-width="3"/>
+    <circle r="28" fill="#84cc16"/>
+    <circle r="11" fill="#ecfccb"/>
+    <g fill="#1e293b">
+      <circle cx="-14" cy="0" r="2.2"/><circle cx="14" cy="0" r="2.2"/>
+      <circle cx="0" cy="-14" r="2.2"/><circle cx="0" cy="14" r="2.2"/>
+      <circle cx="-10" cy="-10" r="2.2"/><circle cx="10" cy="10" r="2.2"/>
+    </g>
+  </g>
+
+  <!-- Sizzling Bomb (Bottom Right) -->
+  <g transform="translate(514, 304)">
+    <circle r="36" fill="url(#bombGrad)" stroke="#020617" stroke-width="3"/>
+    <rect x="-10" y="-44" width="20" height="12" rx="3" fill="#334155"/>
+    <path d="M0,-44 Q14,-64 28,-56" fill="none" stroke="#d97706" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="30" cy="-56" r="9" fill="#facc15"/>
+    <circle cx="30" cy="-56" r="4" fill="#ffffff"/>
+    <path d="M-12,-10 L12,14 M12,-10 L-12,14" stroke="#ef4444" stroke-width="6" stroke-linecap="round"/>
+  </g>
+
+  <!-- Glowing Katana Slash Arc -->
+  <path d="M62,338 Q290,235 584,108 Q315,212 62,338 Z" fill="url(#slashGrad)"/>
+  <path d="M78,332 Q295,228 576,112" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" opacity="0.9"/>
+
+  <!-- Juice Droplets -->
+  <g fill="#fb7185">
+    <circle cx="212" cy="148" r="6"/><circle cx="364" cy="176" r="5"/>
+    <circle cx="318" cy="306" r="7"/><circle cx="238" cy="296" r="4.5"/>
+  </g>
+  <g fill="#fdba74">
+    <circle cx="422" cy="116" r="5"/><circle cx="526" cy="204" r="6"/>
+  </g>
+
+  <!-- Title Banner -->
+  <g transform="translate(174, 20)">
+    <rect width="292" height="58" rx="15" fill="#1c0f07" opacity="0.88" stroke="#facc15" stroke-width="3"/>
+    <text x="146" y="39" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-weight="900" font-size="30" fill="#fef08a" letter-spacing="2">FRUIT NINJA</text>
+  </g>
+</svg>
