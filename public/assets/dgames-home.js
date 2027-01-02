@@ -213,6 +213,17 @@
       time: "2–6 min",
     },
     {
+      id: "fruit-ninja",
+      title: "Fruit Ninja",
+      category: "arcade",
+      genre: "Slicer",
+      tag: "Classic",
+      description: "Swipe through flying fruit for multi-fruit combos & critical strikes—avoid sizzling bombs and don't drop 3 fruits.",
+      img: "/assets/covers/fruit-ninja.svg",
+      url: "/fruit-ninja/",
+      time: "1–4 min"
+    },
+    {
       id: "circuit-stitch",
       title: "Circuit Stitch",
       category: "puzzle",
